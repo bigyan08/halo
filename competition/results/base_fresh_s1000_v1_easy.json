@@ -1,0 +1,37 @@
+{
+  "model": "m",
+  "items": "/data/sqlrl/fresh_s1000/items.jsonl",
+  "n_items": 200,
+  "accuracy_mean": 1.0,
+  "accuracy_std": 0.0,
+  "avg_tokens_mean": 21.556666666666665,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 1.0,
+      "avg_tokens": 21.45,
+      "labels": {
+        "correct": 200
+      },
+      "failures": []
+    },
+    {
+      "seed": 1,
+      "accuracy": 1.0,
+      "avg_tokens": 21.79,
+      "labels": {
+        "correct": 200
+      },
+      "failures": []
+    },
+    {
+      "seed": 2,
+      "accuracy": 1.0,
+      "avg_tokens": 21.43,
+      "labels": {
+        "correct": 200
+      },
+      "failures": []
+    }
+  ]
+}

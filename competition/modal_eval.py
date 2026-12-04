@@ -1,7 +1,7 @@
 """Score a model with vLLM on one H100: serve it, run sqlrl/run_eval.py on Spider dev and fresh items.
 Same server image, flags and sampling for every model we compare.
 
-  modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base
+  modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base [--sets fresh_s1000]
 Results are written to ../data/sqlrl/results/<label>_<set>.json
 """
 import json
@@ -39,7 +39,7 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
-def evaluate(model: str, no_think: bool = True) -> dict:
+def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000") -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     server = subprocess.Popen(["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192",
                                "--seed", "0", "--port", "8000"])
@@ -55,7 +55,8 @@ def evaluate(model: str, no_think: bool = True) -> dict:
         else:
             raise RuntimeError("vllm did not become healthy")
         out = {}
-        for name, items in SETS.items():
+        for name in sets.split(","):
+            items = SETS[name]
             res = f"/tmp/{name}.json"
             cmd = ["python3", "/sqlrl/run_eval.py", "--items", items, "--model", "m", "--base-url",
                    "http://localhost:8000/v1", "--workers", "64", "--out", res]
@@ -69,8 +70,8 @@ def evaluate(model: str, no_think: bool = True) -> dict:
 
 
 @app.local_entrypoint()
-def main(model: str, label: str, no_think: bool = True) -> None:
-    out = evaluate.remote(model, no_think)
+def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000") -> None:
+    out = evaluate.remote(model, no_think, sets)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():

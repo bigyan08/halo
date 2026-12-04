@@ -35,4 +35,16 @@ What ran, command, seed, result, next step.
   - fresh_s1000 (200 items): accuracy 1.000 on all three seeds, avg 21.6 tokens. NO headroom: the generator is too easy
     (8 templates, 2 tables). It cannot show a gain, so it must get harder before it counts as the fresh-item check.
 - Next: harden make_fresh_items.py (more question types and tables), then Phase 3 data.
+- Fresh generator hardened (`sqlrl/make_fresh_items.py`, tests in `sqlrl/test_fresh_items.py`, 15 sqlrl tests pass): 3 tables per
+  database, 22 question kinds (nested, NOT IN, EXCEPT, INTERSECT, HAVING SUM, above-average, top-by-total), a tie check, a `kind`
+  tag on each item. Seed 1000 items regenerated; the easy v1 set and its result are kept as `*_v1_easy`.
+- Fresh re-baseline, first pass: 0.922 (3 seeds). `group_having_sum` failed 33 of 33 because the question did not say
+  "list only the values" and the model added the total column, which strict column matching marks wrong. Reworded that question
+  (and the "a enrollments" grammar in except/intersect). Gold SQL did not change; 29 of 200 question texts did. This was
+  an ambiguity fix found after seeing base results; disclose it in the writeup.
+- Fresh baseline, final items: `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base --sets fresh_s1000`
+  (same vLLM image, H100, thinking off, temperature 0.6, seeds 0 1 2): accuracy 0.938 +/- 0.006 (0.945, 0.940, 0.930), avg 25.1 tokens.
+  Weak kinds: intersect 17/39 wrong, group_having_sum 16/33, except 4/15 (failure counts over 3 seeds, first 50 failures kept per seed).
+  Only about 6 points of headroom on fresh items, so a gain there will be small; Spider dev (0.649) is the main eval.
+- Next: Phase 3, training data (needs the user's choice of generator model and budget on OpenRouter or Nebius).
 

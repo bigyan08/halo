@@ -2,36 +2,267 @@
   "model": "m",
   "items": "/data/sqlrl/fresh_s1000/items.jsonl",
   "n_items": 200,
-  "accuracy_mean": 1.0,
-  "accuracy_std": 0.0,
-  "avg_tokens_mean": 21.556666666666665,
+  "accuracy_mean": 0.9383333333333334,
+  "accuracy_std": 0.006236095644623192,
+  "avg_tokens_mean": 25.091666666666665,
   "runs": [
     {
       "seed": 0,
-      "accuracy": 1.0,
-      "avg_tokens": 21.45,
+      "accuracy": 0.945,
+      "avg_tokens": 24.95,
       "labels": {
-        "correct": 200
+        "correct": 189,
+        "error": 7,
+        "wrong": 4
       },
-      "failures": []
+      "failures": [
+        {
+          "id": "s1000_db3_q10",
+          "question": "List the names of authors that have at least one book with genre essay and at least one with genre poetry.",
+          "label": "error",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nJOIN genres ON books.genre = genres.name\nWHERE genres.name IN ('essay', 'poetry');"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1500\nGROUP BY branch;"
+        },
+        {
+          "id": "s1000_db5_q6",
+          "question": "List the names of members that have at least one loan with media book and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'book'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'dvd';"
+        },
+        {
+          "id": "s1000_db5_q8",
+          "question": "List the names of members that have at least one loan with media game and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'dvd';"
+        },
+        {
+          "id": "s1000_db9_q10",
+          "question": "List the names of authors that have at least one book with genre essay but none with genre poetry.",
+          "label": "wrong",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nWHERE books.genre = 'essay'\nAND NOT EXISTS (\n    SELECT 1\n    FROM books AS b2\n    JOIN authors AS a2 ON b2.author_id = a2.id\n    WHERE a2.id = authors.id\n    AND b2.genre = 'poetry'\n);"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1000\nGROUP BY branch;"
+        },
+        {
+          "id": "s1000_db11_q10",
+          "question": "List the names of members that have at least one loan with media game and at least one with media book.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'book';"
+        },
+        {
+          "id": "s1000_db13_q4",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 500;"
+        },
+        {
+          "id": "s1000_db13_q8",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 1500;"
+        },
+        {
+          "id": "s1000_db19_q2",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 1500;"
+        },
+        {
+          "id": "s1000_db19_q9",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 500;"
+        }
+      ]
     },
     {
       "seed": 1,
-      "accuracy": 1.0,
-      "avg_tokens": 21.79,
+      "accuracy": 0.94,
+      "avg_tokens": 25.255,
       "labels": {
-        "correct": 200
+        "correct": 188,
+        "error": 6,
+        "wrong": 6
       },
-      "failures": []
+      "failures": [
+        {
+          "id": "s1000_db3_q5",
+          "question": "List the names of authors that have at least one book with genre novel and at least one with genre poetry.",
+          "label": "error",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nJOIN (\n    SELECT book_id, COUNT(*) as novel_count\n    FROM reviews\n    WHERE genre = 'novel'\n    GROUP BY book_id\n    HAVING COUNT(*) >= 1\n) AS novel_reviews ON books.id = novel_reviews.book_id\nJOIN (\n    SELECT book_id, COUNT(*) as poetry_count\n    FROM reviews\n    WHERE genre = 'poetry'\n    GROUP BY book_id\n    HAVING COUNT(*) >= 1\n) AS poetry_reviews ON books.id = poetry_reviews.book_id\nWHERE books.genre = 'novel' OR books.genre = 'poetry';"
+        },
+        {
+          "id": "s1000_db3_q10",
+          "question": "List the names of authors that have at least one book with genre essay and at least one with genre poetry.",
+          "label": "error",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nJOIN genres ON books.genre = genres.name\nWHERE genres.name IN ('essay', 'poetry');"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1500;"
+        },
+        {
+          "id": "s1000_db5_q6",
+          "question": "List the names of members that have at least one loan with media book and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media IN ('book', 'dvd');"
+        },
+        {
+          "id": "s1000_db5_q8",
+          "question": "List the names of members that have at least one loan with media game and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'dvd';"
+        },
+        {
+          "id": "s1000_db8_q8",
+          "question": "List the names of employees that have at least one shift with day wed and at least one with day tue.",
+          "label": "wrong",
+          "reply": "SELECT employees.name\nFROM employees\nJOIN shifts ON employees.id = shifts.employee_id\nWHERE shifts.day IN ('wed', 'tue');"
+        },
+        {
+          "id": "s1000_db8_q10",
+          "question": "List the names of employees that have at least one shift with day wed and at least one with day mon.",
+          "label": "wrong",
+          "reply": "SELECT employees.name\nFROM employees\nJOIN shifts ON employees.id = shifts.employee_id\nWHERE shifts.day IN ('wed', 'mon');"
+        },
+        {
+          "id": "s1000_db9_q10",
+          "question": "List the names of authors that have at least one book with genre essay but none with genre poetry.",
+          "label": "wrong",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nWHERE books.genre = 'essay'\nAND NOT EXISTS (\n    SELECT 1\n    FROM books AS b2\n    JOIN authors AS a2 ON b2.author_id = a2.id\n    WHERE a2.id = authors.id\n    AND b2.genre = 'poetry'\n);"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1000\nGROUP BY branch\nHAVING SUM(fee) > 1000;"
+        },
+        {
+          "id": "s1000_db11_q10",
+          "question": "List the names of members that have at least one loan with media game and at least one with media book.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'book';"
+        },
+        {
+          "id": "s1000_db13_q4",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major FROM enrollments GROUP BY major HAVING SUM(credits) > 500;"
+        },
+        {
+          "id": "s1000_db19_q9",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major FROM enrollments GROUP BY major HAVING SUM(credits) > 500;"
+        }
+      ]
     },
     {
       "seed": 2,
-      "accuracy": 1.0,
-      "avg_tokens": 21.43,
+      "accuracy": 0.93,
+      "avg_tokens": 25.07,
       "labels": {
-        "correct": 200
+        "correct": 186,
+        "wrong": 6,
+        "error": 8
       },
-      "failures": []
+      "failures": [
+        {
+          "id": "s1000_db1_q9",
+          "question": "List the names of students that have at least one enrollment with term fall but none with term summer.",
+          "label": "wrong",
+          "reply": "SELECT students.name\nFROM students\nJOIN enrollments ON students.id = enrollments.student_id\nWHERE enrollments.term = 'fall'\nAND NOT EXISTS (\n    SELECT 1\n    FROM enrollments e2\n    WHERE e2.student_id = students.id\n    AND e2.term = 'summer'\n);"
+        },
+        {
+          "id": "s1000_db3_q5",
+          "question": "List the names of authors that have at least one book with genre novel and at least one with genre poetry.",
+          "label": "error",
+          "reply": "SELECT DISTINCT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nJOIN genres ON books.genre = genres.name\nWHERE genres.name IN ('novel', 'poetry');"
+        },
+        {
+          "id": "s1000_db3_q10",
+          "question": "List the names of authors that have at least one book with genre essay and at least one with genre poetry.",
+          "label": "error",
+          "reply": "SELECT DISTINCT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nJOIN genres ON books.genre = genres.name\nWHERE genres.name IN ('essay', 'poetry');"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1500;"
+        },
+        {
+          "id": "s1000_db5_q6",
+          "question": "List the names of members that have at least one loan with media book and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media IN ('book', 'dvd');"
+        },
+        {
+          "id": "s1000_db5_q8",
+          "question": "List the names of members that have at least one loan with media game and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'dvd';"
+        },
+        {
+          "id": "s1000_db8_q10",
+          "question": "List the names of employees that have at least one shift with day wed and at least one with day mon.",
+          "label": "wrong",
+          "reply": "SELECT employees.name\nFROM employees\nJOIN shifts ON employees.id = shifts.employee_id\nWHERE shifts.day IN ('wed', 'mon');"
+        },
+        {
+          "id": "s1000_db9_q10",
+          "question": "List the names of authors that have at least one book with genre essay but none with genre poetry.",
+          "label": "wrong",
+          "reply": "SELECT authors.name\nFROM authors\nJOIN books ON authors.id = books.author_id\nWHERE books.genre = 'essay'\nAND NOT EXISTS (\n    SELECT 1\n    FROM books AS b2\n    JOIN authors AS a2 ON b2.author_id = a2.id\n    WHERE a2.id = authors.id\n    AND b2.genre = 'poetry'\n);"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "SELECT DISTINCT branch\nFROM loans\nWHERE fee > 1000\nGROUP BY branch\nHAVING SUM(fee) > 1000;"
+        },
+        {
+          "id": "s1000_db11_q10",
+          "question": "List the names of members that have at least one loan with media game and at least one with media book.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'game'\nUNION\nSELECT DISTINCT m.name\nFROM members m\nJOIN loans l ON m.id = l.member_id\nWHERE l.media = 'book';"
+        },
+        {
+          "id": "s1000_db13_q4",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 500;"
+        },
+        {
+          "id": "s1000_db13_q8",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major FROM enrollments GROUP BY major HAVING SUM(credits) > 1500;"
+        },
+        {
+          "id": "s1000_db19_q2",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major FROM enrollments GROUP BY major HAVING SUM(credits) > 1500;"
+        },
+        {
+          "id": "s1000_db19_q9",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "SELECT major\nFROM enrollments\nGROUP BY major\nHAVING SUM(credits) > 500;"
+        }
+      ]
     }
   ]
 }

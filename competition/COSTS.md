@@ -11,4 +11,5 @@ Modal credits: $230 (redeemed Dec 4). Modal H100: about $3.95/hour. Ask before a
 Dashboard after modal_check: $0.01 used of $230.
 | 2026-12-04 | modal_eval.py base, first try (failed at startup) | ~0 | ~0 |
 | 2026-12-04 | modal_eval.py base Qwen3-4B, vLLM, 3483 requests | ~0.1 (job length estimated) | ~0.4 (estimate; dashboard has the real figure) |
+| 2026-12-04 | modal_eval.py fresh-only re-baseline, two runs (~3 min each) | ~0.1 | ~0.4 (estimate; dashboard has the real figure) |
 
