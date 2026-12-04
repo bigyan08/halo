@@ -145,3 +145,10 @@ What ran, command, seed, result, next step.
   otherwise the 0.1 partial credit. After the fix: mean reward 0.785 -> 0.770, mixed groups 1,868 -> 1,927. Evaluation still uses the
   plain grade() on the real databases, unchanged. Tests: sqlrl/test_reward.py (11 pass), incl. a constant-count luck test.
   `python3 sqlrl/fuzz_audit.py --items data/sqlrl/grpo/r1/items.jsonl --groups data/sqlrl/grpo/r1_out/groups.jsonl --fuzz-dir <dir> --out audit.json --rescored-out data/sqlrl/grpo/r1_out/groups_fuzzed.jsonl`
+- GRPO round 1 training (`modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql.yaml`): MY STEP ESTIMATE WAS WRONG.
+  The offline trainer expands each group into one row per completion: 1,882 kept groups x 8 = 15,056 rows, batch 4 x accum 4 = 16 rows/step,
+  so 941 steps (not ~117), at about 5.3 s/step. The function hit its 3600 s timeout at step 666 (epoch 0.71, cosine LR not finished, about
+  $3.95, over the ~$0.8 approved). Adapter checkpoints saved: /mnt/halo/checkpoints/grpo-r1/checkpoint-{560,600,640} (save_total_limit 3).
+  Held-out eval_loss (45 mixed groups, a monitor only): 0.0084 at step 40, flat near -0.07 from about step 400. Mean negative-sample KL
+  to the reference is high (0.6-1.4), so the policy moved a lot on wrong answers; real effect only known after the paired eval.
+  Lesson: for the next round, count rows = groups x 8 before estimating, and cap max_steps.

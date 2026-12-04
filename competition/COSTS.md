@@ -28,3 +28,5 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-04 | Modal | General-capability check, base vs SFT v1 (8.3 min + image build) | ~0.7 (est.) |
 | 2026-12-04 | Modal | GRPO debug: merge (CPU), sample 200x8 (H100), 10-step offline GRPO | ~0.7 (est.) |
 
+| 2026-12-04 | Modal | GRPO r1 sampling (4,000 prompts x 8, 3.4 min H100) | ~0.3 (est.) |
+| 2026-12-04 | Modal | GRPO r1 training: hit the 3600 s cap at step 666 of 941 (my estimate was ~117 steps, ~$0.8: wrong, see LOG) | ~3.95 (full hour H100; over the ~0.8 approved) |
