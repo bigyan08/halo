@@ -97,3 +97,8 @@ What ran, command, seed, result, next step.
   dataset_code, generated_with, partner.used, builds_on); it keeps exactly the template's keys and types. builds_on lists Spider
   (with the HAL-9001 mirror) and Qwen3-4B; the user can correct it. Numbers (GPU hours, rows) still to add from final runs.
 
+- Real-application database chosen: ice_hockey_draft.sqlite (NHL draft prospects, 4 tables: PlayerInfo 2,171 rows, SeasonStatus 5,485,
+  height_info, weight_info), from HF dataset gtysssp/Real-World-SQL-Bench-Databases (repo card says Apache-2.0; the file seems to come from
+  another text-to-SQL benchmark, so the original source and license still need checking before the writeup names it). Stored outside the
+  repo in data/app/. Not a Spider database. EU_soccer was rejected because Spider's soccer_1 is the same data and 14 Spider train
+  questions use it (deleted the download). Spider-only ablation SFT started on Modal (cap $4, expected about $1.5).

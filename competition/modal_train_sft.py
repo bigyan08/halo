@@ -1,7 +1,7 @@
 """Run the SFT recipe on 1 H100 with Halo from the public image.
 
-  modal run competition/modal_train_sft.py            # needs the data on the Volume, see below
-  modal volume put halo-runs <path>/train.jsonl /data/sft/train.jsonl
+  modal run competition/modal_train_sft.py [--config sft_qwen3_4b_sql_spider_only.yaml]
+  Data must be on the Volume first: modal volume put halo-runs <path>/train.jsonl /data/sft/train.jsonl
 Extra Halo overrides can be passed as --overrides "--max_steps=10 --output_dir=/mnt/halo/checkpoints/x".
 """
 import subprocess
@@ -26,23 +26,23 @@ image = (
     })
 )
 if modal.is_local():  # this file is imported again in the container, where the repo is not
-    image = image.add_local_file(Path(__file__).parent / "configs" / "sft_qwen3_4b_sql.yaml", "/cfg/sft.yaml")
+    image = image.add_local_dir(Path(__file__).parent / "configs", "/cfg")
 
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=3600)  # hard cap about 3.95 USD
-def train(overrides: str = "") -> int:
+def train(config: str, overrides: str = "") -> int:
     for sub in ("hf", "hf/datasets", "tmp", "checkpoints"):
         (Path("/mnt/halo") / sub).mkdir(parents=True, exist_ok=True)
-    cmd = ["halo", "launch", "sft", "/cfg/sft.yaml", "-n", "1", *overrides.split()]
+    cmd = ["halo", "launch", "sft", f"/cfg/{config}", "-n", "1", *overrides.split()]
     rc = subprocess.run(cmd, cwd="/workspace").returncode
     volume.commit()
     return rc
 
 
 @app.local_entrypoint()
-def main(overrides: str = "") -> None:
-    rc = train.remote(overrides)
+def main(config: str = "sft_qwen3_4b_sql.yaml", overrides: str = "") -> None:
+    rc = train.remote(config, overrides)
     if rc != 0:
         raise SystemExit(rc)
