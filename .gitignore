@@ -114,3 +114,8 @@ keys/
 
 # Halo Competition: raw agent sessions stay out of git; the manifest says where the redacted archive goes
 /trajectories/
+
+# sqlrl generated data and results
+sqlrl/data/
+sqlrl/eval_result*.json
+__pycache__/
