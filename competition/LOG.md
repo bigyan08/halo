@@ -17,3 +17,7 @@ What ran, command, seed, result, next step.
   plumbing only. First try failed in seconds: whitehalo looked for docker; fixed with `HALO_IN_CONTAINER=1` in the image env.
 - Modal client runs from a scratch venv (`pip install modal`); login comes from `~/.modal.toml`.
 - Next: Phase 2, baseline. Prep Spider dev, fresh items, score base Qwen3-4B. Needs the Spider files (user must download them).
+- Spider: official Yale `spider_data.zip` via the HF re-host `HAL-9001/spider-databases` (Google Drive refused gdown);
+  SHA256 matches the one the repo publishes (00636695...b121b). Stored outside the repo in `~/Desktop/halo-comp/data/spider`.
+  `python sqlrl/prep_spider.py --spider-dir ../data/spider/spider_data --split dev --out ../data/sqlrl/spider_dev`
+  keeps 961 of 1034 dev items (gold runs and is non-trivial). Dev (20 dbs) and train_spider (140 dbs) share no database.
