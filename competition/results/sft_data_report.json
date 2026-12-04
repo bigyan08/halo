@@ -1,0 +1,17 @@
+{
+ "input": {
+  "spider_train": 6668,
+  "synthetic": 7611
+ },
+ "removed": {
+  "exact_eval": 6,
+  "near_eval": 80,
+  "repeat_in_train": 759
+ },
+ "kept": {
+  "spider_train": 6576,
+  "synthetic": 6858
+ },
+ "eval_questions_checked": 2034,
+ "near_duplicate_jaccard": 0.7
+}

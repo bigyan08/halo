@@ -20,4 +20,7 @@ Nebius Token Factory: $110 credit, cap $25 for data generation (agreed Dec 4).
 | 2026-12-04 | 5 test requests | ~0.01 |
 | 2026-12-04 | generator pilot, 4 models x 200 rows | 0.50 (sum of per-model spend in the results file) |
 | 2026-12-04 | synthetic trial, 2 runs plus 2-database smoke test | ~0.4 (0.18 + 0.18 + 0.04, first run about 0.16) |
+| 2026-12-04 | full synthetic generation, 8882 candidates | 8.42 (measured from token counts) |
+
+Nebius total so far: about 9.3 of the 25 cap.
 

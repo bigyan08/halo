@@ -1,0 +1,6 @@
+{"command": "python sqlrl/gen_synthetic.py --models deepseek-ai/DeepSeek-V4.1-Flash-1017 openai/gpt-oss-120b MiniMaxAI/MiniMax-M3 --generators deepseek-ai/DeepSeek-V4.1-Flash-1017 openai/gpt-oss-120b --dbs 139 --per-db 8 --repeat 4 --budget 12 --workers 24",
+ "note": "rows written by DeepSeek-V4.1-Flash and gpt-oss-120b on the 139 Spider-train databases (seed 0); kept if SQL runs, answer non-trivial, and both other models (incl. MiniMax-M3 as verifier) reach the same answer; wall time about 38 minutes",
+ "candidates": 8882, "valid": 8566, "kept": 7611, "spent_usd": 8.4169,
+ "by_generator": {"deepseek-ai/DeepSeek-V4.1-Flash-1017": {"candidates": 4432, "valid": 4339, "kept": 4052}, "openai/gpt-oss-120b": {"candidates": 4450, "valid": 4227, "kept": 3559}},
+ "structure_of_kept": {"join": 3084, "group_by": 1699, "having": 1339, "order_limit": 532, "nested": 841, "set_op": 599, "distinct": 420},
+ "failed_calls": {"deepseek-ai/DeepSeek-V4.1-Flash-1017: empty reply (length)": 7, "MiniMaxAI/MiniMax-M3: empty reply (length)": 3}}

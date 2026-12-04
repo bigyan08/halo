@@ -64,4 +64,13 @@ What ran, command, seed, result, next step.
   Added `--generators` (who writes rows) separate from `--models` (who verifies), so rows can be written only by models whose output
   terms are known (DeepSeek, gpt-oss) while MiniMax only votes. Smoke test: 40 candidates, 35 kept, 0.04 USD (about 1 USD per 1000 candidates).
 - Added `reward.result_key` (public, tested) for comparing query answers.
+- Full synthetic generation done (results/synth_full.json): 8882 candidates, 7611 kept, 8.42 USD, about 38 minutes. Rows written by
+  DeepSeek-V4.1-Flash and gpt-oss-120b only; MiniMax-M3 votes as a verifier (its output terms are not checked yet).
+- SFT dataset assembled: `python sqlrl/build_sft_data.py --spider-train .. --synthetic .. --dev-json spider_data/dev.json --fresh <seeds 1000-1004>`
+  (results/sft_data_report.json). 13434 rows = 6576 Spider train + 6858 synthetic. Removed: 6 exact and 80 near (word Jaccard >= 0.7)
+  matches to dev/fresh questions (2034 eval questions checked), 759 repeats in the training rows. Spider paraphrases of the same SQL are kept on
+  purpose (a first rule removed 2800 of them). 1094 Spider rows and 206 synthetic rows sit at Jaccard 0.5-0.7 to some eval question
+  (shared phrasing like "top 3 largest ...", different schema); keep that in the data card. train_others not used (gold broken by case).
+- Data lives outside the repo in ~/Desktop/halo-comp/data/sqlrl/sft (train.jsonl chat messages, provenance.jsonl per row). Not published.
+- Next: Phase 4 SFT. Check the Qwen3-4B chat template against `assistant_message_template` before the run.
 
