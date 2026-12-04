@@ -1,0 +1,946 @@
+{
+  "model": "sft",
+  "items": "/data/sqlrl/spider_dev/items.jsonl",
+  "n_items": 961,
+  "accuracy_mean": 0.6878251821019771,
+  "accuracy_std": 0.01225357040073238,
+  "avg_tokens_mean": 34.59694762400277,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 0.704474505723205,
+      "avg_tokens": 33.96982310093652,
+      "labels": {
+        "correct": 677,
+        "wrong": 205,
+        "error": 79
+      },
+      "failures": [
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(capacity) ,  avg(capacity) FROM stadium\n```"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  T1.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID GROUP BY T1.Stadium_ID\n```"
+        },
+        {
+          "id": "spider_dev_24",
+          "question": "Show the stadium name and capacity with most number of concerts in year 2014 or after.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Name ,  T2.Capacity FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year  >=  2014 GROUP BY T2.Stadium_ID ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_30",
+          "question": "Show countries where a singer above age 40 and a singer below 30 are from.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.Country FROM singer AS T1 JOIN singer AS T2 ON T1.Singer_ID  =  T2.Singer_ID WHERE T1.Age  >  40 AND T2.Age  <  30\n```"
+        },
+        {
+          "id": "spider_dev_32",
+          "question": "What are the names of all stadiums that did not have a concert in 2014?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year != '2014'\n```"
+        },
+        {
+          "id": "spider_dev_37",
+          "question": "List all singer names in concerts in year 2014.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT s.Name FROM singer s JOIN singer_in_concert sic ON s.Singer_ID = CAST(sic.Singer_ID AS INTEGER) JOIN concert c ON CAST(sic.concert_ID AS INTEGER) = c.concert_ID WHERE c.Year = '2014'\n```"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "error",
+          "reply": "```sql\nSELECT DISTINCT T2.Name FROM concert AS T1 JOIN singer_in_concert AS T2 JOIN singer AS T3 ON T1.concert_ID  =  T2.concert_ID AND T2.Singer_ID  =  T3.Singer_ID WHERE T1.Year  =  '2014'\n```"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_57",
+          "question": "Find the first name of students who have cat or dog pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"Cat\" OR T3.pettype  =  \"Dog\"\n```"
+        },
+        {
+          "id": "spider_dev_58",
+          "question": "What are the first names of every student who has a cat or dog as a pet?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  'Cat' OR T3.pettype  =  'Dog'\n```"
+        },
+        {
+          "id": "spider_dev_62",
+          "question": "What major is every student who does not own a cat as a pet, and also how old are they?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Major ,  avg(T2.age) FROM student AS T1 JOIN student AS T2 ON T1.StuID  =  T2.StuID WHERE T1.Major  !=  2 GROUP BY T1.Major\n```"
+        },
+        {
+          "id": "spider_dev_63",
+          "question": "Find the id of students who do not have a cat pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT StuID FROM Student WHERE StuID NOT IN (SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType  =  'Cat'))\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT StuID FROM Student EXCEPT SELECT StuID FROM Has_Pet EXCEPT SELECT StuID FROM Has_Pet WHERE PetID = (SELECT PetID FROM Pets WHERE PetType = 'Cat')\n```"
+        },
+        {
+          "id": "spider_dev_65",
+          "question": "Find the first name and age of students who have a dog but do not have a cat as a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"dog\" EXCEPT SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  \"dog\" EXCEPT SELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_68",
+          "question": "What type of pet is the youngest animal, and how much does it weigh?",
+          "label": "error",
+          "reply": "```sql\nSELECT pet_type ,  weight FROM pets ORDER BY pet_age ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_75",
+          "question": "Find the first name and age of students who have a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_76",
+          "question": "What are the different first names and ages of the students who do have pets?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_77",
+          "question": "Find the id of the pet owned by student whose last name is \u2018Smith\u2019.",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.petid FROM student AS t1 JOIN has_pet AS t2 ON t1.stuid  =  t2.stuid WHERE t1.lname  =  'Smith'\n```"
+        },
+        {
+          "id": "spider_dev_80",
+          "question": "For students who have pets , how many pets does each student have ? list their ids instead of names .",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  StuID FROM Student WHERE StuID IN (SELECT StuID FROM Has_Pet) GROUP BY StuID\n```"
+        },
+        {
+          "id": "spider_dev_83",
+          "question": "Find the last name of the student who has a cat that is age 3.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  'Cat' AND T3.pet_age  =  3\n```"
+        },
+        {
+          "id": "spider_dev_84",
+          "question": "What is the last name of the student who has a cat that is 3 years old?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.LName FROM Has_Pet AS T1 JOIN Pets AS T2 JOIN Student AS T3 ON T1.PetID  =  T2.PetID AND T1.StuID  =  T3.StuID WHERE T2.pet_age  =  3 AND T2.pet_type  =  'Cat'\n```"
+        },
+        {
+          "id": "spider_dev_90",
+          "question": "For each continent, list its id, name, and how many countries it has?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.continent ,  count(*) ,  T1.contid FROM countries AS T1 JOIN continents AS T2 ON T1.continent  =  T2.contid GROUP BY T1.continent\n```"
+        },
+        {
+          "id": "spider_dev_93",
+          "question": "How many models does each car maker produce? List maker full name, id and the number.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.fullName ,  count(*) ,  T1.maker FROM model_list AS T1 JOIN car_makers AS T2 ON T1.maker = T2.id GROUP BY T1.maker\n```"
+        },
+        {
+          "id": "spider_dev_95",
+          "question": "Which model of the car has the minimum horsepower?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Model FROM model_list AS T1 JOIN car_names AS T2 ON T1.ModelId  =  T2.Model JOIN cars_data AS T3 ON T2.Makeid  =  T3.id WHERE T3.Horsepower  =  (SELECT min(T3.Horsepower) FROM cars_data AS T3)\n```"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "```sql\nSELECT Model FROM model_list WHERE weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "error",
+          "reply": "```sql\nSELECT model FROM model_list WHERE weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT t1.maker FROM model_list AS t1 JOIN cars_data AS t2 ON t1.modelid  =  t2.id WHERE t2.year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT t1.maker FROM model_list AS t1 JOIN cars_data AS t2 ON t1.modelid  =  t2.id WHERE t2.year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_101",
+          "question": "Find the make and production time of the cars that were produced in the earliest year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.Make ,  T1.Year FROM cars_data AS T1 JOIN car_names AS T2 ON T1.Id  =  T2.MakeId GROUP BY T1.Year ORDER BY min(T1.Year) LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.maker ,  T2.year FROM model_list AS T1 JOIN car_names AS T2 ON T1.modelid  =  T2.modelid ORDER BY T2.year ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT model FROM model_list WHERE modelid IN (SELECT id FROM cars_data WHERE year  >  1980)\n```"
+        },
+        {
+          "id": "spider_dev_104",
+          "question": "What are the different models for the cards produced after 1980?",
+          "label": "error",
+          "reply": "```sql\nSELECT model FROM car_names WHERE id IN (SELECT id FROM cars_data WHERE year  >  1980)\n```"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.continent ,  count(*) FROM continents AS T1 JOIN car_makers AS T2 ON T1.continent = T2.country GROUP BY T1.continent\n```"
+        },
+        {
+          "id": "spider_dev_107",
+          "question": "Which of the countries has the most car makers? List the country name.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Country FROM car_makers AS T1 JOIN countries AS T2 ON T1.Country  =  T2.Country GROUP BY T2.Country ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  t1.id ,  t1.fullname FROM car_makers AS t1 JOIN model_list AS t2 ON t1.id  =  t2.maker GROUP BY t2.maker\n```"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data WHERE id = ( SELECT makeid FROM car_names WHERE model = 'amc hornet sportabout (sw)' )\n```"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data WHERE id = ( SELECT makeid FROM car_names WHERE model = 'amc hornet sportabout (sw)' )\n```"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM car_makers WHERE country  =  'France'\n```"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(DISTINCT maker) FROM car_makers WHERE Country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker JOIN car_names AS T3 ON T2.modelid  =  T3.makeid WHERE T1.country  =  'USA'\n```"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker  =  T2.Id WHERE T2.Country  =  \"United States\"\n```"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "error",
+          "reply": "```sql\nSELECT maker ,  model FROM car_names\n```"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Country FROM countries AS T1 JOIN car_makers AS T2 ON T1.CountryId  =  T2.Country WHERE T1.Continent  =  3 GROUP BY T1.Country HAVING count(*)  >=  3\n```"
+        },
+        {
+          "id": "spider_dev_130",
+          "question": "What are the names of all European countries with at least 3 manufacturers?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT t1.countryname FROM countries AS t1 JOIN car_makers AS t2 ON t1.countryid  =  t2.country WHERE continent  =  'Europe' GROUP BY t1.countryid HAVING count(*)  >=  3\n```"
+        },
+        {
+          "id": "spider_dev_131",
+          "question": "What is the maximum horsepower and the make of the car models with 3 cylinders?",
+          "label": "error",
+          "reply": "```sql\nSELECT max(T1.Horsepower) ,  T2.Maker FROM cars_data AS T1 JOIN car_names AS T2 ON T1.id  =  T2.makeid GROUP BY T1.id HAVING T1.cylinders  =  3\n```"
+        },
+        {
+          "id": "spider_dev_133",
+          "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon.",
+          "label": "error",
+          "reply": "```sql\nSELECT model FROM cars_data ORDER BY mpg DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_134",
+          "question": "What is the car model with the highest mpg ?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Model FROM model_list AS T1 JOIN car_names AS T2 ON T1.ModelId  =  T2.Model JOIN cars_data AS T3 ON T2.Makeid  =  T3.id ORDER BY T3.MPG DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_137",
+          "question": "What is the average edispl of the cars of model volvo?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(edispl) FROM cars_data WHERE id  =  (SELECT id FROM car_names WHERE model  =  \"volvo\")\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "accuracy": 0.6753381893860562,
+      "avg_tokens": 35.58480749219563,
+      "labels": {
+        "correct": 649,
+        "error": 89,
+        "wrong": 223
+      },
+      "failures": [
+        {
+          "id": "spider_dev_5",
+          "question": "What is the average, minimum, and maximum age for all French singers?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(T1.age) ,  min(T1.age) ,  max(T1.age) FROM singer AS T1 JOIN concert AS T2 ON T1.singer_id  =  T2.singer_id WHERE T1.country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_6",
+          "question": "Show the name and the release year of the song by the youngest singer.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT name ,  song_release_year FROM singer ORDER BY age LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(capacity) ,  avg(capacity) FROM stadium\n```"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  t2.stadium_id FROM concert AS t1 JOIN stadium AS t2 ON t1.stadium_id  =  t2.stadium_id GROUP BY t2.stadium_id\n```"
+        },
+        {
+          "id": "spider_dev_28",
+          "question": "Show the stadium names without any concert.",
+          "label": "error",
+          "reply": "```sql\nSELECT Name FROM stadium EXCEPT SELECT T2.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID\n```"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT T1.Name FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID  =  T2.Singer_ID JOIN concert AS T3 ON T2.concert_ID  =  T3.concert_ID WHERE T3.Year  =  2014\n```"
+        },
+        {
+          "id": "spider_dev_40",
+          "question": "What is the name and country of origin of every singer who has a song with the word 'Hey' in its title?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Name ,  T1.Country FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID  =  T2.Singer_ID JOIN concert AS T3 ON T2.concert_ID  =  T3.concert_ID WHERE T3.Theme  =  \"Hey\"\n```"
+        },
+        {
+          "id": "spider_dev_42",
+          "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.name ,  T1.location FROM stadium AS T1 JOIN concert AS T2 ON T1.stadium_id  =  T2.stadium_id GROUP BY T2.stadium_id HAVING count(DISTINCT T2.year)  =  2 AND min(T2.year)  =  2014 AND max(T2.year)  =  2015\n```"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType ,  max(weight) FROM pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_54",
+          "question": "How many dog pets are raised by female students?",
+          "label": "error",
+          "reply": "```sql\nSELECT count(*) FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID JOIN Pets AS T3 ON T3.PetID  =  T2.PetID WHERE T1.Sex  =  'F' AND T3.pet_type  =  'dog'\n```"
+        },
+        {
+          "id": "spider_dev_57",
+          "question": "Find the first name of students who have cat or dog pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"Cat\" OR T3.pettype  =  \"Dog\"\n```"
+        },
+        {
+          "id": "spider_dev_58",
+          "question": "What are the first names of every student who has a cat or dog as a pet?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  'Cat' OR T3.pettype  =  'Dog'\n```"
+        },
+        {
+          "id": "spider_dev_61",
+          "question": "Find the major and age of students who do not have a cat pet.",
+          "label": "error",
+          "reply": "```sql\nSELECT major ,  age FROM student WHERE StuID NOT IN (SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE pet_type  =  \"cat\"))\n```"
+        },
+        {
+          "id": "spider_dev_62",
+          "question": "What major is every student who does not own a cat as a pet, and also how old are they?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Major ,  avg(T1.age) FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID JOIN Pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  !=  'Cat' GROUP BY T1.Major\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT StuID FROM Student EXCEPT SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType  =  \"Cat\")\n```"
+        },
+        {
+          "id": "spider_dev_65",
+          "question": "Find the first name and age of students who have a dog but do not have a cat as a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog' EXCEPT SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat'\n```"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"dog\" EXCEPT SELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_73",
+          "question": "Find the average weight for each pet type.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, AVG(weight) AS avg_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_75",
+          "question": "Find the first name and age of students who have a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Fname ,  T1.Age FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID\n```"
+        },
+        {
+          "id": "spider_dev_76",
+          "question": "What are the different first names and ages of the students who do have pets?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM Student AS T1 JOIN Has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_77",
+          "question": "Find the id of the pet owned by student whose last name is \u2018Smith\u2019.",
+          "label": "error",
+          "reply": "```sql\nSELECT PetID FROM Student WHERE LName  =  'Smith' INTERSECT SELECT PetID FROM Has_Pet\n```"
+        },
+        {
+          "id": "spider_dev_78",
+          "question": "What is the id of the pet owned by the student whose last name is 'Smith'?",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.petid FROM student AS t1 JOIN has_pet AS t2 ON t1.stuid  =  t2.stuid WHERE t1.lname  =  'Smith'\n```"
+        },
+        {
+          "id": "spider_dev_83",
+          "question": "Find the last name of the student who has a cat that is age 3.",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.LName FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID JOIN Pets AS T3 ON T3.PetID  =  T2.PetID WHERE T3.pet_age  =  3 AND T3.pet_type  =  'Cat'\n```"
+        },
+        {
+          "id": "spider_dev_84",
+          "question": "What is the last name of the student who has a cat that is 3 years old?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"Cat\" AND T3.pet_age  =  3\n```"
+        },
+        {
+          "id": "spider_dev_96",
+          "question": "What is the model of the car with the smallest amount of horsepower?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.model FROM model_list AS T1 JOIN car_names AS T2 ON T1.modelid  =  T2.model ORDER BY T1.horsepower LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "```sql\nSELECT model FROM model_list WHERE weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.model FROM model_list AS T1 JOIN cars_data AS T2 ON T1.modelid  =  T2.id WHERE T2.weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.maker FROM car_names AS T1 JOIN cars_data AS T2 ON T1.model  =  T2.id WHERE T2.year  =  1970 GROUP BY T1.maker\n```"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT T1.Maker FROM car_makers AS T1 JOIN cars_data AS T2 ON T1.Id  =  T2.Id WHERE T2.Year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_101",
+          "question": "Find the make and production time of the cars that were produced in the earliest year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.Model ,  T2.Year FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId  =  T2.Id ORDER BY T2.Year LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.maker ,  min(t1.year) ,  max(t1.year) FROM cars_data AS t1 JOIN car_names AS t2 ON t1.id  =  t2.makeid GROUP BY t2.model\n```"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "error",
+          "reply": "```sql\nSELECT Model FROM model_list WHERE ModelId IN (SELECT MakeId FROM cars_data WHERE Year > 1980)\n```"
+        },
+        {
+          "id": "spider_dev_104",
+          "question": "What are the different models for the cards produced after 1980?",
+          "label": "error",
+          "reply": "```sql\nSELECT DISTINCT model FROM model_list WHERE modelid IN (SELECT makeid FROM cars_data WHERE YEAR  >  1980)\n```"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.continent ,  count(*) FROM continents AS T1 JOIN car_makers AS T2 ON T1.continent = T2.country GROUP BY T1.continent\n```"
+        },
+        {
+          "id": "spider_dev_107",
+          "question": "Which of the countries has the most car makers? List the country name.",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Country FROM countries AS T1 JOIN car_makers AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.Country ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_108",
+          "question": "What is the name of the country with the most car makers?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Country FROM countries AS T1 JOIN car_makers AS T2 ON T1.CountryId  =  T2.Country GROUP BY T1.Country ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  t2.id ,  t2.fullname FROM model_list AS t1 JOIN car_makers AS t2 ON t1.maker  =  t2.id GROUP BY t1.maker\n```"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data WHERE id = (SELECT makeid FROM car_names WHERE model  =  \"amc hornet sportabout (sw)\")\n```"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data WHERE id = (SELECT makeid FROM car_names WHERE model  =  \"AMC Hornet Sportabout (SW)\")\n```"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(DISTINCT Country) FROM car_makers WHERE Country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(DISTINCT Maker) FROM car_makers WHERE Country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(DISTINCT T1.model) FROM car_names AS T1 JOIN model_list AS T2 ON T1.model  =  T2.model JOIN car_makers AS T3 ON T2.maker  =  T3.id WHERE T3.country  =  \"USA\"\n```"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.maker  =  T2.id WHERE T2.Country  =  'United States'\n```"
+        },
+        {
+          "id": "spider_dev_118",
+          "question": "What is the average miles per gallon of all the cards with 4 cylinders?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(cars_data.MPG) FROM cars_data JOIN car_names ON cars_data.id  =  car_names.MakeId JOIN model_list ON model_list.ModelId  =  car_names.Model JOIN car_makers ON car_makers.id  =  model_list.Maker WHERE model_list.cylinders  =  4\n```"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "error",
+          "reply": "```sql\nSELECT DISTINCT maker ,  model FROM car_names\n```"
+        },
+        {
+          "id": "spider_dev_122",
+          "question": "What are the makers and models?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.maker ,  T1.model FROM model_list AS T1 JOIN car_names AS T2 ON T1.modelid  =  T2.model\n```"
+        },
+        {
+          "id": "spider_dev_123",
+          "question": "What are the countries having at least one car maker? List name and id.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.CountryName ,  T2.CountryId FROM car_makers AS T1 JOIN countries AS T2 ON T1.Country  =  T2.CountryName GROUP BY T1.Country HAVING count(*)  >=  1\n```"
+        },
+        {
+          "id": "spider_dev_124",
+          "question": "What are the names and ids of all countries with at least one car maker?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.CountryName ,  T1.Country FROM car_makers AS T1 JOIN countries AS T2 ON T1.Country  =  T2.CountryName GROUP BY T1.Country HAVING count(*)  >=  1\n```"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Country FROM countries AS T1 JOIN car_makers AS T2 ON T1.CountryId  =  T2.Country WHERE T1.Continent  =  2 GROUP BY T1.CountryName HAVING count(*)  >=  3\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "accuracy": 0.6836628511966701,
+      "avg_tokens": 34.236212278876174,
+      "labels": {
+        "correct": 657,
+        "wrong": 221,
+        "error": 83
+      },
+      "failures": [
+        {
+          "id": "spider_dev_6",
+          "question": "Show the name and the release year of the song by the youngest singer.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT Name ,  Song_release_year FROM singer ORDER BY Age LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_11",
+          "question": "How many singers are from each country?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT COUNT(*) ,  Country FROM singer GROUP BY Country\n```"
+        },
+        {
+          "id": "spider_dev_13",
+          "question": "What are all the song names by singers who are older than average?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Song_Name FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.Singer_ID  =  T2.Singer_ID WHERE T1.Age  >  (SELECT avg(Age) FROM singer)\n```"
+        },
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(capacity) ,  avg(capacity) FROM stadium\n```"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.stadium_id ,  COUNT(*) FROM stadium AS T1 JOIN concert AS T2 ON T1.stadium_id  =  T2.stadium_id GROUP BY T1.stadium_id\n```"
+        },
+        {
+          "id": "spider_dev_34",
+          "question": "What are the names , themes , and number of singers for every concert ?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.concert_Name ,  T1.Theme ,  count(*) FROM concert AS T1 JOIN singer_in_concert AS T2 ON T1.concert_ID  =  T2.concert_ID GROUP BY T1.concert_Name\n```"
+        },
+        {
+          "id": "spider_dev_37",
+          "question": "List all singer names in concerts in year 2014.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT s.Name FROM singer s JOIN singer_in_concert sic ON s.Singer_ID = CAST(sic.Singer_ID AS INTEGER) JOIN concert c ON CAST(sic.concert_ID AS INTEGER) = c.concert_ID WHERE c.Year = '2014'\n```"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "error",
+          "reply": "```sql\nSELECT DISTINCT T2.Name FROM concert AS T1 JOIN singer_in_concert AS T2 JOIN singer AS T3 ON T1.concert_ID  =  T2.concert_ID AND T2.Singer_ID  =  T3.Singer_ID WHERE T1.Year  =  2014\n```"
+        },
+        {
+          "id": "spider_dev_39",
+          "question": "what is the name and nation of the singer who have a song having 'Hey' in its name?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.name ,  T1.Country FROM singer AS T1 JOIN singer_in_concert AS T2 ON T1.singer_id  =  T2.singer_id JOIN concert AS T3 ON T2.concert_id  =  T3.concert_id WHERE T1.song_name LIKE '%Hey%'\n```"
+        },
+        {
+          "id": "spider_dev_42",
+          "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Name ,  T2.Location FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year  =  2014 INTERSECT SELECT T2.Name ,  T2.Location FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year  =  2015\n```"
+        },
+        {
+          "id": "spider_dev_47",
+          "question": "Find the weight of the youngest dog.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT weight FROM pets WHERE PetType  =  'Dog' ORDER BY pet_age LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_48",
+          "question": "How much does the youngest dog weigh?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT weight FROM pets WHERE PetType  =  'Dog' ORDER BY pet_age LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_57",
+          "question": "Find the first name of students who have cat or dog pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' OR T3.pettype  =  'dog'\n```"
+        },
+        {
+          "id": "spider_dev_61",
+          "question": "Find the major and age of students who do not have a cat pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT Major ,  Age FROM Student EXCEPT SELECT T1.Major ,  T1.Age FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID JOIN Pets AS T3 ON T3.PetID  =  T2.PetID WHERE T3.petType  =  'Cat'\n```"
+        },
+        {
+          "id": "spider_dev_62",
+          "question": "What major is every student who does not own a cat as a pet, and also how old are they?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Major ,  avg(T1.Age) FROM Student AS T1 JOIN Has_Pet AS T2 ON T1.StuID  =  T2.StuID JOIN Pets AS T3 ON T3.pet_age  =  T2.pet_age WHERE T3.pet_type  !=  'cat' GROUP BY T1.Major\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT StuID FROM Student EXCEPT SELECT StuID FROM Has_Pet EXCEPT SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType  =  'Cat')\n```"
+        },
+        {
+          "id": "spider_dev_65",
+          "question": "Find the first name and age of students who have a dog but do not have a cat as a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.fname ,  T2.age FROM pets AS T1 JOIN student AS T2 ON T1.petid  =  T2.stuid WHERE T1.pettype  =  \"dog\" EXCEPT SELECT T2.fname ,  T2.age FROM pets AS T1 JOIN student AS T2 ON T1.petid  =  T2.stuid WHERE T1.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  'dog' EXCEPT SELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  'cat'\n```"
+        },
+        {
+          "id": "spider_dev_68",
+          "question": "What type of pet is the youngest animal, and how much does it weigh?",
+          "label": "error",
+          "reply": "```sql\nSELECT pet_type ,  weight FROM pets ORDER BY pet_age ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_75",
+          "question": "Find the first name and age of students who have a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_77",
+          "question": "Find the id of the pet owned by student whose last name is \u2018Smith\u2019.",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.petid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.lname  =  'Smith'\n```"
+        },
+        {
+          "id": "spider_dev_78",
+          "question": "What is the id of the pet owned by the student whose last name is 'Smith'?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.petid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.lname  =  'Smith'\n```"
+        },
+        {
+          "id": "spider_dev_80",
+          "question": "For students who have pets , how many pets does each student have ? list their ids instead of names .",
+          "label": "wrong",
+          "reply": "```sql\nSELECT StuID ,  count(*) FROM Has_Pet GROUP BY StuID\n```"
+        },
+        {
+          "id": "spider_dev_83",
+          "question": "Find the last name of the student who has a cat that is age 3.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"Cat\" AND T3.pet_age  =  3\n```"
+        },
+        {
+          "id": "spider_dev_84",
+          "question": "What is the last name of the student who has a cat that is 3 years old?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.Lname FROM Pets AS T1 JOIN Student AS T2 JOIN Has_Pet AS T3 ON T1.pet_id  =  T3.petid AND T2.Stuid  =  T3.stuid WHERE T1.pet_age  =  3 AND T1.pettype  =  'cat'\n```"
+        },
+        {
+          "id": "spider_dev_89",
+          "question": "How many countries does each continent have? List the continent id, continent name and the number of countries.",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.contid ,  t2.continent ,  count(*) FROM countries AS t1 JOIN continents AS t2 ON t1.continent  =  t2.contid GROUP BY t1.contid\n```"
+        },
+        {
+          "id": "spider_dev_90",
+          "question": "For each continent, list its id, name, and how many countries it has?",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.contid ,  t1.continent ,  count(*) FROM countries AS t1 JOIN continents AS t2 ON t1.continent  =  t2.contid GROUP BY t1.contid\n```"
+        },
+        {
+          "id": "spider_dev_96",
+          "question": "What is the model of the car with the smallest amount of horsepower?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.model FROM model_list AS T1 JOIN cars_data AS T2 ON T1.modelid  =  T2.id WHERE T2.horsepower  =  (SELECT min(horsepower) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.model FROM model_list AS T1 JOIN cars_data AS T2 ON T1.modelid  =  T2.id WHERE T2.weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "error",
+          "reply": "```sql\nSELECT model FROM model_list WHERE Modelid IN (SELECT makeid FROM cars_data WHERE weight  <  (SELECT avg(weight) FROM cars_data))\n```"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Maker FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Maker FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId  =  T2.Id WHERE T2.Year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_101",
+          "question": "Find the make and production time of the cars that were produced in the earliest year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT t2.Make ,  t1.Year FROM cars_data AS t1 JOIN car_names AS t2 ON t1.Id  =  t2.MakeId ORDER BY t1.Year ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Maker ,  T2.Year FROM model_list AS T1 JOIN car_names AS T2 ON T1.Model  =  T2.Model ORDER BY T2.Year LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.model FROM model_list AS T1 JOIN cars_data AS T2 ON T1.modelid  =  T2.id WHERE T2.year  >  1980\n```"
+        },
+        {
+          "id": "spider_dev_105",
+          "question": "How many car makers are there in each continents? List the continent name and the count.",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Continent ,  count(*) FROM continents AS T1 JOIN countries AS T2 ON T1.ContId  =  T2.Continent JOIN car_makers AS T3 ON T2.Country  =  T3.Country GROUP BY T1.Continent\n```"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Continent ,  count(*) FROM continents AS T1 JOIN countries AS T2 ON T1.ContId  =  T2.Continent JOIN car_makers AS T3 ON T2.Country  =  T3.Country GROUP BY T1.Continent\n```"
+        },
+        {
+          "id": "spider_dev_108",
+          "question": "What is the name of the country with the most car makers?",
+          "label": "error",
+          "reply": "```sql\nSELECT t1.Country FROM countries AS t1 JOIN car_makers AS t2 ON t1.CountryId  =  t2.Country GROUP BY t1.Country ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_109",
+          "question": "How many car models are produced by each maker ? Only list the count and the maker full name .",
+          "label": "error",
+          "reply": "```sql\nSELECT count(*) ,  T1.fullname FROM model_list AS T1 JOIN car_names AS T2 ON T1.modelid  =  T2.model GROUP BY T1.fullname\n```"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) ,  T1.id ,  T1.fullname FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker GROUP BY T2.maker\n```"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data WHERE id = (SELECT makeid FROM car_names WHERE model = \"amc hornet sportabout (sw)\")\n```"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT accelerate FROM cars_data JOIN car_names ON cars_data.id  =  car_names.makeid JOIN model_list ON model_list.modelid  =  car_names.model JOIN car_makers ON car_makers.id  =  model_list.maker WHERE car_names.model  =  'amc hornet sportabout (sw)'\n```"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(DISTINCT country) FROM car_makers WHERE country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM car_makers WHERE Country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker WHERE T1.country  =  'USA'\n```"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker  =  T2.id WHERE T2.Country  =  \"United States\"\n```"
+        },
+        {
+          "id": "spider_dev_123",
+          "question": "What are the countries having at least one car maker? List name and id.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.countryname ,  T2.countryid FROM car_makers AS T1 JOIN countries AS T2 ON T1.country  =  T2.countryname GROUP BY T2.countryid HAVING count(*)  >=  1\n```"
+        },
+        {
+          "id": "spider_dev_124",
+          "question": "What are the names and ids of all countries with at least one car maker?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT t2.countryname ,  t1.id FROM car_makers AS t1 JOIN countries AS t2 ON t1.country  =  t2.countryname\n```"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "error",
+          "reply": "```sql\nSELECT t2.countryname FROM countries AS t1 JOIN car_makers AS t2 ON t1.countryid  =  t2.country WHERE t1.continent  =  3 GROUP BY t2.country HAVING count(*)  >=  3\n```"
+        }
+      ]
+    }
+  ]
+}

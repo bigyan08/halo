@@ -2,7 +2,9 @@
 Same server image, flags and sampling for every model we compare.
 
   modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base [--sets fresh_s1000]
-Results are written to ../data/sqlrl/results/<label>_<set>.json
+  modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_v1 --lora /mnt/halo/checkpoints/sft-v1/checkpoint-200 --lora-rank 32
+With --lora the base and the adapter are served by one server and both are scored (same hardware, flags, sampling).
+Results are written to ../data/sqlrl/results/<label>_<set>.json (label_base_<set>.json and label_sft_<set>.json with --lora)
 """
 import json
 import subprocess
@@ -39,10 +41,14 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
-def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000") -> dict:
+def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
+             lora_rank: int = 32) -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
-    server = subprocess.Popen(["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192",
-                               "--seed", "0", "--port", "8000"])
+    cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
+    if lora:
+        cmd += ["--enable-lora", "--max-lora-rank", str(lora_rank), "--lora-modules", f"sft={lora}"]
+    server = subprocess.Popen(cmd)
+    served = {"base": "m", **({"sft": "sft"} if lora else {})}
     try:
         for _ in range(300):  # wait up to 10 minutes for the model to load
             if server.poll() is not None:
@@ -55,23 +61,24 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
         else:
             raise RuntimeError("vllm did not become healthy")
         out = {}
-        for name in sets.split(","):
-            items = SETS[name]
-            res = f"/tmp/{name}.json"
-            cmd = ["python3", "/sqlrl/run_eval.py", "--items", items, "--model", "m", "--base-url",
-                   "http://localhost:8000/v1", "--workers", "64", "--out", res]
-            if no_think:
-                cmd.append("--no-think")
-            print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
-            out[name] = json.loads(Path(res).read_text())
+        for alias, model_name in served.items():
+            for name in sets.split(","):
+                res = f"/tmp/{alias}_{name}.json"
+                cmd = ["python3", "/sqlrl/run_eval.py", "--items", SETS[name], "--model", model_name, "--base-url",
+                       "http://localhost:8000/v1", "--workers", "64", "--out", res]
+                if no_think:
+                    cmd.append("--no-think")
+                print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
+                out[f"{alias}_{name}" if lora else name] = json.loads(Path(res).read_text())
         return out
     finally:
         server.terminate()
 
 
 @app.local_entrypoint()
-def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000") -> None:
-    out = evaluate.remote(model, no_think, sets)
+def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
+         lora_rank: int = 32) -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():

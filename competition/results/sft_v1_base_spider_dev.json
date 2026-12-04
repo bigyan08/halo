@@ -1,0 +1,946 @@
+{
+  "model": "m",
+  "items": "/data/sqlrl/spider_dev/items.jsonl",
+  "n_items": 961,
+  "accuracy_mean": 0.6503642039542143,
+  "accuracy_std": 0.004730552097462989,
+  "avg_tokens_mean": 31.75511619840444,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 0.6555671175858481,
+      "avg_tokens": 31.69094693028096,
+      "labels": {
+        "correct": 630,
+        "wrong": 284,
+        "error": 47
+      },
+      "failures": [
+        {
+          "id": "spider_dev_6",
+          "question": "Show the name and the release year of the song by the youngest singer.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT s.Name, s.Song_release_year\nFROM singer s\nWHERE s.Age = (SELECT MIN(Age) FROM singer);\n```"
+        },
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "SELECT MAX(Capacity) AS max_capacity, AVG(Capacity) AS average_capacity FROM stadium;"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "SELECT Stadium_ID, COUNT(*) as num_concerts\nFROM concert\nGROUP BY Stadium_ID;"
+        },
+        {
+          "id": "spider_dev_24",
+          "question": "Show the stadium name and capacity with most number of concerts in year 2014 or after.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT s.Name, s.Capacity\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year >= '2014'\nGROUP BY s.Stadium_ID\nORDER BY COUNT(*) DESC;\n```"
+        },
+        {
+          "id": "spider_dev_26",
+          "question": "Which year has most number of concerts?",
+          "label": "wrong",
+          "reply": "SELECT Year, COUNT(*) as num_concerts\nFROM concert\nGROUP BY Year\nORDER BY num_concerts DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_27",
+          "question": "What is the year that had the most concerts?",
+          "label": "wrong",
+          "reply": "SELECT Year, COUNT(*) as concert_count\nFROM concert\nGROUP BY Year\nORDER BY concert_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_30",
+          "question": "Show countries where a singer above age 40 and a singer below 30 are from.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT Country\nFROM singer\nWHERE Age > 40\nUNION\nSELECT DISTINCT Country\nFROM singer\nWHERE Age < 30;"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT singer.Name\nFROM singer\nJOIN singer_in_concert ON singer.Singer_ID = singer_in_concert.Singer_ID\nJOIN concert ON singer_in_concert.concert_ID = concert.concert_ID\nWHERE concert.Year = '2014';"
+        },
+        {
+          "id": "spider_dev_41",
+          "question": "Find the name and location of the stadiums which some concerts happened in the years of both 2014 and 2015.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT s.Location, s.Name\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year = '2014' OR c.Year = '2015';"
+        },
+        {
+          "id": "spider_dev_42",
+          "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+          "label": "error",
+          "reply": "SELECT DISTINCT s.Name, st.Location\nFROM stadium st\nJOIN concert c ON st.Stadium_ID = c.Stadium_ID\nJOIN (\n    SELECT DISTINCT Stadium_ID\n    FROM concert\n    WHERE Year = '2014'\n) c2014 ON st.Stadium_ID = c2014.Stadium_ID\nJOIN (\n    SELECT DISTINCT Stadium_ID\n    FROM concert\n    WHERE Year = '2015'\n) c2015 ON st.Stadium_ID = c2015.Stadium_ID;"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "SELECT PetType, MAX(weight) AS max_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight\nFROM Pets\nGROUP BY PetType;\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "SELECT StuID FROM Has_Pet WHERE PetID NOT IN (SELECT PetID FROM Pets WHERE PetType = 'cat');"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "wrong",
+          "reply": "SELECT Fname\nFROM Student\nWHERE StuID IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'dog'\n    )\n)\nAND StuID NOT IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'cat'\n    )\n);"
+        },
+        {
+          "id": "spider_dev_71",
+          "question": "Find the average and maximum age for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Has_Pet\nJOIN Pets ON Has_Pet.PetID = Pets.PetID\nGROUP BY PetType;\n```"
+        },
+        {
+          "id": "spider_dev_72",
+          "question": "What is the average and maximum age for each pet type?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_73",
+          "question": "Find the average weight for each pet type.",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_74",
+          "question": "What is the average weight for each type of pet?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_79",
+          "question": "Find the number of pets for each student who has any pet and student id.",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS num_pets\nFROM Has_Pet\nWHERE Has_Pet.StuID IN (SELECT StuID FROM Has_Pet)\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_80",
+          "question": "For students who have pets , how many pets does each student have ? list their ids instead of names .",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS NumPets\nFROM Has_Pet\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_96",
+          "question": "What is the model of the car with the smallest amount of horsepower?",
+          "label": "error",
+          "reply": "SELECT model FROM car_names WHERE Id = (SELECT Id FROM cars_data ORDER BY Horsepower ASC LIMIT 1);"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "SELECT Model FROM model_list WHERE ModelId IN (SELECT MakeId FROM car_names WHERE Id IN (SELECT Id FROM cars_data WHERE Weight < (SELECT AVG(Weight) FROM cars_data)));"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "error",
+          "reply": "SELECT Model FROM model_list WHERE ModelId IN (SELECT MakeId FROM car_names WHERE Id IN (SELECT Id FROM cars_data WHERE Weight < (SELECT AVG(Weight) FROM cars_data)));"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.FullName\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.FullName\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "wrong",
+          "reply": "SELECT car_names.Make, cars_data.Year\nFROM car_names\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nORDER BY cars_data.Year ASC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "error",
+          "reply": "SELECT DISTINCT model FROM car_names WHERE Year > 1980;"
+        },
+        {
+          "id": "spider_dev_105",
+          "question": "How many car makers are there in each continents? List the continent name and the count.",
+          "label": "error",
+          "reply": "SELECT continents.Continent, COUNT(car_makers.Country) as count\nFROM continents\nJOIN countries ON continents.ContId = countries.Continent\nJOIN car_makers ON countries.Country = car_makers.Country\nGROUP BY continents.Continent;"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "SELECT continents.Continent, COUNT(car_makers.Country) as num_car_makers\nFROM continents\nLEFT JOIN countries ON continents.ContId = countries.Continent\nLEFT JOIN car_makers ON countries.CountryName = car_makers.Country\nGROUP BY continents.Continent;"
+        },
+        {
+          "id": "spider_dev_109",
+          "question": "How many car models are produced by each maker ? Only list the count and the maker full name .",
+          "label": "wrong",
+          "reply": "SELECT car_makers.FullName, COUNT(model_list.Model) as count\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker\nGROUP BY car_makers.Id;"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "SELECT \n    car_makers.Id, \n    car_makers.FullName, \n    COUNT(model_list.Model) AS num_models\nFROM \n    car_makers\nJOIN \n    model_list ON car_makers.Id = model_list.Maker\nGROUP BY \n    car_makers.Id, car_makers.FullName;"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_makers WHERE Country = 'France';"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(DISTINCT car_makers.Id) \nFROM car_makers \nJOIN countries ON car_makers.Country = countries.CountryName \nWHERE countries.CountryName = 'France';"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(DISTINCT model_list.Model) \nFROM model_list \nJOIN car_makers ON model_list.Maker = car_makers.Id \nJOIN countries ON car_makers.Country = countries.CountryName \nJOIN continents ON countries.Continent = continents.ContId \nWHERE continents.Continent = 'USA';"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_names JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id JOIN countries ON car_makers.Country = countries.CountryName JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'United States';"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_122",
+          "question": "What are the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_123",
+          "question": "What are the countries having at least one car maker? List name and id.",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nWHERE countries.CountryId IN (\n    SELECT DISTINCT car_makers.Country\n    FROM car_makers\n);"
+        },
+        {
+          "id": "spider_dev_124",
+          "question": "What are the names and ids of all countries with at least one car maker?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country;"
+        },
+        {
+          "id": "spider_dev_127",
+          "question": "What is the average weight of cars each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS Average_Weight\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_128",
+          "question": "What is the average weight and year for each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS AvgWeight, AVG(Year) AS AvgYear\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country\nWHERE countries.Continent = (SELECT ContId FROM continents WHERE Continent = 'Europe')\nGROUP BY countries.CountryId\nHAVING COUNT(DISTINCT car_makers.Id) >= 3;"
+        },
+        {
+          "id": "spider_dev_130",
+          "question": "What are the names of all European countries with at least 3 manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryName\nFROM countries\nJOIN continents ON countries.Continent = continents.ContId\nWHERE continents.Continent = 'Europe'\nAND EXISTS (\n    SELECT 1\n    FROM car_makers\n    WHERE car_makers.Country = countries.CountryName\n    GROUP BY car_makers.Country\n    HAVING COUNT(DISTINCT car_makers.Country) >= 3\n);"
+        },
+        {
+          "id": "spider_dev_133",
+          "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon.",
+          "label": "wrong",
+          "reply": "SELECT Model, MPG\nFROM cars_data\nJOIN car_names ON cars_data.Id = car_names.MakeId\nORDER BY MPG DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_134",
+          "question": "What is the car model with the highest mpg ?",
+          "label": "wrong",
+          "reply": "SELECT Model \nFROM model_list \nWHERE Maker = (SELECT Id FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'Asia')));"
+        },
+        {
+          "id": "spider_dev_138",
+          "question": "What is the average edispl for all volvos?",
+          "label": "wrong",
+          "reply": "SELECT AVG(Edispl) FROM cars_data WHERE Id IN (SELECT MakeId FROM car_names WHERE Model IN (SELECT Model FROM model_list WHERE Maker IN (SELECT Id FROM car_makers WHERE Country IN (SELECT CountryId FROM countries WHERE Continent IN (SELECT ContId FROM continents WHERE Continent = 'Europe')) AND Country = 'Sweden')));"
+        },
+        {
+          "id": "spider_dev_139",
+          "question": "What is the maximum accelerate for different number of cylinders?",
+          "label": "wrong",
+          "reply": "SELECT Cylinders, MAX(Accelerate) AS Max_Accelerate\nFROM cars_data\nGROUP BY Cylinders;"
+        },
+        {
+          "id": "spider_dev_140",
+          "question": "What is the maximum accelerate for all the different cylinders?",
+          "label": "wrong",
+          "reply": "SELECT \"Cylinders\", MAX(\"Accelerate\") \nFROM cars_data \nGROUP BY \"Cylinders\";"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "accuracy": 0.6514047866805411,
+      "avg_tokens": 31.625390218522373,
+      "labels": {
+        "correct": 626,
+        "wrong": 294,
+        "error": 41
+      },
+      "failures": [
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "SELECT MAX(Capacity) AS max_capacity, AVG(Capacity) AS average_capacity FROM stadium;"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "SELECT Stadium_ID, COUNT(*) as num_concerts\nFROM concert\nGROUP BY Stadium_ID;"
+        },
+        {
+          "id": "spider_dev_24",
+          "question": "Show the stadium name and capacity with most number of concerts in year 2014 or after.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT s.Name, s.Capacity\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year >= '2014'\nGROUP BY s.Stadium_ID\nORDER BY COUNT(*) DESC;\n```"
+        },
+        {
+          "id": "spider_dev_26",
+          "question": "Which year has most number of concerts?",
+          "label": "wrong",
+          "reply": "SELECT Year, COUNT(*) as num_concerts\nFROM concert\nGROUP BY Year\nORDER BY num_concerts DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_27",
+          "question": "What is the year that had the most concerts?",
+          "label": "wrong",
+          "reply": "SELECT Year, COUNT(*) AS concert_count\nFROM concert\nGROUP BY Year\nORDER BY concert_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_30",
+          "question": "Show countries where a singer above age 40 and a singer below 30 are from.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT Country\nFROM singer\nWHERE Age > 40\nUNION\nSELECT DISTINCT Country\nFROM singer\nWHERE Age < 30;"
+        },
+        {
+          "id": "spider_dev_41",
+          "question": "Find the name and location of the stadiums which some concerts happened in the years of both 2014 and 2015.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT s.Location, s.Name\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year = '2014' OR c.Year = '2015';\n```"
+        },
+        {
+          "id": "spider_dev_42",
+          "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT s.Name, st.Location\nFROM stadium st\nJOIN concert c ON st.Stadium_ID = c.Stadium_ID\nJOIN singer_in_concert sic ON c.concert_ID = sic.concert_ID\nJOIN singer s ON sic.Singer_ID = s.Singer_ID\nWHERE c.Year = '2014' OR c.Year = '2015';"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "SELECT PetType, MAX(weight) AS max_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight\nFROM Pets\nGROUP BY PetType;\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "SELECT StuID FROM Has_Pet WHERE PetID NOT IN (SELECT PetID FROM Pets WHERE PetType = 'cat');"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "wrong",
+          "reply": "SELECT Fname\nFROM Student\nWHERE StuID IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'dog'\n    )\n)\nAND StuID NOT IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'cat'\n    )\n);"
+        },
+        {
+          "id": "spider_dev_71",
+          "question": "Find the average and maximum age for each type of pet.",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Has_Pet\nJOIN Pets ON Has_Pet.PetID = Pets.PetID\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_72",
+          "question": "What is the average and maximum age for each pet type?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_73",
+          "question": "Find the average weight for each pet type.",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_74",
+          "question": "What is the average weight for each type of pet?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_79",
+          "question": "Find the number of pets for each student who has any pet and student id.",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS num_pets\nFROM Has_Pet\nWHERE Has_Pet.StuID IN (SELECT StuID FROM Has_Pet)\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_80",
+          "question": "For students who have pets , how many pets does each student have ? list their ids instead of names .",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS NumPets\nFROM Has_Pet\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_95",
+          "question": "Which model of the car has the minimum horsepower?",
+          "label": "error",
+          "reply": "SELECT model FROM car_names WHERE MakeId = (SELECT Id FROM car_names WHERE Model = (SELECT Model FROM model_list WHERE Maker = (SELECT Id FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'Asia'))))) ORDER BY Horsepower ASC LIMIT 1;"
+        },
+        {
+          "id": "spider_dev_96",
+          "question": "What is the model of the car with the smallest amount of horsepower?",
+          "label": "error",
+          "reply": "SELECT model FROM car_names WHERE Id = (SELECT Id FROM cars_data ORDER BY Horsepower ASC LIMIT 1);"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "SELECT Model FROM model_list WHERE ModelId IN (SELECT MakeId FROM car_names WHERE Id IN (SELECT Id FROM cars_data WHERE Weight < (SELECT AVG(Weight) FROM cars_data)));"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "error",
+          "reply": "SELECT Model FROM model_list WHERE ModelId IN (SELECT MakeId FROM car_names WHERE Id IN (SELECT Id FROM cars_data WHERE Weight < (SELECT AVG(Weight) FROM cars_data)));"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.Maker\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.FullName\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "wrong",
+          "reply": "SELECT car_names.Make, cars_data.Year\nFROM car_names\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nORDER BY cars_data.Year ASC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "error",
+          "reply": "SELECT DISTINCT model FROM car_names WHERE Year > 1980;"
+        },
+        {
+          "id": "spider_dev_104",
+          "question": "What are the different models for the cards produced after 1980?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT model FROM model_list WHERE Maker IN (SELECT Id FROM car_makers WHERE Country IN (SELECT CountryId FROM countries WHERE Continent IN (SELECT ContId FROM continents)));"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "SELECT continents.Continent, COUNT(car_makers.Country) as num_car_makers\nFROM continents\nLEFT JOIN countries ON continents.ContId = countries.Continent\nLEFT JOIN car_makers ON countries.CountryName = car_makers.Country\nGROUP BY continents.Continent;"
+        },
+        {
+          "id": "spider_dev_109",
+          "question": "How many car models are produced by each maker ? Only list the count and the maker full name .",
+          "label": "wrong",
+          "reply": "SELECT car_makers.FullName, COUNT(model_list.Model) as count\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker\nGROUP BY car_makers.Id;"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "SELECT \n    car_makers.Id, \n    car_makers.FullName, \n    COUNT(model_list.Model) AS num_models\nFROM \n    car_makers\nJOIN \n    model_list ON car_makers.Id = model_list.Maker\nGROUP BY \n    car_makers.Id, car_makers.FullName;"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_makers WHERE Country = 'France';"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(DISTINCT car_makers.Id) FROM car_makers JOIN countries ON car_makers.Country = countries.CountryName WHERE countries.CountryName = 'France';"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_names JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id JOIN countries ON car_makers.Country = countries.CountryName JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'USA';"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_names JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id JOIN countries ON car_makers.Country = countries.CountryName JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'United States';"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_122",
+          "question": "What are the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_123",
+          "question": "What are the countries having at least one car maker? List name and id.",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nWHERE countries.CountryId IN (\n    SELECT DISTINCT car_makers.Country\n    FROM car_makers\n);"
+        },
+        {
+          "id": "spider_dev_124",
+          "question": "What are the names and ids of all countries with at least one car maker?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country;"
+        },
+        {
+          "id": "spider_dev_127",
+          "question": "What is the average weight of cars each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS Average_Weight\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_128",
+          "question": "What is the average weight and year for each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS AvgWeight, AVG(Year) AS AvgYear\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country\nWHERE countries.Continent = (SELECT ContId FROM continents WHERE Continent = 'Europe')\nGROUP BY countries.CountryId\nHAVING COUNT(DISTINCT car_makers.Id) >= 3;"
+        },
+        {
+          "id": "spider_dev_130",
+          "question": "What are the names of all European countries with at least 3 manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryName\nFROM countries\nJOIN continents ON countries.Continent = continents.ContId\nWHERE continents.Continent = 'Europe'\nAND EXISTS (\n    SELECT 1\n    FROM car_makers\n    WHERE car_makers.Country = countries.CountryName\n    GROUP BY car_makers.Country\n    HAVING COUNT(DISTINCT car_makers.Country) >= 3\n);"
+        },
+        {
+          "id": "spider_dev_133",
+          "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon.",
+          "label": "wrong",
+          "reply": "SELECT Model, MPG\nFROM cars_data\nJOIN car_names ON cars_data.Id = car_names.MakeId\nORDER BY MPG DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_137",
+          "question": "What is the average edispl of the cars of model volvo?",
+          "label": "wrong",
+          "reply": "SELECT AVG(Edispl) FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'volvo');"
+        },
+        {
+          "id": "spider_dev_138",
+          "question": "What is the average edispl for all volvos?",
+          "label": "error",
+          "reply": "SELECT AVG(Edispl) FROM cars_data WHERE Id IN (SELECT MakeId FROM car_names WHERE Model IN (SELECT Model FROM model_list WHERE Maker IN (SELECT Id FROM car_makers WHERE Country IN (SELECT CountryId FROM countries WHERE Continent IN (SELECT ContId FROM continents WHERE Continent = 'Europe')) AND Maker = 'VOLVO'));"
+        },
+        {
+          "id": "spider_dev_139",
+          "question": "What is the maximum accelerate for different number of cylinders?",
+          "label": "wrong",
+          "reply": "SELECT Cylinders, MAX(Accelerate) AS Max_Accelerate\nFROM cars_data\nGROUP BY Cylinders;"
+        },
+        {
+          "id": "spider_dev_140",
+          "question": "What is the maximum accelerate for all the different cylinders?",
+          "label": "wrong",
+          "reply": "SELECT \"Cylinders\", MAX(\"Accelerate\") \nFROM cars_data \nGROUP BY \"Cylinders\";"
+        },
+        {
+          "id": "spider_dev_141",
+          "question": "Which model has the most version(make) of cars?",
+          "label": "wrong",
+          "reply": "SELECT Model, COUNT(*) as VersionCount\nFROM model_list\nGROUP BY Model\nORDER BY VersionCount DESC\nLIMIT 1;"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "accuracy": 0.644120707596254,
+      "avg_tokens": 31.94901144640999,
+      "labels": {
+        "correct": 619,
+        "wrong": 294,
+        "error": 48
+      },
+      "failures": [
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "SELECT MAX(Capacity), AVG(Capacity) FROM stadium;"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "SELECT Stadium_ID, COUNT(*) as num_concerts\nFROM concert\nGROUP BY Stadium_ID;"
+        },
+        {
+          "id": "spider_dev_24",
+          "question": "Show the stadium name and capacity with most number of concerts in year 2014 or after.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT s.Name, s.Capacity\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year >= '2014'\nGROUP BY s.Stadium_ID\nORDER BY COUNT(*) DESC;\n```"
+        },
+        {
+          "id": "spider_dev_26",
+          "question": "Which year has most number of concerts?",
+          "label": "wrong",
+          "reply": "SELECT Year, COUNT(*) as concert_count\nFROM concert\nGROUP BY Year\nORDER BY concert_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_30",
+          "question": "Show countries where a singer above age 40 and a singer below 30 are from.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT Country\nFROM singer\nWHERE Age > 40\nUNION\nSELECT DISTINCT Country\nFROM singer\nWHERE Age < 30;"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT singer.Name\nFROM singer\nJOIN singer_in_concert ON singer.Singer_ID = singer_in_concert.Singer_ID\nJOIN concert ON singer_in_concert.concert_ID = concert.concert_ID\nWHERE concert.Year = '2014';"
+        },
+        {
+          "id": "spider_dev_41",
+          "question": "Find the name and location of the stadiums which some concerts happened in the years of both 2014 and 2015.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT s.Location\nFROM stadium s\nJOIN concert c ON s.Stadium_ID = c.Stadium_ID\nWHERE c.Year = '2014' OR c.Year = '2015';\n```"
+        },
+        {
+          "id": "spider_dev_42",
+          "question": "What are the names and locations of the stadiums that had concerts that occurred in both 2014 and 2015?",
+          "label": "error",
+          "reply": "SELECT DISTINCT s.Name, st.Location\nFROM stadium st\nJOIN concert c ON st.Stadium_ID = c.Stadium_ID\nJOIN (\n    SELECT DISTINCT Stadium_ID\n    FROM concert\n    WHERE Year = '2014'\n) c2014 ON st.Stadium_ID = c2014.Stadium_ID\nJOIN (\n    SELECT DISTINCT Stadium_ID\n    FROM concert\n    WHERE Year = '2015'\n) c2015 ON st.Stadium_ID = c2015.Stadium_ID;"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) as max_weight\nFROM Pets\nGROUP BY PetType;\n```"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PetType, MAX(weight) AS max_weight\nFROM Pets\nGROUP BY PetType;\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "SELECT StuID FROM Has_Pet WHERE PetID NOT IN (SELECT PetID FROM Pets WHERE PetType = 'cat');"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "wrong",
+          "reply": "SELECT Fname\nFROM Student\nWHERE StuID IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'dog'\n    )\n)\nAND StuID NOT IN (\n    SELECT StuID\n    FROM Has_Pet\n    WHERE PetID IN (\n        SELECT PetID\n        FROM Pets\n        WHERE PetType = 'cat'\n    )\n);"
+        },
+        {
+          "id": "spider_dev_71",
+          "question": "Find the average and maximum age for each type of pet.",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Pets\nJOIN Has_Pet ON Pets.PetID = Has_Pet.PetID\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_72",
+          "question": "What is the average and maximum age for each pet type?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(pet_age) AS average_age, MAX(pet_age) AS max_age\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_73",
+          "question": "Find the average weight for each pet type.",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_74",
+          "question": "What is the average weight for each type of pet?",
+          "label": "wrong",
+          "reply": "SELECT PetType, AVG(weight) AS average_weight\nFROM Pets\nGROUP BY PetType;"
+        },
+        {
+          "id": "spider_dev_75",
+          "question": "Find the first name and age of students who have a pet.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT S.Fname, S.Age\nFROM Student S\nJOIN Has_Pet HP ON S.StuID = HP.StuID;\n```"
+        },
+        {
+          "id": "spider_dev_79",
+          "question": "Find the number of pets for each student who has any pet and student id.",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS num_pets\nFROM Has_Pet\nWHERE Has_Pet.StuID IN (SELECT StuID FROM Has_Pet)\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_80",
+          "question": "For students who have pets , how many pets does each student have ? list their ids instead of names .",
+          "label": "wrong",
+          "reply": "SELECT Has_Pet.StuID, COUNT(Has_Pet.PetID) AS Num_Pets\nFROM Has_Pet\nGROUP BY Has_Pet.StuID;"
+        },
+        {
+          "id": "spider_dev_95",
+          "question": "Which model of the car has the minimum horsepower?",
+          "label": "error",
+          "reply": "SELECT model FROM car_names WHERE MakeId = (SELECT Id FROM car_names WHERE Model = (SELECT Model FROM model_list WHERE Maker = (SELECT Id FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'Asia'))))) ORDER BY Horsepower ASC LIMIT 1;"
+        },
+        {
+          "id": "spider_dev_96",
+          "question": "What is the model of the car with the smallest amount of horsepower?",
+          "label": "error",
+          "reply": "SELECT model FROM car_names WHERE Id = (SELECT Id FROM cars_data ORDER BY Horsepower ASC LIMIT 1);"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "```sql\nSELECT Model \nFROM car_names \nWHERE Id IN (\n    SELECT MakeId \n    FROM cars_data \n    WHERE Weight < (SELECT AVG(Weight) FROM cars_data)\n);\n```"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "wrong",
+          "reply": "SELECT Model FROM model_list WHERE Maker = (SELECT Id FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'Asia')));"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.Maker\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.FullName\nFROM car_makers\nJOIN car_names ON car_makers.Id = car_names.MakeId\nJOIN cars_data ON car_names.MakeId = cars_data.Id\nWHERE cars_data.Year = 1970;"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "wrong",
+          "reply": "SELECT car_makers.Maker, cars_data.Year\nFROM car_makers\nJOIN cars_data ON car_makers.Id = cars_data.Id\nORDER BY cars_data.Year ASC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "error",
+          "reply": "SELECT DISTINCT model FROM car_names WHERE Year > 1980;"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "SELECT continents.Continent, COUNT(car_makers.Country) as num_car_makers\nFROM continents\nLEFT JOIN countries ON continents.ContId = countries.Continent\nLEFT JOIN car_makers ON countries.CountryName = car_makers.Country\nGROUP BY continents.Continent;"
+        },
+        {
+          "id": "spider_dev_109",
+          "question": "How many car models are produced by each maker ? Only list the count and the maker full name .",
+          "label": "wrong",
+          "reply": "SELECT car_makers.FullName, COUNT(model_list.Model) as count\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker\nGROUP BY car_makers.Id;"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "SELECT \n    car_makers.Id, \n    car_makers.FullName, \n    COUNT(model_list.Model) AS num_models\nFROM \n    car_makers\nLEFT JOIN \n    model_list ON car_makers.Id = model_list.Maker\nGROUP BY \n    car_makers.Id, car_makers.FullName;"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "SELECT Accelerate FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'amc hornet sportabout (sw)');"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_makers WHERE Country = 'France';"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(DISTINCT car_makers.Id) FROM car_makers JOIN countries ON car_makers.Country = countries.CountryName WHERE countries.CountryName = 'France';"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_names JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id JOIN countries ON car_makers.Country = countries.CountryName JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'USA';"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM car_names JOIN model_list ON car_names.Model = model_list.Model JOIN car_makers ON model_list.Maker = car_makers.Id JOIN countries ON car_makers.Country = countries.CountryName JOIN continents ON countries.Continent = continents.ContId WHERE continents.Continent = 'United States';"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_122",
+          "question": "What are the makers and models?",
+          "label": "wrong",
+          "reply": "SELECT car_makers.Maker, model_list.Model\nFROM car_makers\nJOIN model_list ON car_makers.Id = model_list.Maker;"
+        },
+        {
+          "id": "spider_dev_123",
+          "question": "What are the countries having at least one car maker? List name and id.",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nWHERE countries.CountryId IN (\n    SELECT DISTINCT car_makers.Country\n    FROM car_makers\n);"
+        },
+        {
+          "id": "spider_dev_124",
+          "question": "What are the names and ids of all countries with at least one car maker?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryId, countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country;"
+        },
+        {
+          "id": "spider_dev_127",
+          "question": "What is the average weight of cars each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS Average_Weight\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_128",
+          "question": "What is the average weight and year for each year?",
+          "label": "wrong",
+          "reply": "SELECT Year, AVG(Weight) AS Avg_Weight, AVG(Year) AS Avg_Year\nFROM cars_data\nGROUP BY Year;"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT countries.CountryName\nFROM countries\nJOIN car_makers ON countries.CountryId = car_makers.Country\nWHERE countries.Continent = (SELECT ContId FROM continents WHERE Continent = 'Europe')\nGROUP BY countries.CountryId\nHAVING COUNT(DISTINCT car_makers.Id) >= 3;"
+        },
+        {
+          "id": "spider_dev_130",
+          "question": "What are the names of all European countries with at least 3 manufacturers?",
+          "label": "wrong",
+          "reply": "SELECT countries.CountryName\nFROM countries\nJOIN continents ON countries.Continent = continents.ContId\nWHERE continents.Continent = 'Europe'\nAND EXISTS (\n    SELECT 1\n    FROM car_makers\n    WHERE car_makers.Country = countries.CountryName\n    GROUP BY car_makers.Country\n    HAVING COUNT(*) >= 3\n);"
+        },
+        {
+          "id": "spider_dev_133",
+          "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon.",
+          "label": "wrong",
+          "reply": "SELECT Model, MPG\nFROM cars_data\nJOIN car_names ON cars_data.Id = car_names.MakeId\nORDER BY MPG DESC\nLIMIT 1;"
+        },
+        {
+          "id": "spider_dev_134",
+          "question": "What is the car model with the highest mpg ?",
+          "label": "wrong",
+          "reply": "SELECT Model \nFROM model_list \nWHERE Maker = (SELECT Id FROM car_makers WHERE Country = (SELECT CountryId FROM countries WHERE Continent = (SELECT ContId FROM continents WHERE Continent = 'Asia')));"
+        },
+        {
+          "id": "spider_dev_137",
+          "question": "What is the average edispl of the cars of model volvo?",
+          "label": "wrong",
+          "reply": "SELECT AVG(Edispl) FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Model = 'volvo');"
+        },
+        {
+          "id": "spider_dev_138",
+          "question": "What is the average edispl for all volvos?",
+          "label": "wrong",
+          "reply": "SELECT AVG(Edispl) FROM cars_data WHERE Id = (SELECT MakeId FROM car_names WHERE Make = 'VOLVO');"
+        },
+        {
+          "id": "spider_dev_139",
+          "question": "What is the maximum accelerate for different number of cylinders?",
+          "label": "wrong",
+          "reply": "SELECT Cylinders, MAX(Accelerate) AS Max_Accelerate\nFROM cars_data\nGROUP BY Cylinders;"
+        },
+        {
+          "id": "spider_dev_140",
+          "question": "What is the maximum accelerate for all the different cylinders?",
+          "label": "wrong",
+          "reply": "SELECT \"Cylinders\", MAX(\"Accelerate\") \nFROM cars_data \nGROUP BY \"Cylinders\";"
+        }
+      ]
+    }
+  ]
+}

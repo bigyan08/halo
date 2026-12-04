@@ -73,4 +73,19 @@ What ran, command, seed, result, next step.
   (shared phrasing like "top 3 largest ...", different schema); keep that in the data card. train_others not used (gold broken by case).
 - Data lives outside the repo in ~/Desktop/halo-comp/data/sqlrl/sft (train.jsonl chat messages, provenance.jsonl per row). Not published.
 - Next: Phase 4 SFT. Check the Qwen3-4B chat template against `assistant_message_template` before the run.
+- SFT v1 trained: `modal run competition/modal_train_sft.py` with `competition/configs/sft_qwen3_4b_sql.yaml` (Qwen3-4B, LoRA r=32 alpha=64,
+  lr 5e-5 cosine, 2 epochs, 13434 rows, packed 4096, seed 42, 1x H100, Halo 1.3.0 image). 901 s training, 200 steps, train loss 3.9 -> 0.09,
+  eval loss 0.164 (step 50) -> 0.112. Adapter: Volume halo-runs /checkpoints/sft-v1/checkpoint-200 (also 100, 150). Template check: Halo's
+  stripped qwen3 templates omit the empty <think> block that the eval prompt has (thinking off), so the recipe pins `qwen3-native.jinja`
+  (identical to the shipped template on 300/300 rows). Halo trains the whole assistant turn, incl. the 4 constant think tokens; a longer
+  marker changed nothing (checked by token counts), so the plain role marker stays.
+- SFT v1 eval, paired on one vLLM server (base and adapter side by side, same flags and sampling, thinking off, temperature 0.6, seeds 0 1 2):
+  `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_v1 --lora /mnt/halo/checkpoints/sft-v1/checkpoint-200 --lora-rank 32`
+  - Spider dev: base 0.650 +/- 0.005 (619 correct, 294 wrong, 48 error), SFT 0.688 +/- 0.012 (657 correct, 221 wrong, 83 error), avg tokens 31.8 -> 34.6.
+  - fresh_s1000: base 0.940 +/- 0.007, SFT 0.933 +/- 0.021 (seeds 0.905, 0.940, 0.955): no gain, within noise.
+  - Errors rose from 48 to 83 on Spider dev. Cause (looked at the replies): `no such column: T2.Name`, `pet_type` etc. The model copies Spider's
+    T1/T2 alias style and sometimes puts a column on the wrong alias or invents a column name. Wrong answers fell 294 -> 221.
+  - Results in competition/results/sft_v1_{base,sft}_{spider_dev,fresh_s1000}.json. The base number on this server (0.650) and on the
+    first baseline server (0.649) agree.
+- Not done yet: general-capability check before/after; GRPO (gate Dec 7); real-application database; failure analysis write-up.
 

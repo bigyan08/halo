@@ -1,0 +1,48 @@
+"""Run the SFT recipe on 1 H100 with Halo from the public image.
+
+  modal run competition/modal_train_sft.py            # needs the data on the Volume, see below
+  modal volume put halo-runs <path>/train.jsonl /data/sft/train.jsonl
+Extra Halo overrides can be passed as --overrides "--max_steps=10 --output_dir=/mnt/halo/checkpoints/x".
+"""
+import subprocess
+from pathlib import Path
+
+import modal
+
+app = modal.App("halo-sft-sql")
+
+image = (
+    modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0")
+    .entrypoint([])
+    .run_commands("pip install --upgrade 'typing_extensions>=4.14' 'aiohttp>=3.12'")
+    .env({
+        "PYTHONPATH": "/workspace",
+        "CUDA_DEVICE_MAX_CONNECTIONS": "1",
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+        "HF_HOME": "/mnt/halo/hf",
+        "HF_DATASETS_CACHE": "/mnt/halo/hf/datasets",
+        "TMPDIR": "/mnt/halo/tmp",
+        "HALO_DATA_ROOT": "/mnt/halo",
+    })
+)
+if modal.is_local():  # this file is imported again in the container, where the repo is not
+    image = image.add_local_file(Path(__file__).parent / "configs" / "sft_qwen3_4b_sql.yaml", "/cfg/sft.yaml")
+
+volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
+
+
+@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=3600)  # hard cap about 3.95 USD
+def train(overrides: str = "") -> int:
+    for sub in ("hf", "hf/datasets", "tmp", "checkpoints"):
+        (Path("/mnt/halo") / sub).mkdir(parents=True, exist_ok=True)
+    cmd = ["halo", "launch", "sft", "/cfg/sft.yaml", "-n", "1", *overrides.split()]
+    rc = subprocess.run(cmd, cwd="/workspace").returncode
+    volume.commit()
+    return rc
+
+
+@app.local_entrypoint()
+def main(overrides: str = "") -> None:
+    rc = train.remote(overrides)
+    if rc != 0:
+        raise SystemExit(rc)
