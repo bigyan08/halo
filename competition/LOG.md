@@ -92,4 +92,8 @@ What ran, command, seed, result, next step.
   (= Dec 14, 08:59 CET), older pages and the repo say Dec 10, 11:59 PM CET. Plan to Dec 10 until an organizer confirms.
   Other findings: partner_tracks decision (modal, nebius) needed; Spider is CC-BY-SA-4.0 vs the guide's Apache-2.0 for datasets;
   provider terms for generated data; trajectories must be scanned and attached; GitHub App on both repos.
+- Decisions (user): deadline assumed Dec 10 CET; partner_tracks = modal, nebius (HuggingFace is not an allowed value, credited in
+  writeup, generated_with, builds_on, hosting); dataset released under CC-BY-SA-4.0. Manifest updated (partner_tracks, recipe,
+  dataset_code, generated_with, partner.used, builds_on); it keeps exactly the template's keys and types. builds_on lists Spider
+  (with the HAL-9001 mirror) and Qwen3-4B; the user can correct it. Numbers (GPU hours, rows) still to add from final runs.
 

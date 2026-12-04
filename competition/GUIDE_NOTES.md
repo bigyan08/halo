@@ -1,5 +1,14 @@
 # Notes from the Halo Competition Participant Guide
 
+## Decisions by the user (Dec 4)
+
+1. Deadline: assume **Dec 10, 11:59 PM CET** (Dec 11, about 4:44 AM Nepal). Do not rely on the Dec 13 PT date.
+2. Best-use tracks: enter `modal` and `nebius` (set in submission.yaml). HuggingFace is not an allowed `partner_tracks` value and
+   `ft-hf` is already its own track, so it is credited in the writeup's Platforms used section, `generated_with`, `builds_on`,
+   public model and dataset repos with cards, and a HuggingFace Space for the writeup (ideally with a small demo).
+3. Dataset license: the safest choice, release the whole training set under CC-BY-SA-4.0 (Spider is share-alike). Say so in the dataset card.
+   Nothing is published to HuggingFace until the user says so.
+
 Read on 2026-12-04 through the Notion connector (the public page is rendered with JavaScript, so a plain fetch gets nothing).
 Guide: https://whitecircle.notion.site/Halo-Competition-Participant-Guide-426c3dbe979081339184c8e3efef870d
 Terms (last updated Nov 26): https://whitecircle.com/halo/competition/terms.md
@@ -51,12 +60,12 @@ should include real applications already tried.
 To enter a partner best-use track, list the platform in the writeup (what ran there, how much), in `partner_tracks`
 (`modal`, `nebius`, ...), and describe it in manifest section 6. An undisclosed platform does not count.
 We used: Modal (training and eval on H100) and Nebius Token Factory (synthetic data and verification), plus Hugging Face for Spider.
-**Decision for the user:** enter `modal` and `nebius` best-use tracks? (Currently `partner_tracks: []`.)
+Decided: yes, `partner_tracks: ["modal", "nebius"]`.
 
 ## Licensing flags for our data
 
 - Spider is CC-BY-SA-4.0 (share-alike). Our training set holds 6,576 Spider rows; the guide wants datasets under Apache-2.0.
-  Ask the organizers, or publish only the synthetic rows plus a recipe that rebuilds the Spider part, or release under CC-BY-SA-4.0.
+  Decided: release the whole set under CC-BY-SA-4.0.
 - Guide: "If you generate data with an API model, also follow that provider's terms." Check output terms for DeepSeek-V4.1-Flash,
   gpt-oss-120b and MiniMax-M3 (verifier only) and for Nebius itself. List every model and dataset with versions.
 - The trained model follows its base model's license (Qwen3-4B).
