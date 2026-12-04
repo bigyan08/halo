@@ -26,4 +26,5 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-04 | SFT debug runs (2 x 5 steps), full SFT run (901 s train), paired eval base vs SFT | ~2.0 (estimate; dashboard has the real figure) |
 | 2026-12-04 | Modal | Spider-only ablation: train (8.3 min) + paired eval | ~1.5 (est.) |
 | 2026-12-04 | Modal | General-capability check, base vs SFT v1 (8.3 min + image build) | ~0.7 (est.) |
+| 2026-12-04 | Modal | GRPO debug: merge (CPU), sample 200x8 (H100), 10-step offline GRPO | ~0.7 (est.) |
 

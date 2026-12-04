@@ -124,3 +124,13 @@ What ran, command, seed, result, next step.
   (groups with equal rewards carry no signal), (3) `halo launch grpo/offline` with LoRA, kl_beta about 0.05, (4) paired eval as before.
   Online/async GRPO needs a separate vLLM container beside the trainer, which a single Modal job does not give us; skipped. Gate Dec 7:
   a tiny end-to-end run (10 steps) must work, else submit SFT only. Reward-hack work (fuzzed DB copies) happens between rounds.
+- GRPO debug phase (all on Modal; about $0.7 est.): (1) merge SFT-v1 into Qwen3-4B on CPU:
+  `modal run "competition/modal_grpo_data.py::merge" --adapter /mnt/halo/checkpoints/sft-v1/checkpoint-200 --out /mnt/halo/models/sft-v1-merged`
+  (2) sample 200 prompts (100 Spider train, 100 synthetic, from the SFT set via sqlrl/build_grpo_prompts.py) x 8 answers at T=1.0:
+  `modal run "competition/modal_grpo_data.py::sample" --name debug --model /mnt/halo/models/sft-v1-merged --n 8`
+  -> labels correct 1196 / wrong 282 / error 122, mean reward 0.765, 88 of 200 groups mixed (the rest all alike, dropped).
+  (3) 10-step offline GRPO, LoRA r32, lr 1e-5, kl_beta 0.05, z_norm, dapo:
+  `modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql.yaml --overrides "--max_steps=10 --output_dir=/mnt/halo/checkpoints/grpo-debug"`
+  ran clean, saved checkpoint-10 (adapter). KL to SFT model about 1e-4..1e-3, grad norm 0.07..0.96. NOT a result. Notes: the script took
+  the first 100 groups as a "test split" that overlaps training, so its eval numbers are not held out; the adapter's serving path
+  (merged base + adapter in vLLM) is not tested yet. Plumbing works on Dec 4, ahead of the Dec 7 gate.

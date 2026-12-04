@@ -2,6 +2,7 @@
 
   modal run competition/modal_train_sft.py [--config sft_qwen3_4b_sql_spider_only.yaml]
   Data must be on the Volume first: modal volume put halo-runs <path>/train.jsonl /data/sft/train.jsonl
+--method grpo/offline launches offline GRPO with a grpo_*.yaml config.
 Extra Halo overrides can be passed as --overrides "--max_steps=10 --output_dir=/mnt/halo/checkpoints/x".
 """
 import subprocess
@@ -32,17 +33,17 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=3600)  # hard cap about 3.95 USD
-def train(config: str, overrides: str = "") -> int:
+def train(config: str, overrides: str = "", method: str = "sft") -> int:
     for sub in ("hf", "hf/datasets", "tmp", "checkpoints"):
         (Path("/mnt/halo") / sub).mkdir(parents=True, exist_ok=True)
-    cmd = ["halo", "launch", "sft", f"/cfg/{config}", "-n", "1", *overrides.split()]
+    cmd = ["halo", "launch", method, f"/cfg/{config}", "-n", "1", *overrides.split()]
     rc = subprocess.run(cmd, cwd="/workspace").returncode
     volume.commit()
     return rc
 
 
 @app.local_entrypoint()
-def main(config: str = "sft_qwen3_4b_sql.yaml", overrides: str = "") -> None:
-    rc = train.remote(config, overrides)
+def main(config: str = "sft_qwen3_4b_sql.yaml", overrides: str = "", method: str = "sft") -> None:
+    rc = train.remote(config, overrides, method)
     if rc != 0:
         raise SystemExit(rc)
