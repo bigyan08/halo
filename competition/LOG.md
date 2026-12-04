@@ -108,3 +108,14 @@ What ran, command, seed, result, next step.
   Spider dev: base 0.651, Spider-only 0.654, Spider+synthetic (v1) 0.688. Fresh: base 0.938, Spider-only 0.890, v1 0.933.
   Errors on Spider dev: base 43, Spider-only 108, v1 83. So the synthetic rows carry the gain; Spider-only SFT is no better than base and
   hurts the fresh set. Cost about $1.5 (est.). Results in competition/results/sft_spider_only_*.json.
+- General-capability check, base vs SFT v1 (checkpoint-200), one vLLM server, no SQL prompt, temperature 0, seed 0, single run
+  (the judges use 3 seeds; this is greedy). Command:
+  `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_v1 --sets general --lora /mnt/halo/checkpoints/sft-v1/checkpoint-200 --lora-rank 32`
+  (8.3 min run, about $0.6). Scorer: sqlrl/general_check.py; results competition/results/sft_v1_general_{base,sft}.json.
+  | task | base | SFT v1 |  IFEval strict (541) 0.793 | 0.758;  MMLU sample (400) 0.625 | 0.613;  GSM8K off (250) 0.916 | 0.888;
+  GSM8K thinking on (250) 0.900 | 0.880, avg tokens 1376 | 255;  tool use, simplified BFCL simple (100) 0.880 | 0.900.
+  No SQL code blocks in any non-SQL reply. Caveats: MMLU used max_tokens 32 and 52/62 replies hit the cap (answer letter is parsed from
+  the start, but base 0.625 is below Qwen3-4B's usual MMLU, so treat MMLU as relative only); IFEval caps at 1280 tokens (25/49 cut off);
+  95% intervals are about +-2 to +-5 points, so every difference here is within or near noise. Not a clear drop, but IFEval -3.5 and
+  GSM8K(off) -2.8 are consistent in sign and should be rechecked on the final model.
+  Finding: with thinking ON the adapter mostly skips reasoning (255 vs 1376 tokens) and loses only 2 GSM8K points.
