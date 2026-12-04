@@ -102,3 +102,9 @@ What ran, command, seed, result, next step.
   another text-to-SQL benchmark, so the original source and license still need checking before the writeup names it). Stored outside the
   repo in data/app/. Not a Spider database. EU_soccer was rejected because Spider's soccer_1 is the same data and 14 Spider train
   questions use it (deleted the download). Spider-only ablation SFT started on Modal (cap $4, expected about $1.5).
+- Ablation (Spider-only SFT, same recipe, 6,576 rows, checkpoint-106; 3 seeds, thinking off, same server for base and adapter):
+  command `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_spider_only --lora /mnt/halo/checkpoints/sft-spider-only/checkpoint-106 --lora-rank 32`
+  train: `modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql_spider_only.yaml` (498 s, seed 42).
+  Spider dev: base 0.651, Spider-only 0.654, Spider+synthetic (v1) 0.688. Fresh: base 0.938, Spider-only 0.890, v1 0.933.
+  Errors on Spider dev: base 43, Spider-only 108, v1 83. So the synthetic rows carry the gain; Spider-only SFT is no better than base and
+  hurts the fresh set. Cost about $1.5 (est.). Results in competition/results/sft_spider_only_*.json.

@@ -1,0 +1,442 @@
+{
+  "model": "sft",
+  "items": "/data/sqlrl/fresh_s1000/items.jsonl",
+  "n_items": 200,
+  "accuracy_mean": 0.89,
+  "accuracy_std": 0.014719601443879758,
+  "avg_tokens_mean": 31.73333333333333,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 0.875,
+      "avg_tokens": 32.87,
+      "labels": {
+        "correct": 175,
+        "wrong": 12,
+        "error": 13
+      },
+      "failures": [
+        {
+          "id": "s1000_db1_q2",
+          "question": "How many grades with kind essay belong to enrollments with term fall?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM grades AS T1 JOIN enrollments AS T2 ON T1.enrollment_id  =  T2.id WHERE T2.term  =  \"Fall\" AND T1.kind  =  \"essay\"\n```"
+        },
+        {
+          "id": "s1000_db4_q4",
+          "question": "Which drivers have more than 2 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.driver_id HAVING count(*)  >  2\n```"
+        },
+        {
+          "id": "s1000_db4_q6",
+          "question": "Which drivers have more than 1 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.id HAVING count(*)  >  1\n```"
+        },
+        {
+          "id": "s1000_db4_q7",
+          "question": "List the names of drivers that have at least one trip with kind shared but none with kind standard.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.name FROM drivers AS T1 JOIN trips AS T2 ON T1.id  =  T2.driver_id WHERE T2.kind  =  'shared' INTERSECT SELECT T1.name FROM drivers AS T1 JOIN trips AS T2 ON T1.id  =  T2.driver_id WHERE T2.kind  =  'standard'\n```"
+        },
+        {
+          "id": "s1000_db4_q8",
+          "question": "Which drivers have more than 3 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.driver_id HAVING count(*)  >  3\n```"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING sum(fee)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db6_q5",
+          "question": "What is the total amount across all orders of the customers named Bruno?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Bruno\"\n```"
+        },
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city ,  avg(amount) FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db7_q6",
+          "question": "How many students have major equal to law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db7_q7",
+          "question": "What is the total score of all grades that belong to enrollments of students with major law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT sum(score) FROM grades WHERE enrollment_id IN (SELECT id FROM enrollments WHERE student_id IN (SELECT id FROM students WHERE major  =  \"Law\"))\n```"
+        },
+        {
+          "id": "s1000_db9_q8",
+          "question": "For each genre, what is the largest pages?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT MAX(pages) ,  genre FROM books GROUP BY genre\n```"
+        },
+        {
+          "id": "s1000_db10_q3",
+          "question": "Which drivers have more than 3 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.driver_id HAVING count(*)  >  3\n```"
+        },
+        {
+          "id": "s1000_db10_q7",
+          "question": "For each kind, what is the largest distance?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT MAX(distance) ,  kind FROM trips GROUP BY kind\n```"
+        },
+        {
+          "id": "s1000_db10_q9",
+          "question": "Which drivers have more than 1 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.driver_id HAVING count(*)  >  1\n```"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING sum(fee)  >  1000\n```"
+        },
+        {
+          "id": "s1000_db12_q3",
+          "question": "Which city values have a total amount above 500 across the orders of their customers? List only the city values.",
+          "label": "error",
+          "reply": "```sql\nSELECT city FROM orders GROUP BY city HAVING sum(amount)  >  500\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city ,  avg(amount) FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db13_q10",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        },
+        {
+          "id": "s1000_db15_q5",
+          "question": "For each genre, what is the largest pages?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT MAX(pages) ,  genre FROM books GROUP BY genre\n```"
+        },
+        {
+          "id": "s1000_db16_q5",
+          "question": "Which drivers have more than 2 trips? List their names.",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.name FROM stops AS T1 JOIN trips AS T2 ON T1.trip_id  =  T2.id GROUP BY T2.driver_id HAVING count(*)  >  2\n```"
+        },
+        {
+          "id": "s1000_db17_q5",
+          "question": "For each branch, what is the average fee of the loans of members in that branch?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(fee) ,  branch FROM loans JOIN members ON loans.member_id  =  members.id GROUP BY branch\n```"
+        },
+        {
+          "id": "s1000_db18_q2",
+          "question": "What is the total amount across all orders of the customers named Rosa?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Rosa\"\n```"
+        },
+        {
+          "id": "s1000_db19_q4",
+          "question": "How many students have major equal to law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db19_q6",
+          "question": "How many students have major equal to history?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"History\"\n```"
+        },
+        {
+          "id": "s1000_db19_q8",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "accuracy": 0.91,
+      "avg_tokens": 30.9,
+      "labels": {
+        "correct": 182,
+        "wrong": 12,
+        "error": 6
+      },
+      "failures": [
+        {
+          "id": "s1000_db0_q4",
+          "question": "Which city values have a total amount above 1000 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.city FROM orders AS T1 JOIN customers AS T2 ON T1.customer_id  =  T2.id WHERE T1.amount  >  1000 GROUP BY T2.city\n```"
+        },
+        {
+          "id": "s1000_db1_q10",
+          "question": "What is the average age of students with major law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(age) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db6_q6",
+          "question": "List the names of customers that have at least one order with status refunded but none with status pending.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.name FROM customers AS T1 JOIN orders AS T2 ON T1.id  =  T2.customer_id WHERE T2.status  =  \"Refunded\" EXCEPT SELECT T1.name FROM customers AS T1 JOIN orders AS T2 ON T1.id  =  T2.customer_id WHERE T2.status  =  \"Pending\"\n```"
+        },
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city ,  avg(amount) FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db9_q4",
+          "question": "For each country, what is the average pages of the books of authors in that country?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(pages) ,  country FROM authors AS T1 JOIN books AS T2 ON T1.id  =  T2.author_id GROUP BY country\n```"
+        },
+        {
+          "id": "s1000_db12_q8",
+          "question": "Which city values have a total amount above 1500 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.city FROM orders AS T1 JOIN customers AS T2 ON T1.customer_id  =  T2.id WHERE T1.amount  >  1500 GROUP BY T2.city\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city ,  avg(amount) FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db13_q4",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  500\n```"
+        },
+        {
+          "id": "s1000_db13_q5",
+          "question": "Which of the students has the highest total credits across their enrollments? Give the name.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.name FROM enrollments AS T1 JOIN students AS T2 ON T1.student_id  =  T2.id ORDER BY T1.credits DESC LIMIT 1\n```"
+        },
+        {
+          "id": "s1000_db13_q8",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db13_q10",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        },
+        {
+          "id": "s1000_db14_q6",
+          "question": "How many tasks with priority high belong to shifts with day thu?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM tasks AS T1 JOIN shifts AS T2 ON T1.shift_id  =  T2.id WHERE T2.day  =  \"THU\" AND T1.priority  =  \"high\"\n```"
+        },
+        {
+          "id": "s1000_db14_q10",
+          "question": "What is the average age of employees with dept sales?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(age) FROM employees WHERE dept  =  \"Sales\"\n```"
+        },
+        {
+          "id": "s1000_db18_q8",
+          "question": "Which city values have a total amount above 1500 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.city FROM orders AS T1 JOIN customers AS T2 ON T1.customer_id  =  T2.id WHERE T1.amount  >  1500 GROUP BY T2.city\n```"
+        },
+        {
+          "id": "s1000_db19_q2",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db19_q6",
+          "question": "How many students have major equal to history?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  'History'\n```"
+        },
+        {
+          "id": "s1000_db19_q8",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        },
+        {
+          "id": "s1000_db19_q9",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  500\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "accuracy": 0.885,
+      "avg_tokens": 31.43,
+      "labels": {
+        "correct": 177,
+        "wrong": 9,
+        "error": 14
+      },
+      "failures": [
+        {
+          "id": "s1000_db1_q9",
+          "question": "List the names of students that have at least one enrollment with term fall but none with term summer.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT name FROM students WHERE id NOT IN (SELECT student_id FROM enrollments WHERE term  =  'fall') INTERSECT SELECT name FROM students WHERE id NOT IN (SELECT student_id FROM enrollments WHERE term  =  'summer')\n```"
+        },
+        {
+          "id": "s1000_db1_q10",
+          "question": "What is the average age of students with major law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(age) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db2_q4",
+          "question": "For each dept, what is the average hours of the shifts of employees in that dept?",
+          "label": "error",
+          "reply": "```sql\nSELECT dept ,  avg(hours) FROM shifts GROUP BY dept\n```"
+        },
+        {
+          "id": "s1000_db4_q3",
+          "question": "What is the total distance across all trips of the drivers named Yara?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.distance) FROM drivers AS t1 JOIN trips AS t2 ON t1.id  =  t2.driver_id WHERE t1.name  =  \"Yara\"\n```"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING sum(fee)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db6_q5",
+          "question": "What is the total amount across all orders of the customers named Bruno?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Bruno\"\n```"
+        },
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(T1.amount) ,  T2.city FROM orders AS T1 JOIN customers AS T2 ON T1.customer_id  =  T2.id GROUP BY T2.city\n```"
+        },
+        {
+          "id": "s1000_db8_q9",
+          "question": "How many shifts have a hours between 50 and 250?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM shifts WHERE hours  >  50 AND hours  <  250\n```"
+        },
+        {
+          "id": "s1000_db9_q4",
+          "question": "For each country, what is the average pages of the books of authors in that country?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(t1.pages) ,  t2.country FROM authors AS t1 JOIN books AS t2 ON t1.id  =  t2.author_id GROUP BY t2.country\n```"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING sum(fee)  >  1000\n```"
+        },
+        {
+          "id": "s1000_db12_q3",
+          "question": "Which city values have a total amount above 500 across the orders of their customers? List only the city values.",
+          "label": "error",
+          "reply": "```sql\nSELECT city FROM orders GROUP BY city HAVING sum(amount)  >  500\n```"
+        },
+        {
+          "id": "s1000_db12_q8",
+          "question": "Which city values have a total amount above 1500 across the orders of their customers? List only the city values.",
+          "label": "error",
+          "reply": "```sql\nSELECT city FROM orders WHERE amount  >  1500\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(T1.amount) ,  T2.city FROM orders AS T1 JOIN customers AS T2 ON T1.customer_id  =  T2.id GROUP BY T2.city\n```"
+        },
+        {
+          "id": "s1000_db13_q4",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  500\n```"
+        },
+        {
+          "id": "s1000_db13_q8",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db13_q10",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        },
+        {
+          "id": "s1000_db14_q6",
+          "question": "How many tasks with priority high belong to shifts with day thu?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM tasks AS T1 JOIN shifts AS T2 ON T1.shift_id  =  T2.id WHERE T2.day  =  'THU' AND T1.priority  =  'high'\n```"
+        },
+        {
+          "id": "s1000_db15_q6",
+          "question": "Which country values have a total pages above 500 across the books of their authors? List only the country values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT country FROM authors WHERE id IN (SELECT author_id FROM books GROUP BY author_id HAVING SUM(pages)  >  500)\n```"
+        },
+        {
+          "id": "s1000_db16_q8",
+          "question": "What is the total distance across all trips of the drivers named Mateo?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.distance) FROM drivers AS t1 JOIN trips AS t2 ON t1.id  =  t2.driver_id WHERE t1.name  =  \"Mateo\"\n```"
+        },
+        {
+          "id": "s1000_db18_q2",
+          "question": "What is the total amount across all orders of the customers named Rosa?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Rosa\"\n```"
+        },
+        {
+          "id": "s1000_db19_q2",
+          "question": "Which major values have a total credits above 1500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  1500\n```"
+        },
+        {
+          "id": "s1000_db19_q8",
+          "question": "For each term, what is the largest credits?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(credits) ,  term FROM enrollments GROUP BY term\n```"
+        },
+        {
+          "id": "s1000_db19_q9",
+          "question": "Which major values have a total credits above 500 across the enrollments of their students? List only the major values.",
+          "label": "error",
+          "reply": "```sql\nSELECT major FROM enrollments GROUP BY major HAVING sum(credits)  >  500\n```"
+        }
+      ]
+    }
+  ]
+}
