@@ -56,4 +56,12 @@ What ran, command, seed, result, next step.
   gpt-oss-120b 0.675. Cost per 1000 rows: gpt-oss 0.17, MiniMax 0.37, DeepSeek 0.37, Qwen 1.57 USD. Total pilot spend 0.50 USD.
   Agreement filter (4 models): all 4 agree on 140/200 rows and 87% of those match gold; 3 agree 47 rows, 55% match; 2 agree 12 rows, 8%.
   So single-model SQL is only about 75% reliable and a multi-model agreement filter is needed for any synthetic row.
+- Synthetic-row trial (`sqlrl/gen_synthetic.py`, results in competition/results/synth_trial.json): generator reads a Spider-train
+  database (schema + 3 sample rows per table) and writes question + SQL pairs; kept only if SQL runs, answer is non-trivial, and
+  at least 2 of the other models reach the same answer. 150 candidates, 145 valid, 132 kept (88%), cost 0.18 USD. Read a sample:
+  kept rows are varied (joins, HAVING, nested, set ops, left joins); rejected rows were underspecified questions.
+  First pass lost most MiniMax replies (reasoning used all 4000 tokens, empty content); max_tokens 8000 and failure counting fixed it.
+  Added `--generators` (who writes rows) separate from `--models` (who verifies), so rows can be written only by models whose output
+  terms are known (DeepSeek, gpt-oss) while MiniMax only votes. Smoke test: 40 candidates, 35 kept, 0.04 USD (about 1 USD per 1000 candidates).
+- Added `reward.result_key` (public, tested) for comparing query answers.
 

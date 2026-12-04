@@ -1,0 +1,7 @@
+{"command": "python sqlrl/gen_synthetic.py --models MiniMaxAI/MiniMax-M3 deepseek-ai/DeepSeek-V4.1-Flash-1017 openai/gpt-oss-120b --dbs 10 --per-db 5 --budget 1.5",
+ "note": "trial: 3 generators x 10 Spider-train databases x 5 pairs; a pair is kept if its SQL runs, is non-trivial and at least 2 of the other 2 models reach the same answer (old rule: the other models are the other generators)",
+ "candidates": 150, "valid": 145, "kept": 132, "spent_usd": 0.1778, "failed_calls": {},
+ "kept_by_generator": {"MiniMaxAI/MiniMax-M3": 45, "deepseek-ai/DeepSeek-V4.1-Flash-1017": 45, "openai/gpt-oss-120b": 42},
+ "structure_of_kept": {"join": 62, "group_by": 27, "having": 22, "order_limit": 16, "nested": 20, "set_op": 10, "distinct": 10},
+ "first_try_note": "first pass with max_tokens 4000 lost most MiniMax replies to reasoning (empty content); raised to 8000 and failures are now counted",
+ "smoke_test_split_roles": {"command": "--generators DeepSeek gpt-oss, verifier also MiniMax, --dbs 2 --per-db 5 --repeat 2", "candidates": 40, "kept": 35, "spent_usd": 0.0389}}

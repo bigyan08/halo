@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from reward import CORRECT, ERROR, NO_SQL, WRONG, extract_sql, grade, sql_reward
+from reward import CORRECT, ERROR, NO_SQL, WRONG, extract_sql, grade, result_key, sql_reward
 
 
 @pytest.fixture
@@ -61,3 +61,10 @@ def test_reward_values(db):
     assert sql_reward(db, reply(gold), gold) == 1.0
     assert sql_reward(db, reply("SELECT 7 FROM t LIMIT 1"), gold) == 0.1
     assert sql_reward(db, reply("SELECT 3"), gold) == 0.0
+
+
+def test_result_key_equal_for_same_answer(db):
+    assert result_key(db, "SELECT v FROM t WHERE id = 2") == result_key(db, "SELECT 20.0 FROM t WHERE id = 2")
+    assert result_key(db, "SELECT v FROM t WHERE id = 2") != result_key(db, "SELECT v FROM t WHERE id = 3")
+    assert result_key(db, "SELECT nope FROM t") is None
+    assert result_key(db, "SELECT id FROM t ORDER BY id") != result_key(db, "SELECT id FROM t ORDER BY id DESC")

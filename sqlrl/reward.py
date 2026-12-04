@@ -53,6 +53,15 @@ def _norm_rows(rows, ordered):
     return rows if ordered else sorted(rows, key=repr)
 
 
+def result_key(db_path, sql):
+    """A comparable form of what a query returns (same rules as grade), or None if it fails.
+    Two queries with equal keys give the same answer."""
+    rows = run_sql(db_path, sql)
+    if rows is None:
+        return None
+    return repr(_norm_rows(rows, "order by" in sql.lower()))
+
+
 def usable_gold(db_path, gold_sql):
     """Gold query must run and give a non-trivial answer (not empty, not just 0 or NULL).
     Otherwise a model could score by returning an empty result or a literal 0."""
