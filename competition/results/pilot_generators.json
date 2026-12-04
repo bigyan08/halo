@@ -1,0 +1,8 @@
+{"command": "python sqlrl/pilot_generators.py --items train_spider/items.jsonl --dev spider_dev/items.jsonl --models <4 models> --n 200 --budget 2.0",
+ "note": "200 random Spider-train questions (seed 0, questions equal to a dev question removed), same prompt as training, temperature 0.2, max_tokens 2048, accuracy = execution match with Spider gold",
+ "models": [
+  {"model": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "asked": 200, "api_errors": 0, "spent_usd": 0.0744, "accuracy": 0.75, "avg_completion_tokens": 189.8, "usd_per_1k_rows": 0.372},
+  {"model": "openai/gpt-oss-120b", "asked": 200, "api_errors": 0, "spent_usd": 0.0331, "accuracy": 0.675, "avg_completion_tokens": 151.1, "usd_per_1k_rows": 0.165},
+  {"model": "Qwen/Qwen3.8-27B", "asked": 200, "api_errors": 0, "spent_usd": 0.3147, "accuracy": 0.75, "avg_completion_tokens": 443.5, "usd_per_1k_rows": 1.574},
+  {"model": "MiniMaxAI/MiniMax-M3", "asked": 200, "api_errors": 0, "spent_usd": 0.0734, "accuracy": 0.78, "avg_completion_tokens": 153.8, "usd_per_1k_rows": 0.367}],
+ "agreement_filter": {"rows_all_4_agree": 140, "of_which_match_gold": 122, "rows_3_agree": 47, "rows_3_agree_match_gold": 26, "rows_2_agree": 12, "rows_2_agree_match_gold": 1, "rows_1": 1}}

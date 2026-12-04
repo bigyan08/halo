@@ -13,3 +13,10 @@ Dashboard after modal_check: $0.01 used of $230.
 | 2026-12-04 | modal_eval.py base Qwen3-4B, vLLM, 3483 requests | ~0.1 (job length estimated) | ~0.4 (estimate; dashboard has the real figure) |
 | 2026-12-04 | modal_eval.py fresh-only re-baseline, two runs (~3 min each) | ~0.1 | ~0.4 (estimate; dashboard has the real figure) |
 
+Nebius Token Factory: $110 credit, cap $25 for data generation (agreed Dec 4).
+
+| Date | What | Cost (USD) |
+|---|---|---|
+| 2026-12-04 | 5 test requests | ~0.01 |
+| 2026-12-04 | generator pilot, 4 models x 200 rows | 0.50 (sum of per-model spend in the results file) |
+

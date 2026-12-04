@@ -47,4 +47,13 @@ What ran, command, seed, result, next step.
   Weak kinds: intersect 17/39 wrong, group_having_sum 16/33, except 4/15 (failure counts over 3 seeds, first 50 failures kept per seed).
   Only about 6 points of headroom on fresh items, so a gain there will be small; Spider dev (0.649) is the main eval.
 - Next: Phase 3, training data (needs the user's choice of generator model and budget on OpenRouter or Nebius).
+- Spider train prepared: `prep_spider.py --split train_spider` keeps 6668 of 7000 (139 dbs, none shared with dev). 6 train questions
+  equal a dev question word for word (generic ones like "How many singers do we have?") and must be removed from training.
+  `train_others` (geo, scholar, academic, ...) keeps 0: its gold queries use lowercase values like "wyoming" while the data holds
+  "Wyoming", so results come back empty or [(0,)]. Not used; say so in the data card.
+- Generator pilot (Nebius Token Factory, key from .env): `python sqlrl/pilot_generators.py ... --n 200 --budget 2.0`, results in
+  competition/results/pilot_generators.json. Accuracy vs Spider gold: MiniMax-M3 0.78, DeepSeek-V4.1-Flash 0.75, Qwen3.8-27B 0.75,
+  gpt-oss-120b 0.675. Cost per 1000 rows: gpt-oss 0.17, MiniMax 0.37, DeepSeek 0.37, Qwen 1.57 USD. Total pilot spend 0.50 USD.
+  Agreement filter (4 models): all 4 agree on 140/200 rows and 87% of those match gold; 3 agree 47 rows, 55% match; 2 agree 12 rows, 8%.
+  So single-model SQL is only about 75% reliable and a multi-model agreement filter is needed for any synthetic row.
 
