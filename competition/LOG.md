@@ -88,4 +88,8 @@ What ran, command, seed, result, next step.
   - Results in competition/results/sft_v1_{base,sft}_{spider_dev,fresh_s1000}.json. The base number on this server (0.650) and on the
     first baseline server (0.649) agree.
 - Not done yet: general-capability check before/after; GRPO (gate Dec 7); real-application database; failure analysis write-up.
+- Read the participant guide (notes in competition/GUIDE_NOTES.md). Deadline conflict: the guide's newest pages say Dec 13, 11:59 PM PT
+  (= Dec 14, 08:59 CET), older pages and the repo say Dec 10, 11:59 PM CET. Plan to Dec 10 until an organizer confirms.
+  Other findings: partner_tracks decision (modal, nebius) needed; Spider is CC-BY-SA-4.0 vs the guide's Apache-2.0 for datasets;
+  provider terms for generated data; trajectories must be scanned and attached; GitHub App on both repos.
 
