@@ -1,0 +1,74 @@
+"""Score a model with vLLM on one H100: serve it, run sqlrl/run_eval.py on Spider dev and fresh items.
+Same server image, flags and sampling for every model we compare.
+
+  modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base
+Results are written to ../data/sqlrl/results/<label>_<set>.json
+"""
+import json
+import subprocess
+import time
+import urllib.request
+from pathlib import Path
+
+import modal
+
+app = modal.App("sqlrl-eval")
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+SQLRL = Path(__file__).resolve().parents[1] / "sqlrl"
+
+image = (
+    modal.Image.from_registry("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
+    .entrypoint([])
+    # the image has python3 only, and Modal looks for `python`
+    .run_commands("ln -sf /usr/bin/python3 /usr/local/bin/python",
+                  f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}'")
+    .env({"VLLM_SERVER_DEV_MODE": "0", "HF_HOME": "/mnt/halo/hf"})
+    .add_local_dir(SQLRL, "/sqlrl", ignore=["__pycache__"])
+    .add_local_dir(DATA / "sqlrl" / "spider_dev", "/data/sqlrl/spider_dev")
+    .add_local_dir(DATA / "sqlrl" / "fresh_s1000", "/data/sqlrl/fresh_s1000")
+    .add_local_dir(DATA / "spider" / "spider_data" / "database", "/data/spider/spider_data/database")
+)
+volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
+SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl"}
+
+
+@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
+def evaluate(model: str, no_think: bool = True) -> dict:
+    Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
+    server = subprocess.Popen(["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192",
+                               "--seed", "0", "--port", "8000"])
+    try:
+        for _ in range(300):  # wait up to 10 minutes for the model to load
+            if server.poll() is not None:
+                raise RuntimeError("vllm exited while loading")
+            try:
+                if urllib.request.urlopen("http://localhost:8000/health", timeout=2).status == 200:
+                    break
+            except OSError:
+                time.sleep(2)
+        else:
+            raise RuntimeError("vllm did not become healthy")
+        out = {}
+        for name, items in SETS.items():
+            res = f"/tmp/{name}.json"
+            cmd = ["python3", "/sqlrl/run_eval.py", "--items", items, "--model", "m", "--base-url",
+                   "http://localhost:8000/v1", "--workers", "64", "--out", res]
+            if no_think:
+                cmd.append("--no-think")
+            print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
+            out[name] = json.loads(Path(res).read_text())
+        return out
+    finally:
+        server.terminate()
+
+
+@app.local_entrypoint()
+def main(model: str, label: str, no_think: bool = True) -> None:
+    out = evaluate.remote(model, no_think)
+    res_dir = DATA / "sqlrl" / "results"
+    res_dir.mkdir(parents=True, exist_ok=True)
+    for name, result in out.items():
+        (res_dir / f"{label}_{name}.json").write_text(json.dumps(result, indent=2))
+        print(f"{label} {name}: acc {result['accuracy_mean']:.3f} +/- {result['accuracy_std']:.3f}, "
+              f"avg tokens {result['avg_tokens_mean']:.1f}, labels {result['runs'][-1]['labels']}")

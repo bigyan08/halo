@@ -21,3 +21,10 @@ What ran, command, seed, result, next step.
   SHA256 matches the one the repo publishes (00636695...b121b). Stored outside the repo in `~/Desktop/halo-comp/data/spider`.
   `python sqlrl/prep_spider.py --spider-dir ../data/spider/spider_data --split dev --out ../data/sqlrl/spider_dev`
   keeps 961 of 1034 dev items (gold runs and is non-trivial). Dev (20 dbs) and train_spider (140 dbs) share no database.
+- Phase 2 baseline NOT run yet. `qwen/qwen3-4b` is not on OpenRouter any more (only qwen3-14b, 30b-a3b and similar), so the
+  base model cannot be scored there. Wrote `competition/modal_eval.py` (vLLM on 1x H100, serves the model, runs run_eval.py on
+  Spider dev + fresh_s1000, 3 seeds, thinking off). Fresh items made: `make_fresh_items.py --seed 1000 --n-dbs 20 --per-db 10`
+  (200 items). Waiting for the user's OK to spend about $1-2 of Modal credit on it.
+- Modal doc gap: the vLLM image has `python3` but no `python`, and Modal fails with "unable to determine the version of
+  Python"; fixed by `ln -sf /usr/bin/python3 /usr/local/bin/python` in the image build.
+
