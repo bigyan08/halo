@@ -27,4 +27,12 @@ What ran, command, seed, result, next step.
   (200 items). Waiting for the user's OK to spend about $1-2 of Modal credit on it.
 - Modal doc gap: the vLLM image has `python3` but no `python`, and Modal fails with "unable to determine the version of
   Python"; fixed by `ln -sf /usr/bin/python3 /usr/local/bin/python` in the image build.
+- Phase 2 baseline DONE. Command: `MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label base`
+  (vLLM 0.32.0 image, 1x H100, thinking off, temperature 0.6, max_tokens 1024, seeds 0 1 2; results in competition/results/).
+  First launch failed at startup (path computed at import time inside the container); fixed with `modal.is_local()`.
+  - Spider dev (961 items): accuracy 0.649 +/- 0.005 (seeds 0.657, 0.646, 0.645), avg 31.7 completion tokens;
+    last seed: 620 correct, 295 wrong, 46 error. About 35 points of headroom.
+  - fresh_s1000 (200 items): accuracy 1.000 on all three seeds, avg 21.6 tokens. NO headroom: the generator is too easy
+    (8 templates, 2 tables). It cannot show a gain, so it must get harder before it counts as the fresh-item check.
+- Next: harden make_fresh_items.py (more question types and tables), then Phase 3 data.
 

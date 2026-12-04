@@ -14,8 +14,10 @@ import modal
 
 app = modal.App("sqlrl-eval")
 
-DATA = Path(__file__).resolve().parents[2] / "data"
-SQLRL = Path(__file__).resolve().parents[1] / "sqlrl"
+# The file is imported again inside the container, where these folders do not exist.
+ROOT = Path(__file__).resolve().parent.parent if modal.is_local() else Path("/")
+DATA = ROOT.parent / "data"
+SQLRL = ROOT / "sqlrl"
 
 image = (
     modal.Image.from_registry("public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
@@ -24,11 +26,14 @@ image = (
     .run_commands("ln -sf /usr/bin/python3 /usr/local/bin/python",
                   f"python3 -m pip install --no-cache-dir 'modal=={modal.__version__}'")
     .env({"VLLM_SERVER_DEV_MODE": "0", "HF_HOME": "/mnt/halo/hf"})
-    .add_local_dir(SQLRL, "/sqlrl", ignore=["__pycache__"])
-    .add_local_dir(DATA / "sqlrl" / "spider_dev", "/data/sqlrl/spider_dev")
-    .add_local_dir(DATA / "sqlrl" / "fresh_s1000", "/data/sqlrl/fresh_s1000")
-    .add_local_dir(DATA / "spider" / "spider_data" / "database", "/data/spider/spider_data/database")
 )
+if modal.is_local():
+    image = (
+        image.add_local_dir(SQLRL, "/sqlrl", ignore=["__pycache__"])
+        .add_local_dir(DATA / "sqlrl" / "spider_dev", "/data/sqlrl/spider_dev")
+        .add_local_dir(DATA / "sqlrl" / "fresh_s1000", "/data/sqlrl/fresh_s1000")
+        .add_local_dir(DATA / "spider" / "spider_data" / "database", "/data/spider/spider_data/database")
+    )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl"}
 
