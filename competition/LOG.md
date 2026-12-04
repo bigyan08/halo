@@ -134,3 +134,14 @@ What ran, command, seed, result, next step.
   ran clean, saved checkpoint-10 (adapter). KL to SFT model about 1e-4..1e-3, grad norm 0.07..0.96. NOT a result. Notes: the script took
   the first 100 groups as a "test split" that overlaps training, so its eval numbers are not held out; the adapter's serving path
   (merged base + adapter in vLLM) is not tested yet. Plumbing works on Dec 4, ahead of the Dec 7 gate.
+- GRPO round 1 sampling (4,000 prompts: 2,500 Spider train + 1,500 synthetic, from the SFT set; 8 answers each, T=1.0; 3.4 min on H100,
+  about $0.3): 32,000 answers, correct 24,618 / wrong 5,045 / error 2,337, mean reward 0.785, 1,868 of 4,000 groups mixed.
+  `modal run "competition/modal_grpo_data.py::sample" --name r1 --model /mnt/halo/models/sft-v1-merged --n 8`
+- REWARD HACK FOUND (the one for the writeup): lucky matches. Audit with row-deleted database copies (sqlrl/fuzz.py keeps about 50% and
+  75% of each table's rows; sqlrl/fuzz_audit.py): of 24,618 answers graded correct, 545 (2.2%, in 243 groups) stop matching the gold answer
+  on a copy. Examples: dropping a join the gold answer needs (`SELECT Hometown FROM people GROUP BY ...` without joining gymnast, right
+  because every person in that database is a gymnast), UNION vs OR, tie-dependent LIMIT 1 queries. Some may be harmless ties in the gold
+  answer itself (not separated). Fix: reward 1.0 only if the answer also matches on both copies (reward.grade_robust, sql_reward(fuzz_paths=...)),
+  otherwise the 0.1 partial credit. After the fix: mean reward 0.785 -> 0.770, mixed groups 1,868 -> 1,927. Evaluation still uses the
+  plain grade() on the real databases, unchanged. Tests: sqlrl/test_reward.py (11 pass), incl. a constant-count luck test.
+  `python3 sqlrl/fuzz_audit.py --items data/sqlrl/grpo/r1/items.jsonl --groups data/sqlrl/grpo/r1_out/groups.jsonl --fuzz-dir <dir> --out audit.json --rescored-out data/sqlrl/grpo/r1_out/groups_fuzzed.jsonl`

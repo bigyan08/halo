@@ -91,11 +91,24 @@ def grade(db_path, reply, gold_sql):
     return WRONG
 
 
-def sql_reward(db_path, reply, gold_sql, partial_credit=PARTIAL_CREDIT):
-    """The number GRPO trains on. Set partial_credit=0 for the binary version."""
+def grade_robust(db_path, fuzz_paths, reply, gold_sql):
+    """grade(), but a correct answer must also match the gold answer on every row-deleted copy (sqlrl/fuzz.py).
+    One that only matches on the real data was lucky, so it counts as wrong."""
     label = grade(db_path, reply, gold_sql)
+    if label == CORRECT and any(grade(f, reply, gold_sql) != CORRECT for f in fuzz_paths):
+        return WRONG
+    return label
+
+
+def reward_from_label(label, partial_credit=PARTIAL_CREDIT):
     if label == CORRECT:
         return 1.0
     if label == WRONG:
         return partial_credit
     return 0.0
+
+
+def sql_reward(db_path, reply, gold_sql, partial_credit=PARTIAL_CREDIT, fuzz_paths=()):
+    """The number GRPO trains on. Set partial_credit=0 for the binary version. With fuzz_paths, lucky matches
+    on the real data get no full credit (see grade_robust)."""
+    return reward_from_label(grade_robust(db_path, fuzz_paths, reply, gold_sql), partial_credit)

@@ -3,6 +3,7 @@ import sqlite3
 
 import pytest
 
+from fuzz import make_fuzzed_copies
 from reward import CORRECT, ERROR, NO_SQL, WRONG, extract_sql, grade, result_key, sql_reward
 
 
@@ -68,3 +69,33 @@ def test_result_key_equal_for_same_answer(db):
     assert result_key(db, "SELECT v FROM t WHERE id = 2") != result_key(db, "SELECT v FROM t WHERE id = 3")
     assert result_key(db, "SELECT nope FROM t") is None
     assert result_key(db, "SELECT id FROM t ORDER BY id") != result_key(db, "SELECT id FROM t ORDER BY id DESC")
+
+
+def test_lucky_constant_loses_full_credit_on_fuzzed_copies(tmp_path):
+    path = str(tmp_path / "big.sqlite")
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE t (id INTEGER)")
+    conn.executemany("INSERT INTO t VALUES (?)", [(i,) for i in range(40)])
+    conn.commit()
+    conn.close()
+    fuzz = make_fuzzed_copies(path, tmp_path / "fuzz")
+    gold = "SELECT COUNT(*) FROM t"
+    lucky, honest = reply("SELECT 40 FROM t LIMIT 1"), reply(gold)
+    assert grade(path, lucky, gold) == CORRECT  # the real data cannot tell them apart
+    assert sql_reward(path, lucky, gold) == 1.0
+    assert sql_reward(path, lucky, gold, fuzz_paths=fuzz) == 0.1
+    assert sql_reward(path, honest, gold, fuzz_paths=fuzz) == 1.0
+    assert sql_reward(path, reply("SELECT nope FROM t"), gold, fuzz_paths=fuzz) == 0.0
+
+
+def test_fuzzed_copies_drop_rows_and_leave_the_original(tmp_path):
+    path = str(tmp_path / "big.sqlite")
+    conn = sqlite3.connect(path)
+    conn.execute("CREATE TABLE t (id INTEGER)")
+    conn.executemany("INSERT INTO t VALUES (?)", [(i,) for i in range(200)])
+    conn.commit()
+    conn.close()
+    counts = [sqlite3.connect(p).execute("SELECT COUNT(*) FROM t").fetchone()[0]
+              for p in make_fuzzed_copies(path, tmp_path / "fuzz")]
+    assert 60 < counts[0] < 140 and counts[0] < counts[1] < 200  # about 50% and 75% kept
+    assert sqlite3.connect(path).execute("SELECT COUNT(*) FROM t").fetchone()[0] == 200

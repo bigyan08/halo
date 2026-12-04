@@ -1,7 +1,6 @@
 # Offline GRPO for text-to-SQL: LoRA on top of the SFT-v1 model (merged), trained on groups of 8 sampled answers
 # scored by the execution reward (sqlrl/reward.py). Run on Modal:
 #   modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql.yaml
-# Debug: add --overrides "--max_steps=10 --output_dir=/mnt/halo/checkpoints/grpo-debug"
 
 # --- Model: SFT v1 merged into Qwen3-4B (modal_grpo_data.py::merge) ---
 model_name_or_path: /mnt/halo/models/sft-v1-merged
@@ -10,7 +9,8 @@ force_chat_template: true
 
 # --- Dataset: prompt / completions / rewards (modal_grpo_data.py::sample) ---
 dataset:
-- /mnt/halo/data/grpo/debug/groups.jsonl
+- /mnt/halo/data/grpo/r1_fuzzed/groups.jsonl   # 4,000 groups x 8, lucky matches rescored (sqlrl/fuzz_audit.py)
+test_size: 0.025   # 100 groups held out to watch the loss, not a result
 
 # --- Offline GRPO ---
 advantage_method: z_norm
@@ -36,20 +36,22 @@ lora_target_modules:
 # --- Training ---
 seed: 42
 per_device_train_batch_size: 4
-gradient_accumulation_steps: 2
+gradient_accumulation_steps: 4
 num_train_epochs: 1.0
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
-learning_rate: 1.0e-05
+learning_rate: 2.0e-05
 lr_scheduler_type: cosine
-warmup_steps: 2
+warmup_steps: 5
 
 # --- Output ---
 output_dir: /mnt/halo/checkpoints/grpo-r1
 save_strategy: steps
-save_steps: 10
-save_total_limit: 2
+save_steps: 40
+save_total_limit: 3
+eval_strategy: steps
+eval_steps: 40
 save_only_model: true
 
 # --- Logging ---
