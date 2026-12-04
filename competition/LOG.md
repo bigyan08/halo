@@ -119,3 +119,8 @@ What ran, command, seed, result, next step.
   95% intervals are about +-2 to +-5 points, so every difference here is within or near noise. Not a clear drop, but IFEval -3.5 and
   GSM8K(off) -2.8 are consistent in sign and should be rechecked on the final model.
   Finding: with thinking ON the adapter mostly skips reasoning (255 vs 1376 tokens) and loses only 2 GSM8K points.
+- GRPO docs read (free). Plan = offline GRPO, no rollout server: (1) merge SFT-v1 adapter into Qwen3-4B (merge_peft_adapters.py), (2) sample
+  8 completions per training prompt from the merged model with vLLM, score with sqlrl/reward.py, write JSONL {prompt, completions, rewards}
+  (groups with equal rewards carry no signal), (3) `halo launch grpo/offline` with LoRA, kl_beta about 0.05, (4) paired eval as before.
+  Online/async GRPO needs a separate vLLM container beside the trainer, which a single Modal job does not give us; skipped. Gate Dec 7:
+  a tiny end-to-end run (10 steps) must work, else submit SFT only. Reward-hack work (fuzzed DB copies) happens between rounds.
