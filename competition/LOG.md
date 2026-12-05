@@ -239,3 +239,8 @@ What ran, command, seed, result, next step.
   SFT v1 -> final +6.5 [5.1, 7.9]; r1 merged -> final +1.2 [0.2, 2.2]. Robust accuracy 0.739 (base 0.621), lucky share 1.8%. Answers over 150 tokens 3.4% (99 of 2,883), right 27%.
   General check vs SFT v1: IFEval 0.743 vs 0.758, MMLU 0.613 vs 0.615, GSM8K off 0.908 vs 0.900, on 0.872 vs 0.872, BFCL 0.900 vs 0.900; IFEval cut-offs 57 (r1: 78, SFT: 45).
   Manifest, SUBMISSION.md and model card now describe the three-step recipe and these numbers. Efficiency with thinking ON was measured only on SFT v1 and GRPO r1, not on v2.
+- License check of the generator models (license files read on Dec 5, not legal advice): DeepSeek-V4.1-Flash-1017 MIT, no output restriction;
+  gpt-oss-120b Apache-2.0, usage policy only "comply with all applicable law"; MiniMax-M3 "MiniMax Community License": non-commercial grant, commercial use
+  needs a visible "Built with MiniMax M3" and a one-time notice to MiniMax under $20M revenue, nothing about outputs or datasets (we used it only as a verifier;
+  no rows came from it). Nebius Token Factory terms (current) could not be read; the archived Aug 2025 terms allow Nebius to use inputs and outputs to train
+  speculative-decoding models unless zero data retention is on. We do not know if ZDR was on. Still open: origin and license of ice_hockey_draft (not found by name).

@@ -26,6 +26,11 @@ and 759 repeated rows. Fresh seeds 1000-1004 and Spider dev databases are never 
 - About 1,300 rows share 0.5 to 0.7 word overlap with some eval question: below the cut-off, but similar phrasing.
 - Synthetic rows follow the generators' style and the structure mix in `competition/results/sft_data_report.json`.
 - Spider SQL uses T1/T2 aliases; the SFT model copies that style, which may cost accuracy (a hypothesis, not tested).
-- Output-use terms of the three generator models were not checked yet.
+- Licenses of the models that touched the data (read from their license files, not legal advice): DeepSeek-V4.1-Flash-1017 is MIT and
+  gpt-oss-120b is Apache-2.0 with a usage policy that only asks users to follow the law; neither restricts using outputs to train other models.
+  MiniMax-M3 has the MiniMax Community License (non-commercial grant, commercial use needs a "Built with MiniMax M3" notice and a one-time
+  notice if revenue is under $20M); it does not mention outputs or datasets, and no row text came from it, only agreement votes.
+  Rows were generated through Nebius Token Factory; its current terms on output ownership could not be read, and we did not check whether
+  zero data retention was on.
 
 Code: `sqlrl/gen_synthetic.py`, `sqlrl/build_sft_data.py`.
