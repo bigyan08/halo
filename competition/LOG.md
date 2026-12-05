@@ -354,3 +354,8 @@ What ran, command, seed, result, next step.
 
 ## reproduce.sh smoke test from the Hub (2026-12-05)
 - `modal run --detach competition/modal_reproduce.py --smoke --from-hub`: DATA_REPO=Bigyan08/sqlrl-sft-data downloaded in the container, all four stages ran at 2 steps each, including the new blend stage. Exit 0, 1,002 s, blended model written. Checks the chaining and the download, not the numbers (the full run was verified earlier: 0.751 final, blend 0.740).
+
+## Why BIRD answers fail to run (2026-12-05, from the saved replies of the submitted model, no-hint set, seed 0)
+- 285 error replies (the count printed on the saved seed-0 run). Each reply's SQL was re-run on the real database: 203 (71%) "no such column", about 30 syntax errors from unquoted names (reserved words such as `order`, names with spaces or brackets such as `First Date` or `FRPM Count (K-12)`), the rest scattered (EXCEPT/INTERSECT pieces, joins).
+- Typical case: the real column is `Percent (%) Eligible Free (K-12)` and the model writes `percent__percent__eligible_free__k_12`, or `FRPMCount` for `FRPM Count (K-12)`. Spider's names are clean words, BIRD's are not, so this is a naming shift rather than a reasoning failure.
+- Not tested: whether a fix (training rows with messy quoted names, or a prompt that shows quoting) would raise the score. The analysis script was a one-off and is not committed.
