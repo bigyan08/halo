@@ -253,3 +253,7 @@ What ran, command, seed, result, next step.
   all three stages trained, the three merges ran, the script printed "final model: /tmp/sqlrl_run/models/final-v2-merged". It checks the wiring only: the numbers are not
   reproduced, the full faithful run (941-step GRPO schedule) has not been run and its length (about 2 h) is an estimate. The Hugging Face download branch (DATA_REPO)
   is untested until the dataset repo exists. run.command in the manifest stays empty until then.
+- Hockey demo on the final merged model (`modal run competition/modal_eval.py --model /mnt/halo/models/final-v2-merged --label app_final --sets app --save-replies`):
+  0.550 (11 of 20, avg 66.7 tokens). Same 20 questions, thinking off, 3 seeds: base 0.433, SFT v1 0.500, GRPO r1 0.617, final 0.550. With 20 questions one question is 5 points:
+  the final model is above base and SFT but below r1 by 1.3 questions, which is noise. Say that in the writeup, not "final is best here".
+  Official test-suite databases: Drive still says "Quota exceeded" on Dec 5, second try.

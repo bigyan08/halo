@@ -39,3 +39,4 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-05 | Modal | Rejection-sampling SFT round: train 54 steps (254 s) + paired eval Spider dev/fresh, replies saved | ~1.0 (est.) |
 | 2026-12-05 | Modal | Final v2: merge (CPU) + clean eval of merged checkpoint (Spider dev, fresh, replies saved) + general check, two parallel H100 jobs | ~1.2 (est.) |
 | 2026-12-05 | Modal | Reproduce smoke test: SFT, GRPO, rejection-sampling SFT at 2 steps each + 3 merges, one H100, about 17 min | ~1.2 (est.) |
+| 2026-12-05 | Modal | Hockey demo (20 questions, 3 seeds) on the final merged model | ~0.3 (est.) |
