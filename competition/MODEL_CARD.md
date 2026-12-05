@@ -38,5 +38,5 @@ General check against the SFT model (greedy): IFEval 0.743 vs 0.758, MMLU sample
 ## Known problems
 - 3.4% of answers (10.4% before the last step) ramble after the query ("Wait, ...") and rewrite it; those are right 27% of the time.
 - The grader reads the last code block; this is how the eval scores it.
-- Tested on Spider and generated databases, and 20 questions on one real database. No claims beyond that.
+- Tested on Spider dev and on generated databases. No claims beyond that.
 - The model follows the Qwen3-4B license. Training data is CC-BY-SA-4.0 (Spider is share-alike).

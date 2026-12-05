@@ -61,7 +61,6 @@ Step 3 (what worked): rejection-sampling SFT on 3,441 rows, which are the GRPO m
 
 - Spider uses T1/T2 aliases in its gold SQL. The SFT model copies that style and sometimes puts a column on the wrong alias or invents a column. We think this limits SFT; that is a hypothesis, not tested.
 - On our generated databases the weak kinds for the base model were INTERSECT, EXCEPT and group-by-having-sum questions.
-- On a real database (below), the typical error is an id column: `height` and `weight` hold ids into `height_info` and `weight_info`, and the model compares the id or treats `weight` as kilograms.
 
 Error audit of the final model (2,883 answers): 117 are execution errors (66 missing column or table, 31 syntax or incomplete, 14 ambiguous column) and 594 run but are wrong. We read a random 45 of the 594 (one reader, one pass, so treat the shares as rough): 6 differ only in column order, 8 use a wrong value literal (`'Cat'` for `'cat'`, `'Left'` for `'L'`), 10 are quirks or ambiguity in Spider's gold query ("greater than any country" with `min`, a case-sensitive `!=` on a lower-cased literal), 3 lack a DISTINCT, 2 are LIMIT-with-ties, and 16 (36%) are real model mistakes such as the wrong table, column or join.
 
@@ -96,10 +95,6 @@ Can mixing the weights back toward the base model recover the instruction-follow
 
 The rule picks a = 0.8 (IFEval +2.6 over the final model). We did not adopt it: IFEval has 541 prompts, so its standard error is about 1.8 points and +2.6 is a small difference, and the 0.5-point Spider drop is inside the noise as well. The table shows the trade: each step toward the base model gives back about 1.5 points of IFEval and costs about as much on Spider dev at a = 0.7 and below. The submitted model is the final model (a = 1.0).
 
-## A real database
-
-We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 players, 5,485 season rows; [source and license to confirm]) and checked each gold query against the data. Accuracy over 3 seeds: base 0.433, SFT 0.500, GRPO 0.617, final 0.550. Twenty questions is too few to rank models: one question is 5 points, and the final model is below the GRPO model by about one question. All models get the simple counts right and fail on the id-table joins above.
-
 ## Limitations
 
 - 3.4% of the final model's answers still ramble, and they are mostly wrong.
@@ -121,7 +116,7 @@ We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 player
 
 ## Third-party materials
 
-Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; MiniMax-M3 under the MiniMax Community License, used only as a verifier (no row text came from it); `ice_hockey_draft` [license to confirm]. We read the generator models' license files and found no restriction on using outputs as training data; we could not read Nebius's current terms.
+Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; MiniMax-M3 under the MiniMax Community License, used only as a verifier (no row text came from it). We read the generator models' license files and found no restriction on using outputs as training data; we could not read Nebius's current terms.
 
 ## How we worked
 
