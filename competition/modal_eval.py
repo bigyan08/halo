@@ -39,11 +39,12 @@ if modal.is_local():
         .add_local_dir(DATA / "sqlrl" / "spider_dev", "/data/sqlrl/spider_dev")
         .add_local_dir(DATA / "sqlrl" / "fresh_s1000", "/data/sqlrl/fresh_s1000")
         .add_local_dir(DATA / "sqlrl" / "app", "/data/sqlrl/app")
+        .add_local_dir(DATA / "sqlrl" / "met", "/data/sqlrl/met")
         .add_local_dir(DATA / "spider" / "spider_data" / "database", "/data/spider/spider_data/database")
     )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl",
-        "app": "/data/sqlrl/app/items.jsonl"}
+        "app": "/data/sqlrl/app/items.jsonl", "met": "/data/sqlrl/met/items.jsonl"}
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
