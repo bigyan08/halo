@@ -1,0 +1,1524 @@
+{
+  "model": "m",
+  "items": "/data/sqlrl/spider_dev/items.jsonl",
+  "n_items": 200,
+  "accuracy_mean": 0.605,
+  "accuracy_std": 0.0,
+  "avg_tokens_mean": 41.33,
+  "runs": [
+    {
+      "seed": 0,
+      "per_item": [
+        [
+          "spider_dev_0",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_1",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_2",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_3",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_4",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "spider_dev_5",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "spider_dev_6",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_7",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_8",
+          "correct",
+          21,
+          1
+        ],
+        [
+          "spider_dev_9",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_10",
+          "correct",
+          21,
+          1
+        ],
+        [
+          "spider_dev_11",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_12",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_13",
+          "correct",
+          28,
+          1
+        ],
+        [
+          "spider_dev_16",
+          "wrong",
+          23,
+          1
+        ],
+        [
+          "spider_dev_17",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_18",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_19",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_20",
+          "correct",
+          36,
+          1
+        ],
+        [
+          "spider_dev_21",
+          "correct",
+          35,
+          1
+        ],
+        [
+          "spider_dev_22",
+          "correct",
+          49,
+          1
+        ],
+        [
+          "spider_dev_23",
+          "wrong",
+          49,
+          1
+        ],
+        [
+          "spider_dev_24",
+          "error",
+          71,
+          1
+        ],
+        [
+          "spider_dev_25",
+          "correct",
+          71,
+          1
+        ],
+        [
+          "spider_dev_26",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_27",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_28",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_29",
+          "error",
+          44,
+          1
+        ],
+        [
+          "spider_dev_30",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "spider_dev_31",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "spider_dev_32",
+          "error",
+          48,
+          1
+        ],
+        [
+          "spider_dev_33",
+          "correct",
+          61,
+          1
+        ],
+        [
+          "spider_dev_34",
+          "correct",
+          59,
+          1
+        ],
+        [
+          "spider_dev_35",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "spider_dev_36",
+          "correct",
+          50,
+          1
+        ],
+        [
+          "spider_dev_37",
+          "wrong",
+          65,
+          1
+        ],
+        [
+          "spider_dev_38",
+          "error",
+          73,
+          1
+        ],
+        [
+          "spider_dev_39",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_40",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_41",
+          "correct",
+          104,
+          1
+        ],
+        [
+          "spider_dev_42",
+          "correct",
+          106,
+          1
+        ],
+        [
+          "spider_dev_45",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_46",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_47",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_48",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_49",
+          "wrong",
+          26,
+          1
+        ],
+        [
+          "spider_dev_50",
+          "wrong",
+          26,
+          1
+        ],
+        [
+          "spider_dev_53",
+          "correct",
+          77,
+          1
+        ],
+        [
+          "spider_dev_54",
+          "correct",
+          73,
+          1
+        ],
+        [
+          "spider_dev_55",
+          "correct",
+          20,
+          1
+        ],
+        [
+          "spider_dev_56",
+          "correct",
+          20,
+          1
+        ],
+        [
+          "spider_dev_57",
+          "wrong",
+          75,
+          1
+        ],
+        [
+          "spider_dev_58",
+          "wrong",
+          75,
+          1
+        ],
+        [
+          "spider_dev_61",
+          "correct",
+          50,
+          1
+        ],
+        [
+          "spider_dev_62",
+          "wrong",
+          62,
+          1
+        ],
+        [
+          "spider_dev_63",
+          "wrong",
+          49,
+          1
+        ],
+        [
+          "spider_dev_64",
+          "wrong",
+          52,
+          1
+        ],
+        [
+          "spider_dev_65",
+          "wrong",
+          131,
+          1
+        ],
+        [
+          "spider_dev_66",
+          "error",
+          121,
+          1
+        ],
+        [
+          "spider_dev_67",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_68",
+          "error",
+          26,
+          1
+        ],
+        [
+          "spider_dev_69",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_70",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_71",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "spider_dev_72",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "spider_dev_73",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_74",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_75",
+          "wrong",
+          42,
+          1
+        ],
+        [
+          "spider_dev_76",
+          "wrong",
+          42,
+          1
+        ],
+        [
+          "spider_dev_77",
+          "error",
+          33,
+          1
+        ],
+        [
+          "spider_dev_78",
+          "correct",
+          48,
+          1
+        ],
+        [
+          "spider_dev_79",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_80",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_81",
+          "correct",
+          58,
+          1
+        ],
+        [
+          "spider_dev_82",
+          "correct",
+          57,
+          1
+        ],
+        [
+          "spider_dev_83",
+          "wrong",
+          76,
+          1
+        ],
+        [
+          "spider_dev_84",
+          "error",
+          80,
+          1
+        ],
+        [
+          "spider_dev_85",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_86",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_87",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_88",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_89",
+          "correct",
+          53,
+          1
+        ],
+        [
+          "spider_dev_90",
+          "correct",
+          53,
+          1
+        ],
+        [
+          "spider_dev_91",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_92",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_93",
+          "wrong",
+          52,
+          1
+        ],
+        [
+          "spider_dev_94",
+          "wrong",
+          52,
+          1
+        ],
+        [
+          "spider_dev_95",
+          "wrong",
+          78,
+          1
+        ],
+        [
+          "spider_dev_96",
+          "correct",
+          44,
+          1
+        ],
+        [
+          "spider_dev_97",
+          "error",
+          28,
+          1
+        ],
+        [
+          "spider_dev_98",
+          "error",
+          28,
+          1
+        ],
+        [
+          "spider_dev_99",
+          "wrong",
+          51,
+          1
+        ],
+        [
+          "spider_dev_100",
+          "wrong",
+          51,
+          1
+        ],
+        [
+          "spider_dev_101",
+          "wrong",
+          57,
+          1
+        ],
+        [
+          "spider_dev_102",
+          "error",
+          53,
+          1
+        ],
+        [
+          "spider_dev_103",
+          "wrong",
+          36,
+          1
+        ],
+        [
+          "spider_dev_104",
+          "error",
+          34,
+          1
+        ],
+        [
+          "spider_dev_105",
+          "correct",
+          65,
+          1
+        ],
+        [
+          "spider_dev_106",
+          "wrong",
+          46,
+          1
+        ],
+        [
+          "spider_dev_107",
+          "error",
+          49,
+          1
+        ],
+        [
+          "spider_dev_108",
+          "correct",
+          52,
+          1
+        ],
+        [
+          "spider_dev_109",
+          "correct",
+          45,
+          1
+        ],
+        [
+          "spider_dev_110",
+          "wrong",
+          54,
+          1
+        ],
+        [
+          "spider_dev_111",
+          "wrong",
+          38,
+          1
+        ],
+        [
+          "spider_dev_112",
+          "wrong",
+          38,
+          1
+        ],
+        [
+          "spider_dev_113",
+          "wrong",
+          24,
+          1
+        ],
+        [
+          "spider_dev_114",
+          "wrong",
+          28,
+          1
+        ],
+        [
+          "spider_dev_115",
+          "wrong",
+          64,
+          1
+        ],
+        [
+          "spider_dev_116",
+          "wrong",
+          47,
+          1
+        ],
+        [
+          "spider_dev_117",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_118",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_119",
+          "correct",
+          34,
+          1
+        ],
+        [
+          "spider_dev_120",
+          "correct",
+          34,
+          1
+        ],
+        [
+          "spider_dev_121",
+          "error",
+          18,
+          1
+        ],
+        [
+          "spider_dev_122",
+          "correct",
+          18,
+          1
+        ],
+        [
+          "spider_dev_123",
+          "correct",
+          30,
+          1
+        ],
+        [
+          "spider_dev_124",
+          "correct",
+          30,
+          1
+        ],
+        [
+          "spider_dev_125",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_126",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_127",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "spider_dev_128",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_129",
+          "error",
+          61,
+          1
+        ],
+        [
+          "spider_dev_130",
+          "wrong",
+          61,
+          1
+        ],
+        [
+          "spider_dev_131",
+          "error",
+          64,
+          1
+        ],
+        [
+          "spider_dev_132",
+          "correct",
+          48,
+          1
+        ],
+        [
+          "spider_dev_133",
+          "error",
+          22,
+          1
+        ],
+        [
+          "spider_dev_134",
+          "wrong",
+          64,
+          1
+        ],
+        [
+          "spider_dev_135",
+          "correct",
+          53,
+          1
+        ],
+        [
+          "spider_dev_136",
+          "correct",
+          29,
+          1
+        ],
+        [
+          "spider_dev_137",
+          "wrong",
+          38,
+          1
+        ],
+        [
+          "spider_dev_138",
+          "error",
+          48,
+          1
+        ],
+        [
+          "spider_dev_139",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_140",
+          "correct",
+          31,
+          1
+        ],
+        [
+          "spider_dev_141",
+          "wrong",
+          26,
+          1
+        ],
+        [
+          "spider_dev_142",
+          "wrong",
+          26,
+          1
+        ],
+        [
+          "spider_dev_143",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_144",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_145",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_146",
+          "correct",
+          26,
+          1
+        ],
+        [
+          "spider_dev_147",
+          "error",
+          35,
+          1
+        ],
+        [
+          "spider_dev_148",
+          "wrong",
+          21,
+          1
+        ],
+        [
+          "spider_dev_149",
+          "correct",
+          59,
+          1
+        ],
+        [
+          "spider_dev_150",
+          "error",
+          30,
+          1
+        ],
+        [
+          "spider_dev_151",
+          "error",
+          60,
+          1
+        ],
+        [
+          "spider_dev_152",
+          "error",
+          90,
+          1
+        ],
+        [
+          "spider_dev_153",
+          "wrong",
+          53,
+          1
+        ],
+        [
+          "spider_dev_154",
+          "correct",
+          43,
+          1
+        ],
+        [
+          "spider_dev_155",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_156",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_157",
+          "error",
+          56,
+          1
+        ],
+        [
+          "spider_dev_158",
+          "error",
+          56,
+          1
+        ],
+        [
+          "spider_dev_159",
+          "correct",
+          45,
+          1
+        ],
+        [
+          "spider_dev_160",
+          "correct",
+          42,
+          1
+        ],
+        [
+          "spider_dev_161",
+          "correct",
+          62,
+          1
+        ],
+        [
+          "spider_dev_162",
+          "error",
+          37,
+          1
+        ],
+        [
+          "spider_dev_163",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_164",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "spider_dev_165",
+          "wrong",
+          59,
+          1
+        ],
+        [
+          "spider_dev_166",
+          "wrong",
+          66,
+          1
+        ],
+        [
+          "spider_dev_167",
+          "error",
+          90,
+          1
+        ],
+        [
+          "spider_dev_168",
+          "error",
+          44,
+          1
+        ],
+        [
+          "spider_dev_169",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "spider_dev_170",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "spider_dev_171",
+          "wrong",
+          60,
+          1
+        ],
+        [
+          "spider_dev_172",
+          "error",
+          135,
+          1
+        ],
+        [
+          "spider_dev_173",
+          "correct",
+          45,
+          1
+        ],
+        [
+          "spider_dev_174",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_175",
+          "wrong",
+          74,
+          1
+        ],
+        [
+          "spider_dev_176",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "spider_dev_177",
+          "error",
+          103,
+          1
+        ],
+        [
+          "spider_dev_178",
+          "error",
+          127,
+          1
+        ],
+        [
+          "spider_dev_179",
+          "correct",
+          22,
+          1
+        ],
+        [
+          "spider_dev_180",
+          "wrong",
+          24,
+          1
+        ],
+        [
+          "spider_dev_181",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_182",
+          "wrong",
+          24,
+          1
+        ],
+        [
+          "spider_dev_183",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_184",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "spider_dev_187",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_188",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_189",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_190",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_191",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_192",
+          "correct",
+          15,
+          1
+        ],
+        [
+          "spider_dev_193",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_194",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_195",
+          "correct",
+          22,
+          1
+        ],
+        [
+          "spider_dev_196",
+          "correct",
+          22,
+          1
+        ],
+        [
+          "spider_dev_199",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "spider_dev_200",
+          "correct",
+          22,
+          1
+        ],
+        [
+          "spider_dev_213",
+          "correct",
+          48,
+          1
+        ],
+        [
+          "spider_dev_214",
+          "wrong",
+          32,
+          1
+        ],
+        [
+          "spider_dev_229",
+          "correct",
+          53,
+          1
+        ],
+        [
+          "spider_dev_230",
+          "wrong",
+          53,
+          1
+        ],
+        [
+          "spider_dev_231",
+          "wrong",
+          54,
+          1
+        ],
+        [
+          "spider_dev_232",
+          "error",
+          54,
+          1
+        ],
+        [
+          "spider_dev_241",
+          "correct",
+          55,
+          1
+        ],
+        [
+          "spider_dev_242",
+          "wrong",
+          52,
+          1
+        ],
+        [
+          "spider_dev_243",
+          "wrong",
+          28,
+          1
+        ],
+        [
+          "spider_dev_244",
+          "correct",
+          56,
+          1
+        ],
+        [
+          "spider_dev_245",
+          "correct",
+          31,
+          1
+        ]
+      ],
+      "accuracy": 0.605,
+      "avg_tokens": 41.33,
+      "labels": {
+        "correct": 121,
+        "wrong": 48,
+        "error": 31
+      },
+      "failures": [
+        {
+          "id": "spider_dev_16",
+          "question": "What is the maximum capacity and the average of all stadiums ?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT max(capacity) ,  avg(capacity) FROM stadium\n```"
+        },
+        {
+          "id": "spider_dev_23",
+          "question": "For each stadium, how many concerts play there?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(*) ,  T1.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID GROUP BY T1.Stadium_ID\n```"
+        },
+        {
+          "id": "spider_dev_24",
+          "question": "Show the stadium name and capacity with most number of concerts in year 2014 or after.",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.Name ,  T2.Capacity FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year  >=  2014 GROUP BY T2.Stadium_ID ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_29",
+          "question": "What are the names of the stadiums without any concerts?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT name FROM stadium EXCEPT SELECT T2.name FROM stadium AS T1 JOIN concert AS T2 ON T1.stadium_id  =  T2.stadium_id\n```"
+        },
+        {
+          "id": "spider_dev_32",
+          "question": "What are the names of all stadiums that did not have a concert in 2014?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.Name FROM stadium AS T1 JOIN concert AS T2 ON T1.Stadium_ID  =  T2.Stadium_ID WHERE T2.Year != '2014'\n```"
+        },
+        {
+          "id": "spider_dev_37",
+          "question": "List all singer names in concerts in year 2014.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT DISTINCT s.Name FROM singer s JOIN singer_in_concert sic ON s.Singer_ID = CAST(sic.Singer_ID AS INTEGER) JOIN concert c ON CAST(sic.concert_ID AS INTEGER) = c.concert_ID WHERE c.Year = '2014'\n```"
+        },
+        {
+          "id": "spider_dev_38",
+          "question": "What are the names of the singers who performed in a concert in 2014?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT DISTINCT T2.Name FROM concert AS T1 JOIN singer_in_concert AS T2 JOIN singer AS T3 ON T1.concert_ID  =  T2.concert_ID AND T2.Singer_ID  =  T3.Singer_ID WHERE T1.Year  =  '2014'\n```"
+        },
+        {
+          "id": "spider_dev_49",
+          "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_50",
+          "question": "List the maximum weight and type for each type of pet.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT PetType, MAX(weight) AS max_weight FROM Pets GROUP BY PetType\n```"
+        },
+        {
+          "id": "spider_dev_57",
+          "question": "Find the first name of students who have cat or dog pet.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  \"Cat\" OR T3.pettype  =  \"Dog\"\n```"
+        },
+        {
+          "id": "spider_dev_58",
+          "question": "What are the first names of every student who has a cat or dog as a pet?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  'Cat' OR T3.pettype  =  'Dog'\n```"
+        },
+        {
+          "id": "spider_dev_62",
+          "question": "What major is every student who does not own a cat as a pet, and also how old are they?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.Major ,  avg(T2.age) FROM student AS T1 JOIN student AS T2 ON T1.StuID  =  T2.StuID WHERE T1.Major  !=  2 GROUP BY T1.Major\n```"
+        },
+        {
+          "id": "spider_dev_63",
+          "question": "Find the id of students who do not have a cat pet.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT StuID FROM Student WHERE StuID NOT IN (SELECT StuID FROM Has_Pet WHERE PetID IN (SELECT PetID FROM Pets WHERE PetType  =  'Cat'))\n```"
+        },
+        {
+          "id": "spider_dev_64",
+          "question": "What are the ids of the students who do not own cats as pets?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT StuID FROM Student EXCEPT SELECT StuID FROM Has_Pet EXCEPT SELECT StuID FROM Has_Pet WHERE PetID = (SELECT PetID FROM Pets WHERE PetType = 'Cat')\n```"
+        },
+        {
+          "id": "spider_dev_65",
+          "question": "Find the first name and age of students who have a dog but do not have a cat as a pet.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  \"dog\" EXCEPT SELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_66",
+          "question": "What is the first name of every student who has a dog but does not have a cat?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  \"dog\" EXCEPT SELECT T2.fname FROM pets AS T1 JOIN has_pet AS T2 JOIN student AS T3 ON T1.petid  =  T2.petid AND T3.stuid  =  T2.stuid WHERE T1.pettype  =  \"cat\"\n```"
+        },
+        {
+          "id": "spider_dev_68",
+          "question": "What type of pet is the youngest animal, and how much does it weigh?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT pet_type ,  weight FROM pets ORDER BY pet_age ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_75",
+          "question": "Find the first name and age of students who have a pet.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_76",
+          "question": "What are the different first names and ages of the students who do have pets?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid\n```"
+        },
+        {
+          "id": "spider_dev_77",
+          "question": "Find the id of the pet owned by student whose last name is \u2018Smith\u2019.",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT petid FROM student WHERE LName  =  \"Smith\" INTERSECT SELECT petid FROM has_pet\n```"
+        },
+        {
+          "id": "spider_dev_83",
+          "question": "Find the last name of the student who has a cat that is age 3.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T2.petid  =  T3.petid WHERE T3.pettype  =  'Cat' AND T3.pet_age  =  3\n```"
+        },
+        {
+          "id": "spider_dev_84",
+          "question": "What is the last name of the student who has a cat that is 3 years old?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.LName FROM Has_Pet AS T1 JOIN Pets AS T2 JOIN Student AS T3 ON T1.PetID  =  T2.PetID AND T1.StuID  =  T3.StuID WHERE T2.pet_age  =  3 AND T2.pet_type  =  'Cat'\n```"
+        },
+        {
+          "id": "spider_dev_93",
+          "question": "How many models does each car maker produce? List maker full name, id and the number.",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.fullName ,  count(*) ,  T1.maker FROM model_list AS T1 JOIN car_makers AS T2 ON T1.maker = T2.id GROUP BY T1.maker\n```"
+        },
+        {
+          "id": "spider_dev_94",
+          "question": "What is the full name of each car maker, along with its id and how many models it produces?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT t1.FullName ,  count(*) ,  t1.Id FROM car_makers AS t1 JOIN model_list AS t2 ON t1.Id  =  t2.Maker GROUP BY t1.Id\n```"
+        },
+        {
+          "id": "spider_dev_95",
+          "question": "Which model of the car has the minimum horsepower?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.Model FROM model_list AS T1 JOIN car_names AS T2 ON T1.ModelId  =  T2.Model JOIN cars_data AS T3 ON T2.Makeid  =  T3.id WHERE T3.Horsepower  =  (SELECT min(T3.Horsepower) FROM cars_data AS T3)\n```"
+        },
+        {
+          "id": "spider_dev_97",
+          "question": "Find the model of the car whose weight is below the average weight.",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT Model FROM model_list WHERE weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_98",
+          "question": "What is the model for the car with a weight smaller than the average?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT model FROM model_list WHERE weight  <  (SELECT avg(weight) FROM cars_data)\n```"
+        },
+        {
+          "id": "spider_dev_99",
+          "question": "Find the name of the makers that produced some cars in the year of 1970?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT DISTINCT t1.maker FROM model_list AS t1 JOIN cars_data AS t2 ON t1.modelid  =  t2.id WHERE t2.year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_100",
+          "question": "What is the name of the different car makers who produced a car in 1970?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT DISTINCT t1.maker FROM model_list AS t1 JOIN cars_data AS t2 ON t1.modelid  =  t2.id WHERE t2.year  =  1970\n```"
+        },
+        {
+          "id": "spider_dev_101",
+          "question": "Find the make and production time of the cars that were produced in the earliest year?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.Make ,  T1.Year FROM cars_data AS T1 JOIN car_names AS T2 ON T1.Id  =  T2.MakeId GROUP BY T1.Year ORDER BY min(T1.Year) LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_102",
+          "question": "What is the maker of the carr produced in the earliest year and what year was it?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.maker ,  T2.year FROM model_list AS T1 JOIN car_names AS T2 ON T1.modelid  =  T2.modelid ORDER BY T2.year ASC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_103",
+          "question": "Which distinct car models are the produced after 1980?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT DISTINCT model FROM model_list WHERE modelid IN (SELECT id FROM cars_data WHERE year  >  1980)\n```"
+        },
+        {
+          "id": "spider_dev_104",
+          "question": "What are the different models for the cards produced after 1980?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT model FROM car_names WHERE id IN (SELECT id FROM cars_data WHERE year  >  1980)\n```"
+        },
+        {
+          "id": "spider_dev_106",
+          "question": "What is the name of each continent and how many car makers are there in each one?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.continent ,  count(*) FROM continents AS T1 JOIN car_makers AS T2 ON T1.continent = T2.country GROUP BY T1.continent\n```"
+        },
+        {
+          "id": "spider_dev_107",
+          "question": "Which of the countries has the most car makers? List the country name.",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T2.Country FROM car_makers AS T1 JOIN countries AS T2 ON T1.Country  =  T2.Country GROUP BY T2.Country ORDER BY count(*) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_110",
+          "question": "What is the number of car models that are produced by each maker and what is the id and full name of each maker?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(*) ,  t1.id ,  t1.fullname FROM car_makers AS t1 JOIN model_list AS t2 ON t1.id  =  t2.maker GROUP BY t2.maker\n```"
+        },
+        {
+          "id": "spider_dev_111",
+          "question": "What is the accelerate of the car make amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT accelerate FROM cars_data WHERE id = ( SELECT makeid FROM car_names WHERE model = 'amc hornet sportabout (sw)' )\n```"
+        },
+        {
+          "id": "spider_dev_112",
+          "question": "How much does the car accelerate that makes amc hornet sportabout (sw)?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT accelerate FROM cars_data WHERE id = ( SELECT makeid FROM car_names WHERE model = 'amc hornet sportabout (sw)' )\n```"
+        },
+        {
+          "id": "spider_dev_113",
+          "question": "How many car makers are there in france?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(*) FROM car_makers WHERE country  =  'France'\n```"
+        },
+        {
+          "id": "spider_dev_114",
+          "question": "What is the number of makers of care in France?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(DISTINCT maker) FROM car_makers WHERE Country  =  \"France\"\n```"
+        },
+        {
+          "id": "spider_dev_115",
+          "question": "How many car models are produced in the usa?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(*) FROM car_makers AS T1 JOIN model_list AS T2 ON T1.id  =  T2.maker JOIN car_names AS T3 ON T2.modelid  =  T3.makeid WHERE T1.country  =  'USA'\n```"
+        },
+        {
+          "id": "spider_dev_116",
+          "question": "What is the count of the car models produced in the United States?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT count(*) FROM model_list AS T1 JOIN car_makers AS T2 ON T1.Maker  =  T2.Id WHERE T2.Country  =  \"United States\"\n```"
+        },
+        {
+          "id": "spider_dev_121",
+          "question": "What are all the makers and models?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT maker ,  model FROM car_names\n```"
+        },
+        {
+          "id": "spider_dev_129",
+          "question": "Which countries in europe have at least 3 car manufacturers?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.Country FROM countries AS T1 JOIN car_makers AS T2 ON T1.CountryId  =  T2.Country WHERE T1.Continent  =  3 GROUP BY T1.Country HAVING count(*)  >=  3\n```"
+        },
+        {
+          "id": "spider_dev_130",
+          "question": "What are the names of all European countries with at least 3 manufacturers?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT t1.countryname FROM countries AS t1 JOIN car_makers AS t2 ON t1.countryid  =  t2.country WHERE continent  =  'Europe' GROUP BY t1.countryid HAVING count(*)  >=  3\n```"
+        },
+        {
+          "id": "spider_dev_131",
+          "question": "What is the maximum horsepower and the make of the car models with 3 cylinders?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT max(T1.Horsepower) ,  T2.Maker FROM cars_data AS T1 JOIN car_names AS T2 ON T1.id  =  T2.makeid GROUP BY T1.id HAVING T1.cylinders  =  3\n```"
+        },
+        {
+          "id": "spider_dev_133",
+          "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon.",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT model FROM cars_data ORDER BY mpg DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_134",
+          "question": "What is the car model with the highest mpg ?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT T1.Model FROM model_list AS T1 JOIN car_names AS T2 ON T1.ModelId  =  T2.Model JOIN cars_data AS T3 ON T2.Makeid  =  T3.id ORDER BY T3.MPG DESC LIMIT 1\n```"
+        },
+        {
+          "id": "spider_dev_137",
+          "question": "What is the average edispl of the cars of model volvo?",
+          "label": "wrong",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT avg(edispl) FROM cars_data WHERE id  =  (SELECT id FROM car_names WHERE model  =  \"volvo\")\n```"
+        },
+        {
+          "id": "spider_dev_138",
+          "question": "What is the average edispl for all volvos?",
+          "label": "error",
+          "reply": "<think>\n\n</think>\n\n```sql\nSELECT avg(edispl) FROM car_names AS t1 JOIN model_list AS t2 ON t1.model  =  t2.model WHERE t2.maker  =  1\n```"
+        }
+      ]
+    }
+  ]
+}

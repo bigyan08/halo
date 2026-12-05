@@ -183,3 +183,18 @@ What ran, command, seed, result, next step.
   The length rule alone did not remove the behavior in 200 steps and the extra step cost accuracy. Decision: the submission candidate stays
   round 1 (checkpoint-640): 0.745 on Spider dev with 12% rambling answers, documented as a known limitation.
   Idea not tried: stop rambling at the source (a stop sequence / max_tokens cut in sampling, or SFT on short answers only), or a lower LR.
+- Real application: `ice_hockey_draft` (NHL draft prospects: PlayerInfo 2,171 rows, SeasonStatus 5,485, height_info, weight_info). Source and license NOT
+  verified: I believe it is a BIRD database (BIRD data is CC BY-SA 4.0 per its site) but web search did not confirm this database by name. Check
+  before publishing. Whether Qwen3 saw it is unknown. 20 questions I wrote with gold SQL checked against the data (no tie-dependent answers):
+  competition/app/ice_hockey_draft_questions.jsonl (database file stays outside the repo). 3 seeds, temp 0.6, thinking off.
+  Commands: `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label app_a --lora /mnt/halo/checkpoints/sft-v1/checkpoint-200 --lora-rank 32 --sets app --think-limit 200`
+  and `... --model /mnt/halo/models/sft-v1-merged --label app_b --lora /mnt/halo/checkpoints/grpo-r1/checkpoint-640 --lora-rank 32 --sets app --think-limit 200`.
+  Accuracy on the 20 questions: Qwen3-4B 0.433, SFT v1 0.500 (0.500 again on the second server), SFT+GRPO r1 0.617. About 2 questions per step: n is tiny.
+  All three get the easy counts right (7 of 20 questions: 3/3 for all). Hard for all: "players who shoot right" (0/3 everywhere: guesses 'Right', the
+  column holds 'R'), "never played a game" (0/3), "left-shooting players over 100 kg" (needs the weight_info join). Typical failure: height and
+  weight are ids into height_info / weight_info, and the model compares the id column or uses `weight` as kilograms.
+  GRPO answers on this set average 224 tokens (base 33, SFT 41): the rambling shows up on a new database too.
+- Efficiency, thinking ON (first 200 Spider dev items, 1 seed, max 6,000 tokens, same server and SQL prompt):
+  Qwen3-4B 0.610 at 954 tokens per answer; SFT v1 0.610 at 42 tokens (it skips the thinking block); SFT+GRPO r1 0.665 at 327 tokens.
+  n=200, one seed: differences under about 3.5 points are noise, so the claim is "same accuracy at about 23x fewer tokens", not "better".
+  Latency was not timed; tokens are the measure.

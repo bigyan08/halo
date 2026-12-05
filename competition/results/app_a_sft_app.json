@@ -1,0 +1,592 @@
+{
+  "model": "sft",
+  "items": "/data/sqlrl/app/items.jsonl",
+  "n_items": 20,
+  "accuracy_mean": 0.5,
+  "accuracy_std": 0.0,
+  "avg_tokens_mean": 40.733333333333334,
+  "runs": [
+    {
+      "seed": 0,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "correct",
+          58,
+          1
+        ],
+        [
+          "app-04",
+          "wrong",
+          23,
+          1
+        ],
+        [
+          "app-05",
+          "error",
+          32,
+          1
+        ],
+        [
+          "app-06",
+          "wrong",
+          48,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "app-08",
+          "wrong",
+          45,
+          1
+        ],
+        [
+          "app-09",
+          "wrong",
+          108,
+          1
+        ],
+        [
+          "app-10",
+          "wrong",
+          60,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "wrong",
+          56,
+          1
+        ],
+        [
+          "app-18",
+          "wrong",
+          55,
+          1
+        ],
+        [
+          "app-19",
+          "wrong",
+          73,
+          1
+        ]
+      ],
+      "accuracy": 0.5,
+      "avg_tokens": 41.75,
+      "labels": {
+        "correct": 10,
+        "wrong": 9,
+        "error": 1
+      },
+      "failures": [
+        {
+          "id": "app-04",
+          "question": "What is the average weight in kilograms of the players drafted in the first round?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(weight) FROM Playerinfo WHERE draftround  =  1\n```"
+        },
+        {
+          "id": "app-05",
+          "question": "List the names of players taller than 200 cm.",
+          "label": "error",
+          "reply": "```sql\nSELECT PlayerName FROM PlayerInfo WHERE height_id IN (SELECT height_id FROM height_info WHERE height_in_cm > 200)\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN seasonstatus AS T2 ON T1.eliteid  =  T2.eliteid WHERE T2.season  =  'First 7 years'\n```"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo AS T1 JOIN seasonstatus AS T2 ON T1.eliteid  =  T2.eliteid WHERE T2.team  =  \"Chicago Blackhawks\"\n```"
+        },
+        {
+          "id": "app-09",
+          "question": "Which player scored the most goals in a single season row, and how many goals was it?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.PlayerName ,  T1.overall ,  T1.overallby ,  T1.height ,  T1.weight ,  T1.position_info ,  T1.shoots ,  T1.draftyear ,  T1.draftround ,  T1.overall FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.eliteid  =  T2.eliteid GROUP BY T2.G ORDER BY T2.G DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-10",
+          "question": "How many goals did Sidney Crosby score in the playoffs in total?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT sum(g) FROM playerinfo AS T1 JOIN seasonstatus AS T2 ON T1.eliteid  =  T2.eliteid WHERE T2.season  =  'Playoffs' AND T1.playername  =  'Sidney Crosby'\n```"
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo WHERE shoots  =  'Right'\n```"
+        },
+        {
+          "id": "app-17",
+          "question": "Which players played in more than 4 different leagues? List their names.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.PlayerName FROM SeasonStatus AS T1 JOIN Playerinfo AS T2 ON T1.ELITEID  =  T2.ELITEID GROUP BY T1.ELITEID HAVING count(*)  >  4\n```"
+        },
+        {
+          "id": "app-18",
+          "question": "How many left-shooting players weigh more than 100 kg?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  =  T2.weight_id WHERE T1.shoots  =  'left' AND T1.weight  >  100\n```"
+        },
+        {
+          "id": "app-19",
+          "question": "What is the name of the player with the highest points (P) in one regular season row, among players born in 1987?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.PlayerName FROM SeasonStatus AS T1 JOIN PlayerInfo AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T1.SEASON  =  \"Regular Season\" AND T2.birthyear  =  1987 ORDER BY T1.P DESC LIMIT 1\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "wrong",
+          86,
+          1
+        ],
+        [
+          "app-04",
+          "error",
+          47,
+          1
+        ],
+        [
+          "app-05",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-06",
+          "wrong",
+          20,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "app-08",
+          "wrong",
+          49,
+          1
+        ],
+        [
+          "app-09",
+          "wrong",
+          64,
+          1
+        ],
+        [
+          "app-10",
+          "error",
+          31,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "correct",
+          51,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "wrong",
+          57,
+          1
+        ],
+        [
+          "app-18",
+          "correct",
+          58,
+          1
+        ],
+        [
+          "app-19",
+          "error",
+          67,
+          1
+        ]
+      ],
+      "accuracy": 0.5,
+      "avg_tokens": 38.95,
+      "labels": {
+        "correct": 10,
+        "wrong": 7,
+        "error": 3
+      },
+      "failures": [
+        {
+          "id": "app-03",
+          "question": "Which player has played the most games in his first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.PlayerName ,  T1.height ,  T1.weight FROM Playerinfo AS T1 JOIN height_info AS T2 ON T1.height  =  T2.height_id JOIN weight_info AS T3 ON T1.weight  =  T3.weight_id WHERE T2.height_in_cm  =  T1.height ORDER BY T1.sum_7yr_gp DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-04",
+          "question": "What is the average weight in kilograms of the players drafted in the first round?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(T1.weight) FROM Playerinfo AS T1 JOIN weightinfo AS T2 ON T1.weight  =  T2.weight_id WHERE T1.draftround  =  1\n```"
+        },
+        {
+          "id": "app-05",
+          "question": "List the names of players taller than 200 cm.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT PlayerName FROM PlayerInfo WHERE height > 200\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM PlayerInfo EXCEPT SELECT count(*) FROM SeasonStatus\n```"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.TEAM  =  \"Chicago Blackhawks\"\n```"
+        },
+        {
+          "id": "app-09",
+          "question": "Which player scored the most goals in a single season row, and how many goals was it?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.PlayerName ,  T2.overall ,  T1.G FROM SeasonStatus AS T1 JOIN Playerinfo AS T2 ON T1.ELITEID  =  T2.ELITEID GROUP BY T1.G ORDER BY T1.G DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-10",
+          "question": "How many goals did Sidney Crosby score in the playoffs in total?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(g) FROM seasonstatus WHERE playerid  =  25 AND SEASON  =  'Playoffs'\n```"
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo WHERE shoots  =  'Right'\n```"
+        },
+        {
+          "id": "app-17",
+          "question": "Which players played in more than 4 different leagues? List their names.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.PlayerName FROM SEASONSTATUS AS T1 JOIN PLAYERINFO AS T2 ON T1.ELITEID  =  T2.ELITEID GROUP BY T1.ELITEID HAVING count(*)  >  4\n```"
+        },
+        {
+          "id": "app-19",
+          "question": "What is the name of the player with the highest points (P) in one regular season row, among players born in 1987?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.PlayerName FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T1.bornyear  =  1987 GROUP BY T2.P ORDER BY sum(P) DESC LIMIT 1\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "error",
+          54,
+          1
+        ],
+        [
+          "app-04",
+          "correct",
+          50,
+          1
+        ],
+        [
+          "app-05",
+          "error",
+          32,
+          1
+        ],
+        [
+          "app-06",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "app-08",
+          "wrong",
+          49,
+          1
+        ],
+        [
+          "app-09",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "app-10",
+          "correct",
+          61,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "wrong",
+          27,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "wrong",
+          56,
+          1
+        ],
+        [
+          "app-18",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "app-19",
+          "wrong",
+          97,
+          1
+        ]
+      ],
+      "accuracy": 0.5,
+      "avg_tokens": 41.5,
+      "labels": {
+        "correct": 10,
+        "error": 2,
+        "wrong": 8
+      },
+      "failures": [
+        {
+          "id": "app-03",
+          "question": "Which player has played the most games in his first 7 years?",
+          "label": "error",
+          "reply": "```sql\nSELECT T2.PlayerName FROM SeasonStatus AS T1 JOIN Playerinfo AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T1.GP  =  T1.sum_7yr_GP\n```"
+        },
+        {
+          "id": "app-05",
+          "question": "List the names of players taller than 200 cm.",
+          "label": "error",
+          "reply": "```sql\nSELECT PlayerName FROM PlayerInfo WHERE height_id IN (SELECT height_id FROM height_info WHERE height_in_cm > 200)\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo WHERE eliteid NOT IN (SELECT eliteid FROM seasonstatus WHERE SEASON  =  \"2010-2017\" AND gametype  =  \"Regular Season\" AND gp  >=  1)\n```"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM SeasonStatus AS T1 JOIN PlayerInfo AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.overallby  =  \"Chicago Blackhawks\"\n```"
+        },
+        {
+          "id": "app-09",
+          "question": "Which player scored the most goals in a single season row, and how many goals was it?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT max(g) ,  T1.playername FROM playerinfo AS T1 JOIN seasonstatus AS T2 ON T1.eliteid  =  T2.eliteid GROUP BY T1.eliteid ORDER BY max(g) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo WHERE shoots  =  'right'\n```"
+        },
+        {
+          "id": "app-13",
+          "question": "List the players who got more than 300 penalty minutes in one season.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT ELITEID, SEASON, PIM FROM SeasonStatus WHERE PIM > 300\n```"
+        },
+        {
+          "id": "app-17",
+          "question": "Which players played in more than 4 different leagues? List their names.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.PlayerName FROM SeasonStatus AS T1 JOIN PlayerInfo AS T2 ON T1.ELITEID  =  T2.ELITEID GROUP BY T1.ELITEID HAVING count(*)  >  4\n```"
+        },
+        {
+          "id": "app-18",
+          "question": "How many left-shooting players weigh more than 100 kg?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  =  T2.weight_id WHERE T1.shoots  =  \"Left\" AND T2.weight_in_kg  >  100\n```"
+        },
+        {
+          "id": "app-19",
+          "question": "What is the name of the player with the highest points (P) in one regular season row, among players born in 1987?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.PlayerName FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.GP  =  1 AND T2.SEASON  =  'Regular Season' AND T2.LEAGUE  =  'NHL' AND T1.birthyear  =  '1987' ORDER BY T2.P DESC LIMIT 1\n```"
+        }
+      ]
+    }
+  ]
+}

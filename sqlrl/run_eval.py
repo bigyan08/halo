@@ -94,11 +94,14 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.6)
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--limit", type=int, default=0, help="only the first N items (0 = all)")
     ap.add_argument("--no-think", action="store_true")
     ap.add_argument("--out", default="eval_result.json")
     args = ap.parse_args()
 
     items = load_items(args.items)
+    if args.limit:
+        items = items[: args.limit]
     client = None
     if not args.model.startswith("__"):
         from openai import OpenAI  # pip install openai (only needed for real models)

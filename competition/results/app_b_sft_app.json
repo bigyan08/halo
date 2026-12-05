@@ -1,0 +1,550 @@
+{
+  "model": "sft",
+  "items": "/data/sqlrl/app/items.jsonl",
+  "n_items": 20,
+  "accuracy_mean": 0.6166666666666667,
+  "accuracy_std": 0.023570226039551605,
+  "avg_tokens_mean": 223.68333333333334,
+  "runs": [
+    {
+      "seed": 0,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "wrong",
+          30,
+          1
+        ],
+        [
+          "app-04",
+          "wrong",
+          23,
+          1
+        ],
+        [
+          "app-05",
+          "error",
+          32,
+          1
+        ],
+        [
+          "app-06",
+          "wrong",
+          1024,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "app-08",
+          "error",
+          1024,
+          1
+        ],
+        [
+          "app-09",
+          "correct",
+          758,
+          2
+        ],
+        [
+          "app-10",
+          "correct",
+          61,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "correct",
+          50,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "correct",
+          64,
+          1
+        ],
+        [
+          "app-18",
+          "wrong",
+          758,
+          5
+        ],
+        [
+          "app-19",
+          "correct",
+          682,
+          2
+        ]
+      ],
+      "accuracy": 0.65,
+      "avg_tokens": 236.3,
+      "labels": {
+        "correct": 13,
+        "wrong": 5,
+        "error": 2
+      },
+      "failures": [
+        {
+          "id": "app-03",
+          "question": "Which player has played the most games in his first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT ELITEID, sum_7yr_GP FROM PlayerInfo ORDER BY sum_7yr_GP DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-04",
+          "question": "What is the average weight in kilograms of the players drafted in the first round?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(weight) FROM PlayerInfo WHERE draftround  =  1\n```"
+        },
+        {
+          "id": "app-05",
+          "question": "List the names of players taller than 200 cm.",
+          "label": "error",
+          "reply": "```sql\nSELECT PlayerName FROM PlayerInfo WHERE height_id IN (SELECT height_id FROM height_info WHERE height_in_cm > 200)\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo WHERE ELITEID NOT IN (SELECT ELITEID FROM Seasonstatus WHERE SEASON  =  'Season')\n``` \n\nWait, no. The question says \"never played a game in their first 7 years\". The Seasonstatus table has the GP (games played) in each season. So the sum of GP for all seasons in the first 7 years should be greater than 0 if they played. But the question is to find players who never played in their first 7 years. So, for each player, check if there is any season in their first 7 years where they played (i.e., GP > 0). If not, they are counted.\n\nBut the seasons are not specified. Wait, the Seasonstatus table has SEASON as a text field. So maybe the first 7 years are the first 7 seasons they played? Or is it the first 7 years of their career?\n\nActually, the question is a bit ambiguous, but based on the data, the first 7 years of their career would mean the first 7 seasons. However, the data might not have that. So the correct approach is to find players who have a total of 0 games in their first 7 years. But how to determine that?\n\nWait, the PlayerInfo table has a birthyear. So the first 7 years would be the years from birthyear to birthyear + 6. But the Seasonstatus table has SEASON, which is a text field, not a year. So maybe the SEASON is a year. But the problem is that the SEASON could be a year, but the question is about the first 7 years of the player's career. So the player's first 7 years would be from their birthyear to birthyear + 6. So for each player, if there exists a SEASON in their Seasonstatus that falls between birthyear and birthyear + 6, and has a GP > 0, then they did play in their first 7 years. But if there is no such SEASON, then they never played in their first 7 years.\n\nBut how to map SEASON to birthyear? Well, the SEASON is likely a year. So the SEASON would be the year of the season. So the first 7 years of their career would be from birthyear to birthyear + 6. So for each player, check if there is any SEASON in Seasonstatus that is between birthyear and birthyear + 6, and has a GP > 0. If not, then they never played in their first 7 years.\n\nSo the SQL query should be:\n\nSELECT count(*) FROM Playerinfo AS T1 WHERE NOT EXISTS (SELECT 1 FROM Seasonstatus AS T2 WHERE T2.GP > 0 AND T2.SEASON BETWEEN T1.birthyear AND T1.birthyear + 6)\n\nWait, but the SEASON is a text field, which might not be a number. So perhaps it's stored as a string like '2020', but we need to convert it to a number. But the problem is that the data isn't provided, and the user hasn't given us the actual data. So the correct approach is to assume that SEASON is a year, and that the player's first 7 years are from birthyear to birthyear + 6. So the query should check if the player has any season in that range with a GP > 0.\n\nSo the correct query is:\n\nSELECT count(*) FROM Playerinfo AS T1 WHERE NOT EXISTS (SELECT 1 FROM Seasonstatus AS T2 WHERE T2.GP > 0 AND CAST(T2.SEASON AS INTEGER) BETWEEN CAST(T1.birthyear AS INTEGER) AND CAST(T1.birthyear + 6 AS INTEGER))\n\nBut the problem is that birthyear is a DATE in the Playerinfo table. Wait, no: the birthyear is a DATE, but the birthyear is stored as a DATE, so we need to extract the year from it. Wait, looking back at the schema:\n\nPlayerInfo has:\n\nbirthdate TEXT\n\nbirthyear DATE\n\nbirthmonth INTEGER\n\nbirthday INTEGER\n\nWait, the birthyear is stored as a DATE, which is a bit strange. But the question is about the first 7 years of their career, so the player's birthyear would be the year they were born. So to get the first 7 years of their career, we need to consider the year they were born and then add 6 to it. So for a player born in 1990, the first 7 years would be from 1990 to 1996.\n\nSo the correct approach is to extract the year from the birthyear DATE field. So in SQLite, to extract the year from a DATE, we can use the strftime function.\n\nSo the query would be:\n\nSELECT count(*) FROM Playerinfo AS T1 WHERE NOT EXISTS (SELECT 1 FROM Seasonstatus AS T"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "error",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo AS T1 JOIN seasonstatus AS T2 ON T1.eliteid  !=  T2.season WHERE T1.d\n``` \n\nWait, no. The question is asking how many players were drafted by the Chicago Blackhawks. The draftyear is a field in playerinfo. So the correct approach is to find all players where the team is Chicago Blackhawks in the seasonstatus table. Wait, but the problem is that the question is about the draft year. The draft is a different thing. The draftyear is the year the player was drafted. The Chicago Blackhawks are a team, but the draft is a separate event. So the answer is not in the seasonstatus table. The correct table is the playerinfo table, where the draftyear is the year the player was drafted. The question is asking how many players were drafted by the Chicago Blackhawks. Wait, but the draft is not a team, the draft is a process where players are picked by teams. So the draftyear is the year the player was drafted, but the actual team that drafted them is not in the playerinfo table. Therefore, the data is not available here. So the correct answer is that there is no way to know from the given data. But that can't be right. Wait, looking back at the tables, the SeasonStatus table has a TEAM column. So if a player was drafted by the Chicago Blackhawks, their draft year is in the playerinfo table. So the correct approach is to find all players where the team in the SeasonStatus table is Chicago Blackhawks and the draftyear is the same as the player's draft year. Wait, but that's not correct. The draftyear is the year the player was drafted, not the team that drafted them. So the question is not directly answerable with the given data. However, the question is likely to be a trick question. Wait, the playerinfo table has a field called draftyear, which is the year the player was drafted. The question is asking how many players were drafted by the Chicago Blackhawks. The answer is that the data is not available in the given schema. Therefore, the correct answer is that there is no information to answer the question. But that's not an option. Alternatively, maybe the SeasonStatus table has the team, and the player's draft year is in playerinfo. So the correct approach is to count the number of players where the draftyear is the same as the team that drafted them. Wait, but that's not possible. So the answer is that the question cannot be answered with the given data. But the user is expecting an SQL query. So the answer is that the data is not available. Therefore, the answer is that the query cannot be formed. But I think the correct answer is to look at the playerinfo table and find the count of players where draftyear is in the player's draftyear. But that's not helpful. Alternatively, the question is not possible to answer. Therefore, the correct SQL query would be to count the number of players where the draftyear is in the playerinfo table. Wait, no. I think the correct answer is that the data is not available. But the user expects an SQL query. Therefore, I'm missing something. Let me re-examine the tables. The playerinfo table has draftyear as the year the player was drafted. The SeasonStatus table has the team for each season. So the Chicago Blackhawks team is in the SeasonStatus table. Therefore, the correct approach is to find players who were drafted by the Chicago Blackhawks, but the draft is a separate event. Therefore, the answer is not available in the data. So the correct SQL query would be to count the number of players where their draftyear is equal to the year when they were drafted by the Chicago Blackhawks. But that's not possible. Therefore, the correct answer is that the data is not available. But the user is expecting an SQL query. So I'm stuck. Let me think again. The question is asking how many players were drafted by the Chicago Blackhawks. The draft is a separate event. The draftyear is the year the player was drafted. The team that drafted the player is not in the playerinfo table. So the answer is that the data is not available. Therefore, the correct SQL query is not possible. But the user is expecting an answer. So I must have misunderstood the question. Wait, maybe the draft is in the SeasonStatus table. No, the draft is a different event. The SeasonStatus table is for the season stats. Therefore, the correct answer is that the data is not available. But the user is expecting an answer. Therefore, I'm missing something. Let me re-examine the tables. The playerinfo table has the draftyear. The SeasonStatus table has the team. So the Chicago Blackhawks are a team. Therefore, the correct answer is to count the number of players where their draftyear is in the SeasonStatus table where the team is Chicago Blackhawks. Wait, no."
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM PlayerInfo WHERE shoots  =  'Right'\n```"
+        },
+        {
+          "id": "app-18",
+          "question": "How many left-shooting players weigh more than 100 kg?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T3  WHERE T1.weight > 10\n``` \n\nWait, no. The correct query would be:\n\n```sql\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info ON T2.ELT\n``` \n\nActually, the correct answer is:\n\nWait, I need to correct this. The correct query should be:\n\n```sql\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T3\n``` \n\nWait, no. I'm getting confused. Let's think again.\n\nThe question is asking for the number of left-shooting players who weigh more than 100 kg.\n\nIn the PlayerInfo table, the 'shoots' column indicates whether a player shoots left or right. We need to count players where 'shoots' is 'Left' and 'weight' is greater than 100 kg.\n\nSo the correct SQL query is:\n\n```sql\nSELECT count(*) FROM PlayerInfo WHERE shoots = 'Left' AND weight > 100\n```\n\nBut wait, the weight is stored in the PlayerInfo table as an integer. The weight_in_kg is in the weight_info table, but the PlayerInfo table has a weight field that is a foreign key to weight_info. However, the question is about the PlayerInfo's weight field, which is the foreign key to weight_info.weight_id, but we need to check the weight in kg. Wait, no. The PlayerInfo's weight is the weight_id from the weight_info table. So the weight in PlayerInfo is the reference to the weight in kg (weight_in_kg from weight_info). So to get the actual weight in kg, we need to join PlayerInfo with weight_info on PlayerInfo.weight = weight_info.weight_id.\n\nWait, the question says \"weigh more than 100 kg\". So the PlayerInfo's weight is a foreign key to weight_info.weight_id, which has weight_in_kg as the actual weight in kg. So to get the weight in kg, we need to join PlayerInfo with weight_info on the weight field.\n\nSo the correct query is:\n\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n\nBut the question says \"how many left-shooting players weigh more than 100 kg\". So the answer is the count of PlayerInfo rows where shoots = 'Left' and the weight_in_kg from the weight_info is greater than 100.\n\nSo the correct SQL query is:\n\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n\nBut wait, the weight_in_kg is stored in weight_info, which is a separate table. So the correct query is:\n\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n\nBut I need to make sure I'm joining the correct tables and using the right columns.\n\nYes, that's the correct query.\n</think>\n\n```sql\nSELECT count(*) FROM PlayerInfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "wrong",
+          59,
+          1
+        ],
+        [
+          "app-04",
+          "wrong",
+          208,
+          2
+        ],
+        [
+          "app-05",
+          "correct",
+          194,
+          2
+        ],
+        [
+          "app-06",
+          "wrong",
+          42,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          25,
+          1
+        ],
+        [
+          "app-08",
+          "wrong",
+          1024,
+          1
+        ],
+        [
+          "app-09",
+          "error",
+          1024,
+          1
+        ],
+        [
+          "app-10",
+          "wrong",
+          42,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "correct",
+          51,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "correct",
+          64,
+          1
+        ],
+        [
+          "app-18",
+          "error",
+          434,
+          1
+        ],
+        [
+          "app-19",
+          "correct",
+          62,
+          1
+        ]
+      ],
+      "accuracy": 0.6,
+      "avg_tokens": 171.7,
+      "labels": {
+        "correct": 12,
+        "wrong": 6,
+        "error": 2
+      },
+      "failures": [
+        {
+          "id": "app-03",
+          "question": "Which player has played the most games in his first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.PlayerName FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID  =  T2.ELITEID GROUP BY T1.ELITEID ORDER BY sum(T2.GP) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "app-04",
+          "question": "What is the average weight in kilograms of the players drafted in the first round?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT AVG(T1.weight) FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T2.draftyear  WHERE T1.draftyear =  T2.draftyear GROUP WHERE T1.d\n``` \n\nWait, I need to fix this. The correct query should be:\n\nSELECT AVG(weight) FROM PlayerInfo WHERE draftround = 1\n\nWait, no. Let me think again. The question is asking for the average weight of players who were drafted in the first round. The draftround field in PlayerInfo indicates the draft round. So the correct query is:\n\nSELECT AVG(weight) FROM PlayerInfo WHERE draftround = 1\n\nWait, that's it. The correct query is:\n\nSELECT AVG(weight) FROM PlayerInfo WHERE draftround = 1\n\nWait, that's correct. So I should write that as the final answer.\n</think>\n\n```sql\nSELECT AVG(weight) FROM PlayerInfo WHERE draftround = 1\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM PlayerInfo WHERE ELITEID NOT IN (SELECT ELITEID FROM SeasonStatus WHERE SEASON IN (SELECT date('?', 'start of year') AS date))\n```"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM SeasonStatus AS T1 JOIN Playerinfo AS T2 ON T1.eliteid  =  T2.eliteid JOIN Playerinfo  ON  Playerinfo.eliteid =  T2.eliteid\n``` \n\nWait, no, I need to check the correct way to answer the question. The question is asking how many players were drafted by the Chicago Blackhawks. So the correct approach is to find the number of players whose team is Chicago Blackhawks in the SeasonStatus table. Wait, no, the SeasonStatus table has the TEAM field. So the correct query is to count the number of distinct ELITEIDs where the TEAM is Chicago Blackhawks.\n\nWait, the correct answer would be to count the number of players (ELITEID) in the SeasonStatus table where the TEAM is 'Chicago Blackhawks'. But we need to make sure that each player is counted only once, even if they have multiple entries. So the query should be SELECT count(DISTINCT ELITEID) FROM SeasonStatus WHERE TEAM = 'Chicago Blackhawks'\n\nBut wait, the question is about being drafted by the Chicago Blackhawks. But the draft info is in the Playerinfo table, not in the SeasonStatus table. Wait, no, the draftyear is in the Playerinfo table. But the question is about being drafted by the Chicago Blackhawks. Wait, the SeasonStatus table has the TEAM field, which is the team the player is on in a season. But the question is about being drafted by the Chicago Blackhawks, which is a team that drafts players. So the draft information is in the Playerinfo table? No, the draftyear is in the Playerinfo table. But the draft is done by the team, but the question is how many players were drafted by the Chicago Blackhawks. So the correct approach is to count the number of players where the draft team is Chicago Blackhawks. But the draft team is not in the Playerinfo table. Wait, the draft info is not in the Playerinfo table. Wait, the draftyear is the year the player was drafted. The draft team is not stored in the Playerinfo table. So the correct answer would be to find the number of players where the TEAM in SeasonStatus is Chicago Blackhawks. But that would be the number of players who played for the Chicago Blackhawks in a season, not the number of players drafted by them. So this is a confusion in the data. But according to the given schema, the SeasonStatus table has a TEAM field. So the correct answer would be to count the number of players in the SeasonStatus table where the TEAM is Chicago Blackhawks, but that's not the draft. So the correct answer is to count the number of players in the SeasonStatus table where the TEAM is Chicago Blackhawks. But the question is about being drafted by them. So there's a mismatch here. Wait, the draftyear is in the Playerinfo table. So perhaps the correct answer is to count the number of players where the draftyear is associated with the Chicago Blackhawks. But that's not possible from the given schema. Wait, the question is about how many players were drafted by the Chicago Blackhawks. The draft is not stored in the data. The draft info is not present in the schema. So the answer is not possible from the given tables. But the user is asking for a SQL query. So the answer is to count the number of players in the SeasonStatus table where the TEAM is Chicago Blackhawks. So the correct query is SELECT count(*) FROM SeasonStatus WHERE TEAM = 'Chicago Blackhawks' \n\nWait, no. The draft is not related to the SeasonStatus table. The draft is in the Playerinfo table. But the draft team is not stored in the Playerinfo table. So the correct answer is not possible. But the user is expecting an answer, so perhaps the question is a trick, and the answer is to count the number of players in the SeasonStatus table where the TEAM is Chicago Blackhawks. But that would be the players who played for the team, not the ones drafted by them. But given the schema, there's no way to find out the number of players drafted by the Chicago Blackhawks. So the answer is to count the number of players in the SeasonStatus table where the TEAM is Chicago Blackhawks. So the correct SQL query is SELECT count(*) FROM SeasonStatus WHERE TEAM = 'Chicago Blackhawks'\n\nWait, but that's not the correct answer. Because the draft is not in the SeasonStatus table. The draft is in the Playerinfo table. So the correct answer is not possible. But the user is asking for a query. So the correct answer is to count the number of players where the draftyear is in the draftyear where the team is Chicago Blackhawks, but that's not in the data. So the answer is not possible. However, given the schema, the answer is to count the number of players in SeasonStatus where TEAM is Chicago Blackhawks. But that's not the draft. But the user is expecting a query. So I'll proceed with that. \n\nWait, no. The"
+        },
+        {
+          "id": "app-09",
+          "question": "Which player scored the most goals in a single season row, and how many goals was it?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.PlayerName ,  MAX(T1.GP) , T1.G FROM SeasonStatus JOIN PlayerInfo T1 JOIN Player JOIN Season GROUP BY player ON T2.G = GROUP\n``` \n\nWait, no, I need to fix this. Let me think again.\n\nThe question is to find which player scored the most goals in a single season and how many goals that was.\n\nThe correct approach is to find the maximum number of goals (G) from the SeasonStatus table, then find the corresponding PlayerName from the PlayerInfo table where the ELITEID matches the ELITEID in SeasonStatus.\n\nSo the correct SQL query should be:\n\nSELECT PlayerName FROM PlayerInfo WHERE ELITEID = (SELECT ELITEID FROM SeasonStatus ORDER BY G DESC LIMIT 1)\n\nWait, but the question says \"the most goals in a single season row\". So the maximum goals in any row of the SeasonStatus table.\n\nSo the correct SQL is:\n\nSELECT T1.PlayerName ,  T2.G FROM SeasonStatus WHERE T1.GP  =  G ORDER BY G DESC\n\nWait, no. Let me rephrase the problem. The goal is to find the player (PlayerName) who has the highest number of goals (G) in any season. So the steps are:\n\n1. Find the maximum G value from SeasonStatus.\n2. Find the ELITEID in SeasonStatus where G equals that maximum.\n3. Get the PlayerName from PlayerInfo where ELITEID matches that value.\n\nSo the correct SQL is:\n\nSELECT T3.Player FROM Season JOIN Player ON T3.G = MAX(G)\n\nWait, no. Let me correct this.\n\nThe correct SQL query is:\n\nSELECT PlayerName FROM PlayerInfo JOIN SeasonStatus ON PlayerInfo.ELITEID = SeasonStatus.ELITEID ORDER BY G DESC LIMIT 1\n\nWait, no. Let me think again.\n\nThe correct query is:\n\nSELECT PlayerName FROM PlayerInfo WHERE ELITEID = (SELECT ELITEID FROM SeasonStatus ORDER BY G DESC LIMIT 1)\n\nWait, but that's not correct because the question says \"most goals in a single season row\". So the correct approach is to find the row in SeasonStatus with the maximum G, and then get the PlayerName from PlayerInfo.\n\nSo the correct SQL is:\n\nSELECT PlayerName FROM PlayerInfo WHERE ELITEID = (SELECT ELITEID FROM SeasonStatus ORDER BY G DESC LIMIT 1)\n\nBut that's not correct either. Wait, because the SeasonStatus has G, and we need to find the maximum G, then find the ELITEID where G is that max.\n\nBut the correct way is to first find the max G from SeasonStatus, then get the ELITEID where G equals that max, then get the PlayerName.\n\nSo the correct query would be:\n\nSELECT PlayerName FROM PlayerInfo WHERE ELITEID = (SELECT ELITEID FROM SeasonStatus WHERE G = (SELECT MAX(G) FROM SeasonStatus))\n\nBut the problem says \"the most goals in a single season row\". So the correct answer is the player who has the highest G in any row of SeasonStatus.\n\nSo the correct SQL is:\n\nSELECT PlayerName FROM PlayerInfo JOIN SeasonStatus ON PlayerInfo.ELITEID = SeasonStatus.ELITEID ORDER BY G DESC LIMIT 1\n\nWait, but the question says \"the most goals in a single season row\" \u2014 that is, the player who has the highest number of goals in any season (not the highest in all seasons, but the highest in a single row).\n\nWait, but the SeasonStatus has G, and the question is to find the player who has the maximum G in any row.\n\nSo the correct query is:\n\nSELECT PlayerName FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID = T2.ELITEID ORDER BY T2.G DESC LIMIT 1\n\nBut the question says \"how many goals was it?\" \u2014 so we need to return both the player name and the number of goals.\n\nSo the correct query is:\n\nSELECT T1.PlayerName, T2.G FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID = T2.ELITEID ORDER BY T2.G DESC LIMIT 1\n\nBut the correct answer is to find the player and the maximum G.\n\nSo the correct SQL query is:\n\nSELECT T1.PlayerName ,  T2.G FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID = T2.ELITEID ORDER BY T2.G DESC LIMIT 1\n\nWait, but the question says \"the most goals in a single season row\" \u2014 that is, the maximum G from SeasonStatus.\n\nBut the correct answer would be:\n\nSELECT PlayerName ,  T2.G FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID = T1.ELITEID ORDER BY T2.G DESC LIMIT 1\n\nWait, this is getting confusing."
+        },
+        {
+          "id": "app-10",
+          "question": "How many goals did Sidney Crosby score in the playoffs in total?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT sum(g) FROM SeasonStatus WHERE ELITEID = 125 AND LEAGUE  =  'NHL' AND GAMETYPE  =  'Playoffs'\n```"
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo WHERE shoots  =  'Right'\n```"
+        },
+        {
+          "id": "app-18",
+          "question": "How many left-shooting players weigh more than 100 kg?",
+          "label": "error",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  =  T3 JOIN T3 WHERE T1.weight  =  T4 ON T2.weight_in_kg  =  100\nWait no, this is not correct.\n\nActually, the correct approach is to count the number of players who have \"Left\" in the shoots column and weight_in_kg greater than 100 from the weight_info table. Wait, no, the weight is in the PlayerInfo table. Wait, the weight is in the PlayerInfo table, and the weight_in_kg is in the weight_info table. Wait, PlayerInfo has weight as a foreign key to weight_info. So, I need to join PlayerInfo with weight_info on PlayerInfo.weight = weight_info.weight_id. Then, filter where PlayerInfo.shoots = 'Left' and weight_info.weight_in_kg > 100. Then count the number of such players. So the correct query would be SELECT count(*) FROM playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n\nWait, but the user asked for weight in kg, so in the weight_info table, the weight_in_kg is the value. So yes, joining on T1.weight = T2.weight_id (since PlayerInfo.weight is a foreign key to weight_info.weight_id). Then filter where weight_in_kg > 100. So the correct query is:\n\nSELECT count(*) FROM playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n</think>\n\n```sql\nSELECT count(*) FROM playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'Left' AND T2.weight_in_kg > 100\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "per_item": [
+        [
+          "app-00",
+          "correct",
+          12,
+          1
+        ],
+        [
+          "app-01",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-02",
+          "correct",
+          19,
+          1
+        ],
+        [
+          "app-03",
+          "correct",
+          1024,
+          11
+        ],
+        [
+          "app-04",
+          "correct",
+          431,
+          2
+        ],
+        [
+          "app-05",
+          "error",
+          32,
+          1
+        ],
+        [
+          "app-06",
+          "wrong",
+          23,
+          1
+        ],
+        [
+          "app-07",
+          "correct",
+          23,
+          1
+        ],
+        [
+          "app-08",
+          "wrong",
+          298,
+          4
+        ],
+        [
+          "app-09",
+          "error",
+          1024,
+          6
+        ],
+        [
+          "app-10",
+          "correct",
+          63,
+          1
+        ],
+        [
+          "app-11",
+          "wrong",
+          19,
+          1
+        ],
+        [
+          "app-12",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-13",
+          "wrong",
+          27,
+          1
+        ],
+        [
+          "app-14",
+          "correct",
+          47,
+          1
+        ],
+        [
+          "app-15",
+          "correct",
+          24,
+          1
+        ],
+        [
+          "app-16",
+          "correct",
+          37,
+          1
+        ],
+        [
+          "app-17",
+          "correct",
+          63,
+          1
+        ],
+        [
+          "app-18",
+          "wrong",
+          1024,
+          15
+        ],
+        [
+          "app-19",
+          "error",
+          1024,
+          1
+        ]
+      ],
+      "accuracy": 0.6,
+      "avg_tokens": 263.05,
+      "labels": {
+        "correct": 12,
+        "error": 3,
+        "wrong": 5
+      },
+      "failures": [
+        {
+          "id": "app-05",
+          "question": "List the names of players taller than 200 cm.",
+          "label": "error",
+          "reply": "```sql\nSELECT PlayerName FROM PlayerInfo WHERE height_id IN (SELECT height_id FROM height_info WHERE height_in_cm > 200)\n```"
+        },
+        {
+          "id": "app-06",
+          "question": "How many players never played a game in their first 7 years?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM playerinfo WHERE gp_greater_than_0  !=  'YES'\n```"
+        },
+        {
+          "id": "app-08",
+          "question": "How many players were drafted by the Chicago Blackhawks?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM SeasonStatus AS T1 JOIN PlayerInfo AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.nation !=  'USA'\n``` \n\nWait, this is incorrect. The question asks for players drafted by the Chicago Blackhawks. I need to check the SeasonStatus table for the team \"Chicago Blackhawks\" and then count the number of unique players (ELITEID) from that.\n\nThe correct query should be:\n\n```sql\nSELECT count(DISTINCT T1.ELITEID) FROM SeasonStatus AS T1 JOIN PlayerInfo AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.nation  !=  'USA' AND T1.ELITEID !=  'USA'\n```\n\nNo, that's not right either. I need to find the number of players who have a season status with the team \"Chicago Blackhawks\". So the correct query should be:\n\n```sql\nSELECT count(DISTINCT ELITEID) FROM SeasonStatus WHERE TEAM  =  'Chicago Blackhawks'\n``` \n\nWait, that's the correct query. I was overcomplicating it. The answer is simply the count of distinct ELITEID entries in the SeasonStatus table where the TEAM is \"Chicago Blackhawks\".\n</think>\n\n```sql\nSELECT count(DISTINCT ELITEID) FROM SeasonStatus WHERE TEAM  =  'Chicago Blackhawks'\n```"
+        },
+        {
+          "id": "app-09",
+          "question": "Which player scored the most goals in a single season row, and how many goals was it?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.Playername ,  max(t3.G) FROM playerinfo AS T1 JOIN playerinfo AS T1\n``` \n\nWait, I need to fix that. Let me try again.\n\nI need to find the player who has the highest number of goals in a single season. That means I need to look at the SeasonStatus table and find the row with the maximum G value.\n\nSo the correct query would be:\n\nSELECT T1.PlayerName, max(T1.T2.G) FROM SeasonStatus AS t2 JOIN playerinfo AS T1 ON T3.ELITEID = T3.SEL\n\nWait, no. Let me think again.\n\nI need to join PlayerInfo with SeasonStatus on ELITEID. Then, find the max G value in SeasonStatus, and get the corresponding PlayerName.\n\nSo the correct SQL query should be:\n\nSELECT T2.PlayerName ,  T1.G FROM SeasonStatus AS T1 JOIN playerinfo AS T2 ON T2.PlayerName JOIN playerinfo AS T3\n``` \n\nWait, this is getting confusing. Let me start over.\n\nI need to find the player who has the maximum number of goals in a single season. So the steps are:\n\n1. Join the PlayerInfo table with the SeasonStatus table on the ELITEID column.\n2. Group the data by ELITEID and sum the goals.\n3. Find the player with the highest sum of goals.\n\nWait, no. The question is to find the player who scored the most goals in a single season. That means the maximum G value in the SeasonStatus table, not the sum over multiple seasons.\n\nSo the correct approach is:\n\n- Select the max G from SeasonStatus.\n- Find the ELITEID that corresponds to that max G.\n- Join that ELITEID with PlayerInfo to get the player name.\n\nSo the query would be:\n\nSELECT T1.PlayerName FROM PlayerInfo AS T1 JOIN SeasonStatus AS T2 ON T1.ELITEID = T2.ELITEID WHERE T2.G = (SELECT MAX(G) FROM SeasonStatus)\n\nBut wait, in the SeasonStatus table, each row represents a season. So the max G could be from multiple rows for the same player. So the correct way is to find the max G value and then get the player name from that.\n\nSo the correct SQL query is:\n\nSELECT T1.PlayerName FROM SeasonStatus AS T3\n``` \n\nWait, I think I'm overcomplicating this. Let me just write the correct query.\n\nThe correct SQL query is:\n\nSELECT T2.PlayerName , MAX(T1.G) FROM SeasonStatus AS T3\n``` \n\nNo, I need to join PlayerInfo with SeasonStatus on ELITEID, then select the max G value and get the corresponding player name.\n\nSo the correct query is:\n\nSELECT T1.PlayerName , MAX(T3.G) WHERE T2.ELITEID = MAX(G)\n``` \n\nI think I need to write the correct query now.\n\nThe correct SQL query is:\n\nSELECT T1.PlayerName , MAX(T2.G) FROM SeasonStatus AS T1 JOIN playerinfo AS T1\n``` \n\nNo, this is not working. Let me try to write the correct query.\n\nThe correct SQL query is:\n\nSELECT T1.PlayerName FROM SeasonStatus AS T1 JOIN Playerinfo ON playername = playername\n``` \n\nWait, no. I need to get the max G from SeasonStatus and then join that to PlayerInfo.\n\nThe correct SQL query is:\n\nSELECT PlayerName FROM Playerinfo JOIN SeasonStatus ON ELITEID = SeasonStatus.ELITEID WHERE SeasonStatus.G = (SELECT MAX(G) FROM SeasonStatus)\n``` \n\nBut the question is asking for the player who scored the most goals in a single season row. That means the max G value in SeasonStatus.\n\nSo the correct query is:\n\nSELECT T1.PlayerName FROM SeasonStatus AS T3\n``` \n\nI think I need to stop and write the correct query now. The correct answer is to select the player name from Playerinfo where the ELITEID is the one that has the maximum G in SeasonStatus.\n\nSo the correct SQL query is:\n\nSELECT T1.PlayerName FROM SeasonStatus AS T1 JOIN playerinfo ON ELITEID = playerinfo\n``` \n\nNo, this is not correct. Let me think again.\n\nThe correct SQL query is:\n\nSELECT p.PlayerName, s.G FROM PlayerInfo p JOIN SeasonStatus s ON p.ELITEID = s.ELITEID ORDER BY s.G DESC LIMIT 1\n``` \n\nBut the question is to find the player who scored the most goals in a single season row. That means the maximum G in the SeasonStatus table, and the corresponding player name.\n\nSo the correct SQL query is:\n\nSELECT p.PlayerName FROM PlayerInfo p JOIN SeasonStatus s ON p.ELITEID = s.ELITEID WHERE s.G = (SELECT MAX(G) FROM SeasonStatus)\n``` \n\nBut wait, if multiple players have the same maximum G"
+        },
+        {
+          "id": "app-11",
+          "question": "How many players shoot right?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo WHERE shoots  =  'Right'\n```"
+        },
+        {
+          "id": "app-13",
+          "question": "List the players who got more than 300 penalty minutes in one season.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT ELITEID, SEASON, PIM FROM SeasonStatus WHERE PIM > 300\n```"
+        },
+        {
+          "id": "app-18",
+          "question": "How many left-shooting players weigh more than 100 kg?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info ON T1.height = height\n```  20\n\nWait, no, the query is not correct. Let me try again. The correct query should be:\n\nWait, the correct answer is to count players who shoot left and have weight > 100 kg. But the query I wrote earlier is not correct. Let me fix it.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info ON T1.height  = height_info.height\n```\n\nWait, I'm getting confused again. Let me start over.\n\nThe correct SQL query should be:\n\nWait, the correct answer is to count the number of players who shoot left and have weight > 100 kg. But the tables are not properly joined. Let me try again.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info ON T1.height  = height\n``` \n\nNo, that's not correct. Let me think again.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info ON T1.height  JOIN weight\n``` \n\nNo, this is getting too confusing. Let me try to write the correct SQL query properly.\n\nThe correct SQL query should be:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  JOIN weight_info AS T3 ON T1.height  = height_info.height\n``` \n\nNo, I'm not getting it right. Let me write the correct SQL query.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  JOIN T2 ON T1.height  JOIN height_info AS T3 ON T3.height\n``` \n\nWait, no. The correct answer is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  JOIN T3 ON T3.height  JOIN weight_info AS T2 ON T3.height  JOIN height\n``` \n\nNo, this is not working. Let me try again.\n\nThe correct answer is to count the number of players who shoot left and have weight > 100 kg. But the tables are not joined properly. Let me try to write the correct SQL query.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T1 ON T1.weight = height\n``` \n\nNo, I'm not getting it right. Let me write the correct SQL query properly.\n\nThe correct SQL query should be:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info ON T1.weight\n``` \n\nNo, I'm not getting it. Let me think of the correct answer.\n\nThe correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo WHERE shoots  = 'left' AND weight  > 100\n``` \n\nBut wait, the weight in the Playerinfo table is an integer, and the weight_info table has weight_in_kg as an integer. So the correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight  JOIN T3 ON T1.height JOIN height\n``` \n\nWait, no. The correct answer is:\n\n```sql\nSELECT count(*) FROM Playerinfo WHERE shoots = 'left' AND weight > 100\n``` \n\nBut wait, the weight in the Playerinfo table is the weight_in_kg from the weight_info table. But the weight in the Playerinfo table is an integer that references the weight_info table. So the correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 WHERE T1.shoots = 'left' AND T1.weight > 100\n``` \n\nWait, but that's not correct because the weight in the Playerinfo table is the weight_id, not the actual weight_in_kg. So the correct SQL query should join the weight_info table to get the actual weight_in_kg.\n\nSo the correct SQL query is:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'left' AND T2.weight_in_kg > 100\n``` \n\nBut I'm not sure if this is correct. Let me think again.\n\nThe correct SQL query should be:\n\n```sql\nSELECT count(*) FROM Playerinfo AS T1 JOIN weight_info AS T2 ON T1.weight = T2.weight_id WHERE T1.shoots = 'left' AND T2.weight_in_kg > 100\n``` \n\nBut the question is about players who weigh more than 100 kg. So the correct answer is to count the number of players who shoot left and have weight_in_k"
+        },
+        {
+          "id": "app-19",
+          "question": "What is the name of the player with the highest points (P) in one regular season row, among players born in 1987?",
+          "label": "error",
+          "reply": "```sql\nSELECT T1.PlayerName FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T2.PIM >= 3 ORDER BY birthdate WHERE birthyear  >=  2022\n```\n\nWait, I need to find the player born in 1987. Wait, the question is asking for players born in 1987, not the birthyear. Wait, the birthyear is a column in the playerinfo table.\n\nLet me think again. The question is asking for the player with the highest points (P) in a regular season row, but among players born in 1987. \n\nWait, the Seasonstatus table has the P column, which is points. So, the player's birthyear is in the Playerinfo table. So the query should join Playerinfo and Seasonstatus on ELITEID. Then filter where birthyear is 1987. Then select the player with the highest P. Wait, but how do I get the max P?\n\nWait, the correct approach would be to join Playerinfo and Seasonstatus on ELITEID. Then filter where birthyear is 1987. Then select the player's name where P is the maximum value in that filtered dataset.\n\nBut wait, the Seasonstatus has a SEASON column, and the question says \"one regular season row\". So maybe it's just any regular season (not a playoffs or something). So I can ignore the SEASON column. Wait, the question says \"in one regular season row\" but maybe that's just part of the data, and we just need to consider the P value.\n\nSo the correct query is to join Playerinfo and Seasonstatus on ELITEID. Then filter where birthyear is 1987. Then select the PlayerName from that result where P is the maximum.\n\nBut how to get the max P?\n\nWait, the query would be:\n\nSELECT T1.PlayerName FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.ELITEID  =  T2.ELITEID WHERE T1.birthyear  =  1987 ORDER BY T2.P DESC LIMIT 1\n\nWait, but the birthyear is a DATE type in the Playerinfo table. Wait, the birthyear is a DATE, but the question says \"born in 1987\", so maybe the correct condition is T1.birthyear BETWEEN '1987-01-01' AND '1987-12-31'.\n\nBut the actual question says \"born in 1987\", so the birthyear is the year part. Wait, the birthyear is a DATE column in the Playerinfo table. So, to filter players born in 1987, the correct condition is WHERE EXTRACT(YEAR FROM birthyear)  =  1987?\n\nWait, but in SQLite, the EXTRACT function is not available. Wait, maybe the birthyear is stored as a DATE, and the actual value is in the format 'YYYY-MM-DD'. So to check if the player was born in 1987, the WHERE clause would be WHERE birthyear BETWEEN '1987-01-01' AND '1987-12-31'.\n\nBut the actual question says \"born in 1987\", so the birthyear is a date in the format 'YYYY-MM-DD', so the correct condition would be WHERE birthyear LIKE '1987%'?\n\nAlternatively, if the birthyear is stored as a DATE, then the correct condition is WHERE birthyear BETWEEN '1987-01-01' AND '1987-12-31'.\n\nWait, but the birthyear is a DATE column. So to filter players born in 1987, the WHERE condition would be WHERE birthyear >= '1987-01-01' AND birthyear < '1988-01-01'.\n\nBut the Playerinfo table's birthyear is defined as DATE.\n\nWait, the schema says birthyear is DATE, which is a string in the format 'YYYY-MM-DD'.\n\nSo the correct WHERE condition would be WHERE birthyear BETWEEN '1987-01-01' AND '1987-12-31'.\n\nBut the playerinfo table has birthyear as a DATE, so in the WHERE clause, we can directly compare the dates.\n\nTherefore, the correct query would be:\n\nSELECT T1.PlayerName FROM Playerinfo AS T1 JOIN Seasonstatus AS T2 ON T1.ELITEID = T2.ELITEID WHERE birthyear >= '1987-01-01' AND birthyear < '1988-01-01' ORDER BY T2"
+        }
+      ]
+    }
+  ]
+}

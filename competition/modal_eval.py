@@ -38,15 +38,17 @@ if modal.is_local():
         image.add_local_dir(SQLRL, "/sqlrl", ignore=["__pycache__"])
         .add_local_dir(DATA / "sqlrl" / "spider_dev", "/data/sqlrl/spider_dev")
         .add_local_dir(DATA / "sqlrl" / "fresh_s1000", "/data/sqlrl/fresh_s1000")
+        .add_local_dir(DATA / "sqlrl" / "app", "/data/sqlrl/app")
         .add_local_dir(DATA / "spider" / "spider_data" / "database", "/data/spider/spider_data/database")
     )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
-SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl"}
+SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl",
+        "app": "/data/sqlrl/app/items.jsonl"}
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
 def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-             lora_rank: int = 32) -> dict:
+             lora_rank: int = 32, think_limit: int = 0) -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
     general = sets == "general"
@@ -86,6 +88,13 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
                     cmd.append("--no-think")
                 print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
                 out[f"{alias}_{name}" if lora else name] = json.loads(Path(res).read_text())
+            if think_limit:  # efficiency: thinking ON, first N Spider dev items, one seed, room to think
+                res = f"/tmp/{alias}_think.json"
+                cmd = ["python3", "/sqlrl/run_eval.py", "--items", SETS["spider_dev"], "--model", model_name,
+                       "--base-url", "http://localhost:8000/v1", "--workers", "64", "--seeds", "0", "--limit",
+                       str(think_limit), "--max-tokens", "6000", "--out", res]
+                print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
+                out[f"{alias}_think_spider_dev"] = json.loads(Path(res).read_text())
         return out
     finally:
         server.terminate()
@@ -93,8 +102,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
 
 @app.local_entrypoint()
 def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-         lora_rank: int = 32) -> None:
-    out = evaluate.remote(model, no_think, sets, lora, lora_rank)
+         lora_rank: int = 32, think_limit: int = 0) -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():
