@@ -312,3 +312,8 @@ What ran, command, seed, result, next step.
 - Next: run `bash competition/run_eval.sh` on Modal in the vLLM image from a clean checkout (about $0.5) before filling run.command.
 - Judge-style eval check on Modal: `modal run competition/modal_run_eval.py` (runs `bash competition/run_eval.sh` in the vLLM image, repro-final-merged, eval bundle copied in): exit 0, 148 s, Spider dev 0.751 +/- 0.004 over 3 seeds, 53.3 tokens.
 - Dropped the 20-question real-database demo (`ice_hockey_draft`): neither of us could find its source or license. Removed from the writeup, model card and manifest notes; question file and its result files removed from the repo (history keeps them). Manifest notes also corrected: the matched ablation, reproduction and test-suite scorer replace the old "synthetic rows carried the gain" and "test-suite databases not downloaded" text.
+
+## Hugging Face upload (2026-12-05, repos private until the final step)
+- Repos: model Bigyan08/qwen3-4b-sql-halo (merged final-v2-merged, from Modal with the `hf-token` secret: `modal run competition/modal_hf_upload.py`), datasets Bigyan08/sqlrl-sft-data (sft/train.jsonl, sft/provenance.jsonl, grpo/r1_fuzzed/groups.jsonl, rft/train.jsonl, card) and Bigyan08/sqlrl-spider-dev-eval (961 items + 20 databases, card). Secret scan of the uploaded files: clean.
+- Judge-style check from the Hub: `modal run competition/modal_run_eval.py --model Bigyan08/qwen3-4b-sql-halo --eval-repo Bigyan08/sqlrl-spider-dev-eval`: exit 0, 228 s including both downloads, Spider dev 0.753 +/- 0.009 (3 seeds). Manifest run.minutes = 4.
+- Model card fixed: general check now compared with base (IFEval 0.743 vs 0.793), not the SFT model.

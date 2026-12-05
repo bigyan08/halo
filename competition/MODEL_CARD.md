@@ -6,8 +6,8 @@ tags: [text-to-sql, sqlite, lora, grpo, halo]
 
 # Qwen3-4B text-to-SQL (SFT + offline GRPO)
 
-Draft card for the Hugging Face model repo. Made for the WhiteCircle Halo competition (track ft-hf) and trained with Halo 1.3.0.
-Nothing is published yet.
+Made for the WhiteCircle Halo competition (track ft-hf) and trained with Halo 1.3.0. This repo holds the merged checkpoint (bf16).
+Training data: Bigyan08/sqlrl-sft-data. Eval data: Bigyan08/sqlrl-spider-dev-eval. Code and logs: the `sqlrl/` and `competition/` folders of the submission repo.
 
 ## What it does
 Given a SQLite schema and a question, it replies with one SQL query in a ```sql block. Use it with thinking off
@@ -20,7 +20,7 @@ The user turn is `Database schema:\n<CREATE TABLE statements>\n\nQuestion: <ques
    (time cap); the adapter from step 640 was merged.
 3. Rejection-sampling SFT: 3,441 rows of the GRPO model's own answers that were correct (also on the row-deleted copies), had one code block and were short;
    up to 2 rows for each prompt where it had rambled. LoRA rank 32, lr 2e-5, 2 epochs, 54 steps. This adapter was merged to give the released checkpoint.
-3. Reward: 1.0 if the query runs and returns the gold rows on the real database and on two copies with 25% and 50% of the rows deleted,
+The GRPO reward: 1.0 if the query runs and returns the gold rows on the real database and on two copies with 25% and 50% of the rows deleted,
    0.1 if it runs but is wrong, 0 otherwise.
 
 ## Results (Spider dev, 961 questions, 3 seeds, temperature 0.6)
@@ -33,7 +33,9 @@ The user turn is `Database schema:\n<CREATE TABLE statements>\n\nQuestion: <ques
 
 Robust accuracy (also right on two copies of each database with 25% and 50% of rows deleted; our own check): base 0.621, this model 0.739.
 
-General check against the SFT model (greedy): IFEval 0.743 vs 0.758, MMLU sample 0.613 vs 0.615, GSM8K sample 0.908 vs 0.900, tool use 0.900 vs 0.900.
+General check against base Qwen3-4B (greedy, no SQL prompt): IFEval 0.743 vs 0.793 (a five-point drop), MMLU sample 0.613 vs 0.625, GSM8K 0.908 vs 0.916, tool use 0.900 vs 0.880. Only the IFEval drop is clearly beyond sample noise.
+
+Rebuilding the model from the released data with `competition/reproduce.sh` (one H100, 103 minutes) gave 0.751 on Spider dev.
 
 ## Known problems
 - 3.4% of answers (10.4% before the last step) ramble after the query ("Wait, ...") and rewrite it; those are right 27% of the time.

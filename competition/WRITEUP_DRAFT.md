@@ -31,7 +31,7 @@ Spider train (6,576 rows after cleaning) plus 6,858 synthetic rows. For the synt
 
 Cleaning removed 6 exact and 80 near-duplicate questions against Spider dev and the fresh sets (word-set Jaccard 0.7 or more) and 759 repeats. About 1,300 rows still share 0.5 to 0.7 word overlap with some eval question. Spider dev databases and the fresh seeds are never in the training data.
 
-The whole set is released under CC-BY-SA-4.0, because Spider is share-alike. [dataset link]
+The whole set is released under CC-BY-SA-4.0, because Spider is share-alike. https://huggingface.co/datasets/Bigyan08/sqlrl-sft-data
 
 Does the synthetic data matter? Two Spider-only SFT runs with the same recipe and seed. With 2 epochs (106 steps, half the compute of the full run) it scored 0.654 on Spider dev and 0.890 on fresh items. With 3.8 epochs (202 steps, the same steps as the full run) it scored 0.705 on Spider dev and 0.855 on fresh items. The full SFT (Spider plus synthetic rows, 200 steps) scored 0.688 and 0.933; base is 0.652 and 0.940. So at equal steps the synthetic rows do not help on Spider dev: Spider-only is 1.7 points better there, which is what training on Spider's own style would give. They help on the fresh items (0.933 against 0.855), where Spider-only SFT is worse than the base model. Our first reading, that the synthetic rows carry the Spider gain, came from the compute-confounded run and was wrong. We did not run the GRPO and rejection-sampling steps on the Spider-only model, so we do not know whether the final +10 points needs the synthetic rows.
 
@@ -112,7 +112,7 @@ The rule picks a = 0.8 (IFEval +2.6 over the final model). We did not adopt it: 
 
 - Modal: all training and evaluation, on H100 (roughly $19 by our estimate; run-by-run costs in `competition/COSTS.md`).
 - Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
-- Hugging Face: base model, Spider databases mirror, hosting of the model, datasets and this writeup. [links]
+- Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval) and this writeup.
 
 ## Third-party materials
 
