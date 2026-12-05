@@ -44,7 +44,9 @@ if modal.is_local():
     )
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/data/sqlrl/fresh_s1000/items.jsonl",
-        "app": "/data/sqlrl/app/items.jsonl", "met": "/data/sqlrl/met/items.jsonl"}
+        "app": "/data/sqlrl/app/items.jsonl", "met": "/data/sqlrl/met/items.jsonl",
+        # BIRD dev lives on the Volume (1.4 GB of databases, uploaded once): see sqlrl/prep_bird.py
+        "bird_nohint": "/mnt/halo/data/bird/items_nohint.jsonl", "bird_hint": "/mnt/halo/data/bird/items_hint.jsonl"}
 
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
