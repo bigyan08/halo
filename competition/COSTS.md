@@ -41,3 +41,4 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-05 | Modal | Reproduce smoke test: SFT, GRPO, rejection-sampling SFT at 2 steps each + 3 merges, one H100, about 17 min | ~1.2 (est.) |
 | 2026-12-05 | Modal | Hockey demo (20 questions, 3 seeds) on the final merged model | ~0.3 (est.) |
 - Blend sweep (Dec 5): one CPU job (4 cores, 48 GB, a few minutes) to write 4 blended models, then 8 H100 eval jobs (4 x Spider dev + fresh with replies, 4 x general check). Estimate about $4 to $5; check the Modal dashboard.
+- Full reproduction run (started Dec 5): one H100, hard cap 10,800 s (about $11.9), expected about 2 h (about $8). Actual: to be filled in.
