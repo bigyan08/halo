@@ -298,3 +298,9 @@ What ran, command, seed, result, next step.
 - Result: exit code 0, 6,159 s (102.7 min). Stage ends: SFT+merge 989 s, GRPO+merge 5,843 s, RFT SFT+merge 6,159 s.
 - Output: /mnt/halo/models/repro-final-merged. Eval: `modal run competition/modal_eval.py --model /mnt/halo/models/repro-final-merged --label repro_final` (running; compare with 0.752).
 - Matched-steps Spider-only ablation started in parallel: `modal run --detach competition/modal_train_sft.py --config sft_qwen3_4b_sql_spider_only.yaml --overrides "--num_train_epochs=3.8 --output_dir=/mnt/halo/checkpoints/sft-spider-only-matched"` (same recipe and seed, about 200 steps like the full SFT).
+
+## Reproduction eval and matched ablation (2026-12-05)
+- Reproduction: `modal run competition/modal_eval.py --model /mnt/halo/models/repro-final-merged --label repro_final`: Spider dev 0.751 +/- 0.006 (original 0.752), fresh 0.992, 54.4 tokens. Reproduces.
+- Matched ablation: `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_spider_only_matched --lora /mnt/halo/checkpoints/sft-spider-only-matched/checkpoint-202 --lora-rank 32` (202 steps, 911 s train):
+  Spider dev 0.705 (base 0.652, full SFT 0.688); fresh 0.855 (base 0.940, full SFT 0.933).
+  At equal steps Spider-only is better on Spider dev and much worse on fresh. The earlier "synthetic rows carry the gain" reading was a compute confound. Writeup corrected.
