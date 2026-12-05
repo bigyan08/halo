@@ -1,0 +1,65 @@
+# Offline GRPO round 2: LoRA on the merged round-1 model; the reward also gives 0 to rambling answers (sqlrl/reward.py).
+# Run on Modal:
+#   modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql_r2.yaml
+
+# --- Model: round-1 GRPO adapter merged into the SFT-v1 model (modal_grpo_data.py::merge) ---
+model_name_or_path: /mnt/halo/models/grpo-r1-merged
+chat_template: jinja-templates/qwen3/qwen3-native.jinja
+force_chat_template: true
+
+# --- Dataset: prompt / completions / rewards (modal_grpo_data.py::sample) ---
+dataset:
+- /mnt/halo/data/grpo/r2_fuzzed/groups.jsonl   # 3,000 groups x 8 sampled from the round-1 model; lucky and rambling answers rescored (sqlrl/fuzz_audit.py)
+test_size: 0.025   # 75 groups held out to watch the loss, not a result
+
+# --- Offline GRPO ---
+advantage_method: z_norm
+loss_type: dapo
+kl_beta: 0.05                  # k3 KL to the SFT model (adapters off), keeps the policy close to it
+drop_degenerate_groups: true   # groups where all 8 answers got the same reward carry no signal
+max_prompt_length: 2048
+max_completion_length: 512
+
+# --- LoRA (new adapter on the merged model) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+seed: 42
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 1.0
+max_steps: 200   # measured 5.3 s/step, so about 18 min
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/grpo-r2
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+eval_strategy: steps
+eval_steps: 50
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+remove_unused_columns: false
+dataloader_drop_last: true
+dataloader_num_workers: 2

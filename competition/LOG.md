@@ -170,3 +170,9 @@ What ran, command, seed, result, next step.
   policy drifted to it. Mean negative-sample KL of 0.6-1.4 fits a policy that moved far on wrong answers.
   General check, GRPO adapter vs SFT v1 (greedy): IFEval 0.738 vs 0.758, MMLU 0.605 vs 0.615, GSM8K off 0.904 vs 0.900, GSM8K on 0.868 vs 0.872,
   BFCL 0.900 vs 0.900. No SQL leakage. Cut-offs rise (IFEval 78 vs 45, MMLU 77 vs 48): the same rambling shows outside SQL.
+- GRPO round 2 setup: reward now gives 0 to rambling answers (is_rambling: reply over 600 chars or 2+ code blocks; 12 tests pass).
+  Merged r1 adapter: `modal run "competition/modal_grpo_data.py::merge" --adapter /mnt/halo/checkpoints/grpo-r1/checkpoint-640 --out /mnt/halo/models/grpo-r1-merged`
+  Sampled 3,000 new prompts (seed 1, 2,000 Spider + 1,000 synthetic from the SFT set) x 8 from the r1 model: 24,000 answers, correct 18,818,
+  wrong 2,174, error 2,921, no_sql 87; 3,153 (13%) are rambling; 237 lucky matches (1%); 1,303 mixed groups after rescoring, mean reward 0.762.
+  `modal run "competition/modal_grpo_data.py::sample" --name r2 --model /mnt/halo/models/grpo-r1-merged --n 8`
+  Training: competition/configs/grpo_qwen3_4b_sql_r2.yaml, 200 steps (about 18 min, about $1.2), timeout lowered to 2400 s.

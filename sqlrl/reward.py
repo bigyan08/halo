@@ -5,6 +5,7 @@ import time
 
 CORRECT, WRONG, ERROR, NO_SQL = "correct", "wrong", "error", "no_sql"
 PARTIAL_CREDIT = 0.1  # reward for a query that runs but gives the wrong answer
+RAMBLE_CHARS = 600  # clean SFT answers: 99% are under 310 characters
 
 
 def run_sql(db_path, query, timeout=5.0, max_rows=10000, tables_read=None):
@@ -100,6 +101,11 @@ def grade_robust(db_path, fuzz_paths, reply, gold_sql):
     return label
 
 
+def is_rambling(reply):
+    """A long reply or more than one code block: the model thinking out loud in the answer (GRPO round 1 did this)."""
+    return len(reply) > RAMBLE_CHARS or reply.count("```") > 2
+
+
 def reward_from_label(label, partial_credit=PARTIAL_CREDIT):
     if label == CORRECT:
         return 1.0
@@ -111,4 +117,5 @@ def reward_from_label(label, partial_credit=PARTIAL_CREDIT):
 def sql_reward(db_path, reply, gold_sql, partial_credit=PARTIAL_CREDIT, fuzz_paths=()):
     """The number GRPO trains on. Set partial_credit=0 for the binary version. With fuzz_paths, lucky matches
     on the real data get no full credit (see grade_robust)."""
-    return reward_from_label(grade_robust(db_path, fuzz_paths, reply, gold_sql), partial_credit)
+    reward = reward_from_label(grade_robust(db_path, fuzz_paths, reply, gold_sql), partial_credit)
+    return 0.0 if is_rambling(reply) else reward

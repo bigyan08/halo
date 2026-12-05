@@ -99,3 +99,13 @@ def test_fuzzed_copies_drop_rows_and_leave_the_original(tmp_path):
               for p in make_fuzzed_copies(path, tmp_path / "fuzz")]
     assert 60 < counts[0] < 140 and counts[0] < counts[1] < 200  # about 50% and 75% kept
     assert sqlite3.connect(path).execute("SELECT COUNT(*) FROM t").fetchone()[0] == 200
+
+
+def test_rambling_reply_gets_no_reward_even_when_the_last_query_is_right(db):
+    gold = "SELECT COUNT(*) FROM t"
+    two_blocks = reply("SELECT 1") + "\nWait, that is wrong.\n" + reply(gold)
+    long_reply = "Let me think. " * 60 + reply(gold)
+    assert grade(db, two_blocks, gold) == CORRECT  # grading alone still accepts it
+    assert sql_reward(db, reply(gold), gold) == 1.0
+    assert sql_reward(db, two_blocks, gold) == 0.0
+    assert sql_reward(db, long_reply, gold) == 0.0

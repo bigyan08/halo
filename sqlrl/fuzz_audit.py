@@ -12,7 +12,7 @@ from multiprocessing import Pool
 from pathlib import Path
 
 from fuzz import make_fuzzed_copies
-from reward import CORRECT, WRONG, extract_sql, grade, reward_from_label
+from reward import CORRECT, WRONG, extract_sql, grade, is_rambling, reward_from_label
 from run_eval import load_items
 
 _state = {}
@@ -63,8 +63,9 @@ def main():
         with open(args.rescored_out, "w") as f:
             for it, g in zip(items, groups):
                 verdicts = [unique[(it["db_path"], c[0]["content"], it["gold_sql"])] for c in g["completions"]]
-                rewards = [reward_from_label(WRONG if v == "lucky" else CORRECT if v == "robust" else v)
-                           for v in verdicts]
+                rewards = [0.0 if is_rambling(c[0]["content"]) else
+                           reward_from_label(WRONG if v == "lucky" else CORRECT if v == "robust" else v)
+                           for c, v in zip(g["completions"], verdicts)]
                 f.write(json.dumps({**g, "rewards": rewards}) + "\n")
     summary = {"samples": sum(totals.values()), **totals, "groups_with_lucky": sum(n > 0 for n in per_group_lucky),
                "groups": len(groups)}
