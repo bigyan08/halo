@@ -26,7 +26,7 @@ The user turn is `Database schema:\n<CREATE TABLE statements>\n\nQuestion: <ques
 |---|---|---|---|
 | Qwen3-4B | 0.649 | 0.938 | 31.7 |
 | SFT | 0.688 | 0.933 | 34.6 |
-| SFT + GRPO (this model) | 0.745 | 0.990 | 120.9 |
+| SFT + GRPO (this model, merged checkpoint) | 0.738 | 0.990 | 111.3 |
 
 General check against the SFT model (greedy): IFEval 0.738 vs 0.758, MMLU sample 0.605 vs 0.615, GSM8K sample 0.904 vs 0.900, tool use 0.900 vs 0.900.
 

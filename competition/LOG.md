@@ -199,3 +199,7 @@ What ran, command, seed, result, next step.
   n=200, one seed: differences under about 3.5 points are noise, so the claim is "same accuracy at about 23x fewer tokens", not "better".
   Latency was not timed; tokens are the measure.
 - GitHub App halo-competition checked by the user on Dec 5: installed with read/write on both bigyan08/halo and bigyan08/halo-private.
+- Final merged checkpoint (/mnt/halo/models/grpo-r1-merged, served alone, no adapter; thinking off, temp 0.6, 3 seeds):
+  `modal run competition/modal_eval.py --model /mnt/halo/models/grpo-r1-merged --label final_merged`
+  Spider dev 0.738 +/- 0.006 (avg 111.3 tokens), fresh_s1000 0.990 +/- 0.008 (37.6 tokens). Runtime base+adapter gave 0.745 / 0.990:
+  the merge costs 0.7 points, about one seed std. Manifest, SUBMISSION.md and model card now use the merged numbers (0.649 -> 0.738).

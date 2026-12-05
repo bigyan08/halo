@@ -34,3 +34,4 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-05 | Modal | GRPO r1: per-item eval rerun + general check (two parallel H100 jobs, ~10 min each) | ~1.5 (est.) |
 | 2026-12-05 | Modal | GRPO r2: merge (CPU), sampling 3,000x8 (~0.3), training 200 steps (22 min, ~1.5), paired eval (~1.0) | ~2.9 (est.) |
 | 2026-12-05 | Modal | Real-application set (20 questions) + thinking-on efficiency pass, two parallel H100 jobs (~15 min each) | ~1.5 (est.) |
+| 2026-12-05 | Modal | Clean eval of the merged final checkpoint (grpo-r1-merged), Spider dev + fresh | ~0.4 (est.) |

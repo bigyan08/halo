@@ -29,9 +29,9 @@ Execution accuracy on Spider dev (961 questions), Qwen3-4B thinking off, 1x H100
 |---|---|---|---|
 | Qwen3-4B | 0.649 | 0.938 | 31.7 |
 | + SFT | 0.688 | 0.933 (no gain) | 34.6 |
-| + SFT + GRPO round 1 (final) | 0.745 | 0.990 | 120.9 |
+| + SFT + GRPO round 1 (final, merged checkpoint) | 0.738 | 0.990 | 111.3 |
 
-The final model was measured as the SFT-merged model plus the GRPO adapter served together; a clean eval of one merged checkpoint is still to do.
+Served as the SFT-merged model plus the GRPO adapter at runtime, the same model scored 0.745 on Spider dev.
 
 ## How to reproduce
 
@@ -48,10 +48,10 @@ Training and evaluation ran on Modal (1x H100). The exact commands, in order, ar
 
 ## Limits
 
-- About 12% of final answers ramble past the SQL (over 150 tokens) and are mostly wrong; average answer length went from 32 to 121 tokens.
+- About 12% of final answers ramble past the SQL (over 150 tokens) and are mostly wrong; average answer length went from 32 to 111 tokens.
 - SFT alone gave no gain on fresh items; GRPO did. The fresh generator is small (22 templates).
 - GRPO prompts came from the SFT training set. A second GRPO round with a length rule was worse and is not used.
-- Not verified yet: source and license of the demo database, output terms of the generator models, a clean eval of the merged final checkpoint.
+- Not verified yet: source and license of the demo database, output terms of the generator models.
 
 ## Acknowledgment
 
