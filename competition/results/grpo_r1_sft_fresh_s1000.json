@@ -1,0 +1,90 @@
+{
+  "model": "sft",
+  "items": "/data/sqlrl/fresh_s1000/items.jsonl",
+  "n_items": 200,
+  "accuracy_mean": 0.9866666666666667,
+  "accuracy_std": 0.012472191289246483,
+  "avg_tokens_mean": 35.635000000000005,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 1.0,
+      "avg_tokens": 35.935,
+      "labels": {
+        "correct": 200
+      },
+      "failures": []
+    },
+    {
+      "seed": 1,
+      "accuracy": 0.99,
+      "avg_tokens": 31.95,
+      "labels": {
+        "correct": 198,
+        "error": 2
+      },
+      "failures": [
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_order_amount FROM customers JOIN orders JOIN orders JOIN customers JOIN customers ON customers ON orders.customer_id ON\nWHERE\nWHERE\nWHERE WHERE ON JOIN\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_order_amount FROM customers JOIN orders JOIN orders JOIN customers JOIN customers ON customers ON orders.customer_id ON\nWHERE\nWHERE\nWHERE WHERE ON JOIN\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "accuracy": 0.97,
+      "avg_tokens": 39.02,
+      "labels": {
+        "correct": 194,
+        "wrong": 5,
+        "error": 1
+      },
+      "failures": [
+        {
+          "id": "s1000_db0_q4",
+          "question": "Which city values have a total amount above 1000 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT city FROM customers WHERE id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING SUM(amount) > 1000)\n```"
+        },
+        {
+          "id": "s1000_db3_q1",
+          "question": "How many books have a pages between 200 and 400?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM books WHERE pages  >  200 AND pages <  400\n```"
+        },
+        {
+          "id": "s1000_db9_q4",
+          "question": "For each country, what is the average pages of the books of authors in that country?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(T1.pages) ,  T1.country FROM authors AS T2 JOIN books AS T1 ON T1.author_id  =  T2.id GROUP  BY country ORDER  ON ?  WHERE country  ? WHERE T1\n```"
+        },
+        {
+          "id": "s1000_db12_q8",
+          "question": "Which city values have a total amount above 1500 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT city FROM customers WHERE id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING SUM(amount) > 1500)\n```"
+        },
+        {
+          "id": "s1000_db15_q6",
+          "question": "Which country values have a total pages above 500 across the books of their authors? List only the country values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT country FROM authors WHERE id IN (SELECT author_id FROM books GROUP BY author_id HAVING SUM(pages) > 500)\n```"
+        },
+        {
+          "id": "s1000_db18_q8",
+          "question": "Which city values have a total amount above 1500 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT city FROM customers WHERE id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING SUM(amount) > 1500)\n```"
+        }
+      ]
+    }
+  ]
+}

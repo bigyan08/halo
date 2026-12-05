@@ -152,3 +152,11 @@ What ran, command, seed, result, next step.
   Held-out eval_loss (45 mixed groups, a monitor only): 0.0084 at step 40, flat near -0.07 from about step 400. Mean negative-sample KL
   to the reference is high (0.6-1.4), so the policy moved a lot on wrong answers; real effect only known after the paired eval.
   Lesson: for the next round, count rows = groups x 8 before estimating, and cap max_steps.
+- GRPO r1 paired eval (one vLLM server: merged SFT v1 as "base", + adapter checkpoint-640; thinking off, same sampling; serving path works):
+  `modal run competition/modal_eval.py --model /mnt/halo/models/sft-v1-merged --label grpo_r1 --lora /mnt/halo/checkpoints/grpo-r1/checkpoint-640 --lora-rank 32`
+  Spider dev: SFT v1 0.691 (matches the earlier 0.688) -> GRPO 0.744 (+5.3 points; original Qwen3-4B 0.651). Fresh s1000: 0.935 -> 0.987.
+  Errors on Spider dev unchanged (86 -> 86); wrong 216 -> 174. SIDE EFFECT: average tokens per answer on Spider dev 34 -> 123.
+  The longest failed replies (4,000+ characters) start a SQL block, then ramble "Wait, the user asked ..." and rewrite the query,
+  although thinking is off. extract_sql takes the LAST fenced block, so a revised final answer is rewarded. Not yet measured: what share of
+  answers do this and how much of the gain comes from them (results files keep per-item data only for failures).
+  Caveat: one run, no seeds yet beyond the eval's own; general check on this adapter not run.

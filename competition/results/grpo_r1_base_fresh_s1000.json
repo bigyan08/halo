@@ -1,0 +1,280 @@
+{
+  "model": "m",
+  "items": "/data/sqlrl/fresh_s1000/items.jsonl",
+  "n_items": 200,
+  "accuracy_mean": 0.935,
+  "accuracy_std": 0.020412414523193124,
+  "avg_tokens_mean": 29.886666666666667,
+  "runs": [
+    {
+      "seed": 0,
+      "accuracy": 0.91,
+      "avg_tokens": 30.185,
+      "labels": {
+        "correct": 182,
+        "wrong": 16,
+        "error": 2
+      },
+      "failures": [
+        {
+          "id": "s1000_db1_q2",
+          "question": "How many grades with kind essay belong to enrollments with term fall?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM grades AS T1 JOIN enrollments AS T2 ON T1.enrollment_id  =  T2.id WHERE T2.term  =  \"Fall\" AND T1.kind  =  \"essay\"\n```"
+        },
+        {
+          "id": "s1000_db1_q8",
+          "question": "What is the average age of students with major physics?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(T1.age) FROM students AS T1 JOIN enrollments AS T2 ON T1.id  =  T2.student_id WHERE T1.major  =  'physics'\n```"
+        },
+        {
+          "id": "s1000_db4_q9",
+          "question": "List the names of drivers that have at least one trip with kind shared and at least one with kind premium.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT d.name FROM drivers d JOIN trips t1 ON d.id = t1.driver_id JOIN trips t2 ON d.id = t2.driver_id WHERE t1.kind = 'shared' AND t2.kind = 'premium'\n```"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1500\n```"
+        },
+        {
+          "id": "s1000_db5_q6",
+          "question": "List the names of members that have at least one loan with media book and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'book' AND l2.media = 'dvd'\n```"
+        },
+        {
+          "id": "s1000_db5_q8",
+          "question": "List the names of members that have at least one loan with media game and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'game' AND l2.media = 'dvd'\n```"
+        },
+        {
+          "id": "s1000_db7_q6",
+          "question": "How many students have major equal to law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db9_q4",
+          "question": "For each country, what is the average pages of the books of authors in that country?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(t2.pages) ,  t1.country FROM authors AS t1 JOIN books AS t2 ON t1.id  =  t2.author_id GROUP BY t1.country\n```"
+        },
+        {
+          "id": "s1000_db10_q4",
+          "question": "Which of the drivers owns the trips with the highest distance? Give the name.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T1.name FROM drivers AS T1 JOIN trips AS T2 ON T1.id  =  T2.driver_id GROUP BY T2.driver_id ORDER BY sum(T2.distance) DESC LIMIT 1\n```"
+        },
+        {
+          "id": "s1000_db10_q5",
+          "question": "List the names of drivers that have at least one trip with kind shared and at least one with kind premium.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT d.name FROM drivers d JOIN trips t1 ON d.id = t1.driver_id JOIN trips t2 ON d.id = t2.driver_id WHERE t1.kind = 'shared' AND t2.kind = 'premium'\n```"
+        },
+        {
+          "id": "s1000_db10_q7",
+          "question": "For each kind, what is the largest distance?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT MAX(distance) ,  kind FROM trips GROUP BY kind\n```"
+        },
+        {
+          "id": "s1000_db10_q10",
+          "question": "List the names of drivers that have at least one trip with kind premium and at least one with kind shared.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT d.name FROM drivers d JOIN trips t1 ON d.id = t1.driver_id JOIN trips t2 ON d.id = t2.driver_id WHERE t1.kind = 'premium' AND t2.kind = 'shared'\n```"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1000\n```"
+        },
+        {
+          "id": "s1000_db11_q10",
+          "question": "List the names of members that have at least one loan with media game and at least one with media book.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'game' AND l2.media = 'book'\n```"
+        },
+        {
+          "id": "s1000_db12_q3",
+          "question": "Which city values have a total amount above 500 across the orders of their customers? List only the city values.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT city FROM customers WHERE id IN (SELECT customer_id FROM orders WHERE amount > 500)\n```"
+        },
+        {
+          "id": "s1000_db16_q10",
+          "question": "List the names of drivers that have at least one trip with kind shared and at least one with kind premium.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT d.name FROM drivers d JOIN trips t1 ON d.id = t1.driver_id JOIN trips t2 ON d.id = t2.driver_id WHERE t1.kind = 'shared' AND t2.kind = 'premium'\n```"
+        },
+        {
+          "id": "s1000_db19_q4",
+          "question": "How many students have major equal to law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db19_q6",
+          "question": "How many students have major equal to history?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  \"History\"\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "accuracy": 0.935,
+      "avg_tokens": 29.14,
+      "labels": {
+        "correct": 187,
+        "wrong": 8,
+        "error": 5
+      },
+      "failures": [
+        {
+          "id": "s1000_db0_q8",
+          "question": "How many order_items with product lamp belong to orders with status refunded?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT COUNT(*) AS lamp_order_count FROM order_items WHERE product = 'lamp' INTERSECT SELECT COUNT(*) AS lamp_order_count FROM orders WHERE status = 'refunded'\n```"
+        },
+        {
+          "id": "s1000_db1_q10",
+          "question": "What is the average age of students with major law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(age) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1500\n```"
+        },
+        {
+          "id": "s1000_db5_q6",
+          "question": "List the names of members that have at least one loan with media book and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'book' AND l2.media = 'dvd'\n```"
+        },
+        {
+          "id": "s1000_db5_q8",
+          "question": "List the names of members that have at least one loan with media game and at least one with media dvd.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'game' AND l2.media = 'dvd'\n```"
+        },
+        {
+          "id": "s1000_db6_q6",
+          "question": "List the names of customers that have at least one order with status refunded but none with status pending.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'refunded' INTERSECT SELECT c.name FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.status = 'pending'\n```"
+        },
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_order_amount FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1000\n```"
+        },
+        {
+          "id": "s1000_db11_q10",
+          "question": "List the names of members that have at least one loan with media game and at least one with media book.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT m.name FROM members m JOIN loans l1 ON m.id = l1.member_id JOIN loans l2 ON m.id = l2.member_id WHERE l1.media = 'game' AND l2.media = 'book'\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_order_amount FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db13_q5",
+          "question": "Which of the students has the highest total credits across their enrollments? Give the name.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT T2.name FROM enrollments AS T1 JOIN students AS T2 ON T1.student_id  =  T2.id ORDER BY T1.credits DESC LIMIT 1\n```"
+        },
+        {
+          "id": "s1000_db15_q6",
+          "question": "Which country values have a total pages above 500 across the books of their authors? List only the country values.",
+          "label": "error",
+          "reply": "```sql\nSELECT country FROM authors WHERE id IN (SELECT author_id FROM books WHERE pages > 500) GROUP BY country HAVING SUM(pages) > 500\n```"
+        },
+        {
+          "id": "s1000_db19_q6",
+          "question": "How many students have major equal to history?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT count(*) FROM students WHERE major  =  'History'\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "accuracy": 0.96,
+      "avg_tokens": 30.335,
+      "labels": {
+        "correct": 192,
+        "wrong": 1,
+        "error": 7
+      },
+      "failures": [
+        {
+          "id": "s1000_db1_q10",
+          "question": "What is the average age of students with major law?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT avg(age) FROM students WHERE major  =  \"Law\"\n```"
+        },
+        {
+          "id": "s1000_db5_q5",
+          "question": "Which branch values have a total fee above 1500 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1500\n```"
+        },
+        {
+          "id": "s1000_db6_q5",
+          "question": "What is the total amount across all orders of the customers named Bruno?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Bruno\"\n```"
+        },
+        {
+          "id": "s1000_db6_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_amount FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db9_q4",
+          "question": "For each country, what is the average pages of the books of authors in that country?",
+          "label": "error",
+          "reply": "```sql\nSELECT avg(T1.pages) ,  T2.country FROM authors AS T1 JOIN books AS T2 ON T1.id  =  T2.author_id GROUP BY T2.country\n```"
+        },
+        {
+          "id": "s1000_db11_q2",
+          "question": "Which branch values have a total fee above 1000 across the loans of their members? List only the branch values.",
+          "label": "error",
+          "reply": "```sql\nSELECT branch FROM loans GROUP BY branch HAVING SUM(fee) > 1000\n```"
+        },
+        {
+          "id": "s1000_db12_q9",
+          "question": "For each city, what is the average amount of the orders of customers in that city?",
+          "label": "error",
+          "reply": "```sql\nSELECT city, AVG(amount) AS avg_amount FROM orders GROUP BY city\n```"
+        },
+        {
+          "id": "s1000_db18_q2",
+          "question": "What is the total amount across all orders of the customers named Rosa?",
+          "label": "error",
+          "reply": "```sql\nSELECT sum(t1.amount) FROM customers AS t1 JOIN orders AS t2 ON t1.id  =  t2.customer_id WHERE t1.name  =  \"Rosa\"\n```"
+        }
+      ]
+    }
+  ]
+}
