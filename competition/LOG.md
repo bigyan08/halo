@@ -222,3 +222,13 @@ What ran, command, seed, result, next step.
   base 0.621, SFT v1 0.665, final 0.729. Share of correct answers that are only lucky: base 4.6%, SFT 3.3%, final 1.4%.
   Final minus base: +8.9 points plain, +10.8 robust. CAVEAT: these copies are our own check and the same kind of copies set the GRPO reward, so the final
   model was optimised against it (partly in-sample). The official test-suite databases (independent) are still to retry (Drive quota).
+- Rejection-sampling SFT round on the merged GRPO-r1 model (no new sampling: reused the 3,000x8 r2 groups). sqlrl/build_rft_data.py keeps answers with
+  reward 1.0 (robust on the fuzzed copies), one code block, under 600 chars: 3,441 rows (1,704 from the 1,174 prompts where the model rambled at least once,
+  up to 2 rows each; 1,737 from other prompts, 1 each). `python sqlrl/build_rft_data.py --groups data/sqlrl/grpo/r2_fuzzed/groups.jsonl --out data/sqlrl/rft --seed 0`
+  Config competition/configs/sft_qwen3_4b_sql_rft.yaml (LoRA r32, lr 2e-5, 2 epochs, seed 42): 54 steps, 254 s, eval_loss 0.063-0.066.
+  `modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql_rft.yaml`, then
+  `modal run competition/modal_eval.py --model /mnt/halo/models/grpo-r1-merged --label rft_r1 --lora /mnt/halo/checkpoints/rft-r1/checkpoint-54 --lora-rank 32 --save-replies`
+  RESULT (3 seeds, same server for both): Spider dev 0.743 (r1) -> 0.750; paired bootstrap +1.0 points, 95% CI [0.0, +2.0] (marginal);
+  fresh 0.985 -> 0.988; avg tokens 108 -> 49; answers over 150 tokens 10.4% -> 2.7% (79 of 2,883); errors 72 -> 37, wrong 182 -> 214 (the ramble
+  errors became short wrong answers). Robust accuracy (row-deleted copies) 0.729 -> 0.736, lucky share 1.4% -> 1.9%.
+  Not yet: merged-checkpoint eval, general check, official test-suite check.

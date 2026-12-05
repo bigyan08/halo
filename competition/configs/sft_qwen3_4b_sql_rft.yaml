@@ -1,0 +1,61 @@
+# Rejection-sampling SFT round: LoRA on the merged GRPO-r1 model, trained on its own correct, short, single-block answers
+# (3,441 rows, sqlrl/build_rft_data.py) to cut the rambling. Run on Modal: modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql_rft.yaml
+# The model's own chat template is pinned so a training row renders exactly like the eval prompt with
+# thinking off (the assistant turn starts with an empty <think> block).
+
+# --- Model ---
+model_name_or_path: /mnt/halo/models/grpo-r1-merged
+chat_template: jinja-templates/qwen3/qwen3-native.jinja
+force_chat_template: true
+
+# --- Dataset ---
+dataset:
+- /mnt/halo/data/rft/train.jsonl
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"   # the role token; Halo unmasks the whole turn after it
+test_size: 0.01   # only to watch loss, not a result
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+seed: 42
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 2.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 3
+
+# --- Sequence length & packing (rows are about 480 tokens) ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/rft-r1
+eval_strategy: steps
+eval_steps: 20
+save_strategy: steps
+save_steps: 20
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+dataloader_num_workers: 4
