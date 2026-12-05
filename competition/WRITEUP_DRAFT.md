@@ -25,6 +25,8 @@ Result on Spider dev (961 questions, 3 sampling seeds, temperature 0.6, one H100
 
 Base to submitted model: +9.6 points on Spider dev, 95% interval +7.3 to +12.0 (paired bootstrap over questions). Base to final (not blended): +10.1, interval +7.6 to +12.6. The blend against final is -0.5, interval -1.4 to +0.4, so we cannot tell it from no change. Earlier runs of the same models gave 0.649, 0.688 and 0.738; the three-seed spread is about 0.01.
 
+Greedy decoding (temperature 0, 3 seeds that agree within 0.2 points) gives nearly the same picture, and is the setting most published numbers use: Spider dev base 0.660 and submitted model 0.746 (+8.6 points, 95% interval +6.0 to +11.3), fresh items 0.932 and 0.997, official test-suite scorer 0.618 and 0.721. Sampling at 0.6 therefore neither inflates nor hides the gain. These are the numbers to hold beside published greedy results, with the caveats of 961 against 1,034 questions and our grader's column-order rule.
+
 "Fresh items" are 200 questions on new small databases made by our own generator from a seed that was never used for training. "Robust accuracy" counts an answer only if it is also right on two copies of each database with 50% and 25% of the rows deleted (explained below).
 
 ## Data

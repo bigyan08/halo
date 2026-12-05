@@ -84,6 +84,8 @@ result:
     - {label: "Spider dev, base Qwen3-4B vs SFT + GRPO round 1 (before step 3)", baseline: 0.651, value: 0.740}
     - {label: "Spider dev, base Qwen3-4B vs step 3 (SFT + GRPO + rejection-sampling SFT, not blended)", baseline: 0.651, value: 0.752}
     - {label: "Spider dev, base Qwen3-4B vs submitted (step 3 blended 80/20 with base)", baseline: 0.651, value: 0.747}
+    - {label: "Spider dev, greedy decoding (temperature 0, 3 seeds within 0.2 points), base vs submitted", baseline: 0.660, value: 0.746}
+    - {label: "Spider dev official test-suite scorer, greedy decoding, base vs submitted", baseline: 0.618, value: 0.721}
     - {label: "Spider dev official test-suite scorer (any column order), base vs submitted", baseline: 0.615, value: 0.715}
     - {label: "Spider dev robust accuracy (also right on two row-deleted copies), base vs submitted", baseline: 0.621, value: 0.733}
     - {label: "IFEval strict, base vs submitted (regression)", baseline: 0.793, value: 0.769}
