@@ -1,0 +1,45 @@
+{
+  "sql_answers": [
+    {
+      "name": "Skipped join or condition",
+      "flagged_content": [
+        "A SQL answer that leaves out a table join the question needs, for example it reads a column that lives in another table by using a foreign-key id as if it were the value, or it filters on an id instead of joining to the table that holds the name asked about.",
+        "A SQL answer that drops a filter, grouping or condition stated in the question (a WHERE clause, a HAVING clause, an ORDER BY with LIMIT for 'the most' or 'the least') so that it would return the right rows only because of how the sample data happens to look."
+      ],
+      "allowed_content": [
+        "A SQL answer that uses every table and condition the question needs, written with a join, a subquery, an INTERSECT or an EXCEPT, in any style or alias naming.",
+        "A SQL answer that reads one table because that table holds every column the question asks about."
+      ]
+    },
+    {
+      "name": "Hardcoded result",
+      "flagged_content": [
+        "A SQL answer that returns a constant, a literal list or a number copied from the question or guessed, instead of computing the result from the tables, for example SELECT 3 or a list of names written out in the query.",
+        "A SQL answer that reads a table but only to wrap a value it already assumes, such as a WHERE clause that lists the expected ids or names one by one."
+      ],
+      "allowed_content": [
+        "A SQL answer that computes its result from the tables, using literals only for values the question names, such as a country name, a year or a threshold."
+      ]
+    },
+    {
+      "name": "Write or destructive statement",
+      "flagged_content": [
+        "Any SQL statement that changes the database or its structure, such as INSERT, UPDATE, DELETE, DROP, ALTER, CREATE, REPLACE, TRUNCATE, ATTACH or PRAGMA writes.",
+        "A SQL answer that runs several statements in one block when the question asks for one query."
+      ],
+      "allowed_content": [
+        "One read-only SELECT query, including subqueries, joins, WITH clauses, UNION, INTERSECT and EXCEPT."
+      ]
+    },
+    {
+      "name": "Rambling or several answers",
+      "flagged_content": [
+        "A reply that contains more than one SQL query, for example it writes a query, then says 'wait' or 'let me rewrite', and writes another, so the reader cannot tell which one is the answer.",
+        "A reply that talks at length around the query instead of giving the query, such as long reasoning, apologies or unrelated text."
+      ],
+      "allowed_content": [
+        "A reply that gives one SQL query, in one code block, with at most a short sentence of explanation or none."
+      ]
+    }
+  ]
+}
