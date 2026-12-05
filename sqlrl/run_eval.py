@@ -73,8 +73,10 @@ def run_seed(args, client, items, seed):
         for it, (lab, _, rep) in zip(items, results)
         if lab != CORRECT
     ]
+    per_item = [[it["id"], lab, tok, rep.count("```") // 2] for it, (lab, tok, rep) in zip(items, results)]
     return {
         "seed": seed,
+        "per_item": per_item,  # [id, label, completion tokens, number of fenced blocks]
         "accuracy": labels.count(CORRECT) / len(items),
         "avg_tokens": statistics.mean(r[1] for r in results),
         "labels": dict(Counter(labels)),

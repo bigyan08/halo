@@ -1,0 +1,43 @@
+[
+  {
+    "task": "ifeval_think_off",
+    "n": 541,
+    "score": 0.7578558225508318,
+    "avg_tokens": 353.37338262476896,
+    "cut_off": 45,
+    "sql_blocks": 0,
+    "loose": 0.7874306839186691
+  },
+  {
+    "task": "mmlu_think_off",
+    "n": 400,
+    "score": 0.615,
+    "avg_tokens": 7.5575,
+    "cut_off": 48,
+    "sql_blocks": 0
+  },
+  {
+    "task": "gsm8k_think_off",
+    "n": 250,
+    "score": 0.9,
+    "avg_tokens": 221.224,
+    "cut_off": 0,
+    "sql_blocks": 0
+  },
+  {
+    "task": "gsm8k_think_on",
+    "n": 250,
+    "score": 0.872,
+    "avg_tokens": 238.572,
+    "cut_off": 1,
+    "sql_blocks": 0
+  },
+  {
+    "task": "bfcl_simple_think_off",
+    "n": 100,
+    "score": 0.9,
+    "avg_tokens": 37.65,
+    "cut_off": 0,
+    "sql_blocks": 0
+  }
+]

@@ -160,3 +160,13 @@ What ran, command, seed, result, next step.
   although thinking is off. extract_sql takes the LAST fenced block, so a revised final answer is rewarded. Not yet measured: what share of
   answers do this and how much of the gain comes from them (results files keep per-item data only for failures).
   Caveat: one run, no seeds yet beyond the eval's own; general check on this adapter not run.
+- GRPO r1 follow-up (run_eval.py now stores per_item = [id, label, tokens, fenced blocks]; label grpo_r1b; same command as before with --label grpo_r1b):
+  Rerun reproduces: Spider dev 0.693 -> 0.745, fresh 0.938 -> 0.990 (3 seeds each, temp 0.6).
+  Long answers: 12.1% of GRPO answers (350 of 2,883) exceed 150 tokens, 177 exceed 1,000 (likely the 1,024 cap); SFT v1 has 3 (0.1%).
+  They are mostly WRONG: accuracy 0.277 on long answers vs 0.809 on short ones; 197 have 2+ code blocks (0.49 correct).
+  So the gain does not come from the rambling: on the 750 items where GRPO never gives a long answer, accuracy goes 0.794 -> 0.847 (+5.3),
+  and on the 211 items where it sometimes does, 0.333 -> 0.381. The rambling is a defect that costs accuracy (and tokens), not a hack that pays.
+  Likely cause (not verified): sampling at max_completion_length 512 in round 1 cut some answers, the trainer saw them as bad; unclear why the
+  policy drifted to it. Mean negative-sample KL of 0.6-1.4 fits a policy that moved far on wrong answers.
+  General check, GRPO adapter vs SFT v1 (greedy): IFEval 0.738 vs 0.758, MMLU 0.605 vs 0.615, GSM8K off 0.904 vs 0.900, GSM8K on 0.868 vs 0.872,
+  BFCL 0.900 vs 0.900. No SQL leakage. Cut-offs rise (IFEval 78 vs 45, MMLU 77 vs 48): the same rambling shows outside SQL.

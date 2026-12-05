@@ -31,3 +31,4 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-04 | Modal | GRPO r1 sampling (4,000 prompts x 8, 3.4 min H100) | ~0.3 (est.) |
 | 2026-12-04 | Modal | GRPO r1 training: hit the 3600 s cap at step 666 of 941 (my estimate was ~117 steps, ~$0.8: wrong, see LOG) | ~3.95 (full hour H100; over the ~0.8 approved) |
 | 2026-12-05 | Modal | Paired eval of GRPO r1 checkpoint-640 (merged SFT v1 + adapter), Spider dev + fresh_s1000 | ~1.0 (est.) |
+| 2026-12-05 | Modal | GRPO r1: per-item eval rerun + general check (two parallel H100 jobs, ~10 min each) | ~1.5 (est.) |
