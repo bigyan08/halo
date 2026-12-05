@@ -97,6 +97,17 @@ Can mixing the weights back toward the base model recover the instruction-follow
 
 The rule picks a = 0.8 (IFEval +2.6 over the final model), and that is the model we submit. What it costs: 0.5 points on Spider dev (not distinguishable from zero) and 1.0 point on the official test-suite scorer (0.725 to 0.715). What it buys is small too: IFEval has 541 prompts, so +2.6 is about 1.4 standard errors, and GSM8K with thinking on recovers from 0.872 to 0.896. Each step toward the base model gives back about 1.5 points of IFEval, and at a = 0.7 and below the Spider score falls faster. The blend is one extra step in `competition/reproduce.sh` (`sqlrl/blend_weights.py`), and rebuilding it from the released data gave 0.740 on Spider dev (below).
 
+## A real database
+
+To see the model on data it was never built around, we used the Metropolitan Museum of Art's Open Access collection metadata (CC0). We turned the one wide file into six tables (departments, classifications, artists, objects, object_artists, object_tags; a fixed-seed sample of 30,000 objects, 9 MB) and wrote 31 questions with gold SQL as a curator or visitor might ask them. The questions were committed before any model ran on them. The database, questions and licence text are in a separate dataset repo (Bigyan08/met-open-access-sql-test). We first tried to use a hockey draft database, dropped it because we could not find its source or licence, and checked KaggleDBQA, which did not clear (one of its eight source databases had a clear compatible licence, and it has one table).
+
+Same prompt, no hints, temperature 0.6, 3 seeds, thinking off. Accuracy: base 0.677 (21 of 31 on every seed), final model without the blend 0.806, submitted model 0.817. The submitted model beats the base on 8 questions and loses on 2.
+
+Thirty-one questions is too few to rank models: one question is 3.2 points, and the final model and the blend differ by under one question. What the answers show:
+- Part of the gain is answer shape. For "which department holds the most objects" and "which department has the most highlight objects", the base model returns the name and also the count, which the grader counts as wrong; the tuned models return only the name. This is the same Spider habit as the column-order effect above, and it is a real convention (an application would usually want just the name), not a deeper understanding of the schema.
+- All three models write `gender = 'female'` where the data holds `'Female'`, and all three sort missing years first in "earliest begin year". These are failures a tool that looks up a column's real values, or an execution-feedback loop, might fix; we did not test that.
+- The tuned models fail two questions on which the base model succeeds: per-department highlight counts (a count column written before the name) and, for the unblended model, the list of Japanese artists tagged "Flowers" in two of three seeds.
+
 ## Limitations
 
 - 3.4% of the unblended final model's answers still ramble, and they are mostly wrong. We did not count it for the submitted blend, whose answers are shorter on average (41 tokens against 53).
@@ -114,11 +125,11 @@ The rule picks a = 0.8 (IFEval +2.6 over the final model), and that is the model
 
 - Modal: all training and evaluation, on H100 (roughly $36 by our estimate; run-by-run costs in `competition/COSTS.md`).
 - Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
-- Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval) and this writeup.
+- Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval, Bigyan08/met-open-access-sql-test) and this writeup.
 
 ## Third-party materials
 
-Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; MiniMax-M3 under the MiniMax Community License, used only as a verifier (no row text came from it). We read the generator models' license files and found no restriction on using outputs as training data; we could not read Nebius's current terms.
+Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; The Metropolitan Museum of Art Open Access data (CC0 1.0, https://github.com/metmuseum/openaccess); MiniMax-M3 under the MiniMax Community License, used only as a verifier (no row text came from it). We read the generator models' license files and found no restriction on using outputs as training data; we could not read Nebius's current terms.
 
 ## How we worked
 
