@@ -1,0 +1,1165 @@
+{
+  "model": "m",
+  "items": "/data/sqlrl/met/items.jsonl",
+  "n_items": 31,
+  "accuracy_mean": 0.6774193548387096,
+  "accuracy_std": 0.0,
+  "avg_tokens_mean": 35.10752688172043,
+  "runs": [
+    {
+      "seed": 0,
+      "per_item": [
+        [
+          "met-00",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-01",
+          "correct",
+          17,
+          1
+        ],
+        [
+          "met-02",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-03",
+          "wrong",
+          44,
+          0
+        ],
+        [
+          "met-04",
+          "correct",
+          24,
+          0
+        ],
+        [
+          "met-05",
+          "correct",
+          27,
+          0
+        ],
+        [
+          "met-06",
+          "correct",
+          31,
+          0
+        ],
+        [
+          "met-07",
+          "correct",
+          10,
+          0
+        ],
+        [
+          "met-08",
+          "wrong",
+          12,
+          0
+        ],
+        [
+          "met-09",
+          "correct",
+          41,
+          1
+        ],
+        [
+          "met-10",
+          "correct",
+          30,
+          1
+        ],
+        [
+          "met-11",
+          "correct",
+          18,
+          1
+        ],
+        [
+          "met-12",
+          "correct",
+          74,
+          1
+        ],
+        [
+          "met-13",
+          "wrong",
+          69,
+          0
+        ],
+        [
+          "met-14",
+          "correct",
+          57,
+          1
+        ],
+        [
+          "met-15",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "met-16",
+          "correct",
+          16,
+          0
+        ],
+        [
+          "met-17",
+          "wrong",
+          21,
+          1
+        ],
+        [
+          "met-18",
+          "correct",
+          23,
+          0
+        ],
+        [
+          "met-19",
+          "correct",
+          41,
+          0
+        ],
+        [
+          "met-20",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "met-21",
+          "correct",
+          38,
+          1
+        ],
+        [
+          "met-22",
+          "wrong",
+          32,
+          0
+        ],
+        [
+          "met-23",
+          "wrong",
+          44,
+          0
+        ],
+        [
+          "met-24",
+          "wrong",
+          54,
+          0
+        ],
+        [
+          "met-25",
+          "correct",
+          14,
+          0
+        ],
+        [
+          "met-26",
+          "wrong",
+          48,
+          0
+        ],
+        [
+          "met-27",
+          "correct",
+          19,
+          0
+        ],
+        [
+          "met-28",
+          "correct",
+          20,
+          1
+        ],
+        [
+          "met-29",
+          "wrong",
+          112,
+          1
+        ],
+        [
+          "met-30",
+          "correct",
+          55,
+          1
+        ]
+      ],
+      "replies": [
+        [
+          "met-00",
+          "SELECT COUNT(*) FROM objects;"
+        ],
+        [
+          "met-01",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE is_highlight = 1;\n```"
+        ],
+        [
+          "met-02",
+          "SELECT COUNT(*) FROM departments;"
+        ],
+        [
+          "met-03",
+          "SELECT departments.name, COUNT(objects.object_id) AS num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-04",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art');"
+        ],
+        [
+          "met-05",
+          "SELECT name FROM departments WHERE (SELECT COUNT(*) FROM objects WHERE objects.department_id = departments.department_id) < 200;"
+        ],
+        [
+          "met-06",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Photographs') AND is_public_domain = 1;"
+        ],
+        [
+          "met-07",
+          "SELECT MIN(accession_year) FROM objects;"
+        ],
+        [
+          "met-08",
+          "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        ],
+        [
+          "met-09",
+          "```sql\nSELECT objects.title\nFROM objects\nJOIN departments ON objects.department_id = departments.department_id\nWHERE departments.name = 'Arms and Armor' AND objects.is_highlight = 1;\n```"
+        ],
+        [
+          "met-10",
+          "```sql\nSELECT tag, COUNT(*) as count\nFROM object_tags\nGROUP BY tag\nORDER BY count DESC\nLIMIT 3;\n```"
+        ],
+        [
+          "met-11",
+          "```sql\nSELECT COUNT(*) FROM object_tags WHERE tag = 'Birds';\n```"
+        ],
+        [
+          "met-12",
+          "```sql\nSELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nJOIN objects ON object_artists.object_id = objects.object_id\nJOIN object_tags ON objects.object_id = object_tags.object_id\nWHERE artists.nationality = 'Japanese'\n  AND object_tags.tag = 'Flowers';\n```"
+        ],
+        [
+          "met-13",
+          "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-14",
+          "```sql\nSELECT departments.name, COUNT(objects.object_id) AS highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.department_id\nHAVING COUNT(objects.object_id) > 0;\n```"
+        ],
+        [
+          "met-15",
+          "```sql\nSELECT AVG(accession_year) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Costume Institute');\n```"
+        ],
+        [
+          "met-16",
+          "SELECT COUNT(*) FROM objects WHERE begin_year < 1000;"
+        ],
+        [
+          "met-17",
+          "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        ],
+        [
+          "met-18",
+          "SELECT COUNT(*) FROM objects WHERE classification_id = (SELECT classification_id FROM classifications WHERE name = 'Vases');"
+        ],
+        [
+          "met-19",
+          "SELECT classifications.name\nFROM classifications\nJOIN objects ON classifications.classification_id = objects.classification_id\nGROUP BY classifications.classification_id\nHAVING COUNT(objects.object_id) > 500;"
+        ],
+        [
+          "met-20",
+          "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        ],
+        [
+          "met-21",
+          "```sql\nSELECT COUNT(*) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art') \n  AND country = 'Egypt';\n```"
+        ],
+        [
+          "met-22",
+          "SELECT medium, COUNT(*) AS count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-23",
+          "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) AS num_artists\n  FROM object_artists\n  GROUP BY object_id\n) AS subquery\nWHERE num_artists > 10;"
+        ],
+        [
+          "met-24",
+          "SELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nGROUP BY artists.artist_id\nHAVING COUNT(object_artists.object_id) >= 20\nAND object_artists.role = 'Publisher';"
+        ],
+        [
+          "met-25",
+          "SELECT COUNT(*) FROM objects WHERE is_public_domain = 0;"
+        ],
+        [
+          "met-26",
+          "SELECT departments.name, COUNT(*) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.name\nORDER BY highlight_count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-27",
+          "SELECT COUNT(*) FROM objects WHERE object_id NOT IN (SELECT object_id FROM object_tags);"
+        ],
+        [
+          "met-28",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE accession_year > 2000;\n```"
+        ],
+        [
+          "met-29",
+          "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Swords'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Prints'\n);\n```"
+        ],
+        [
+          "met-30",
+          "```sql\nSELECT COUNT(DISTINCT object_artists.artist_id)\nFROM object_artists\nJOIN objects ON object_artists.object_id = objects.object_id\nJOIN departments ON objects.department_id = departments.department_id\nWHERE departments.name = 'Modern and Contemporary Art';\n```"
+        ]
+      ],
+      "accuracy": 0.6774193548387096,
+      "avg_tokens": 35.354838709677416,
+      "labels": {
+        "correct": 21,
+        "wrong": 10
+      },
+      "failures": [
+        {
+          "id": "met-03",
+          "question": "Which department holds the most objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(objects.object_id) AS num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-08",
+          "question": "How many artists are recorded as female?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        },
+        {
+          "id": "met-13",
+          "question": "Which artist is credited on the most objects?",
+          "label": "wrong",
+          "reply": "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-17",
+          "question": "What is the title of the object with the earliest recorded begin year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        },
+        {
+          "id": "met-20",
+          "question": "How many objects are tagged with both 'Men' and 'Women'?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        },
+        {
+          "id": "met-22",
+          "question": "Which medium is the most common among the highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT medium, COUNT(*) AS count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-23",
+          "question": "How many artists are credited on more than 10 objects?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) AS num_artists\n  FROM object_artists\n  GROUP BY object_id\n) AS subquery\nWHERE num_artists > 10;"
+        },
+        {
+          "id": "met-24",
+          "question": "List the names of artists who are credited as Publisher on at least 20 objects.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nGROUP BY artists.artist_id\nHAVING COUNT(object_artists.object_id) >= 20\nAND object_artists.role = 'Publisher';"
+        },
+        {
+          "id": "met-26",
+          "question": "Which department has the most highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(*) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.name\nORDER BY highlight_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-29",
+          "question": "List the departments that have objects classified as Swords but none classified as Prints.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Swords'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Prints'\n);\n```"
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "per_item": [
+        [
+          "met-00",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-01",
+          "correct",
+          13,
+          0
+        ],
+        [
+          "met-02",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-03",
+          "wrong",
+          44,
+          0
+        ],
+        [
+          "met-04",
+          "correct",
+          24,
+          0
+        ],
+        [
+          "met-05",
+          "correct",
+          27,
+          0
+        ],
+        [
+          "met-06",
+          "correct",
+          31,
+          0
+        ],
+        [
+          "met-07",
+          "correct",
+          10,
+          0
+        ],
+        [
+          "met-08",
+          "wrong",
+          12,
+          0
+        ],
+        [
+          "met-09",
+          "wrong",
+          37,
+          1
+        ],
+        [
+          "met-10",
+          "correct",
+          30,
+          1
+        ],
+        [
+          "met-11",
+          "correct",
+          18,
+          1
+        ],
+        [
+          "met-12",
+          "correct",
+          71,
+          1
+        ],
+        [
+          "met-13",
+          "wrong",
+          69,
+          0
+        ],
+        [
+          "met-14",
+          "correct",
+          58,
+          1
+        ],
+        [
+          "met-15",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "met-16",
+          "correct",
+          16,
+          0
+        ],
+        [
+          "met-17",
+          "wrong",
+          21,
+          1
+        ],
+        [
+          "met-18",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "met-19",
+          "correct",
+          41,
+          0
+        ],
+        [
+          "met-20",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "met-21",
+          "correct",
+          38,
+          1
+        ],
+        [
+          "met-22",
+          "wrong",
+          32,
+          0
+        ],
+        [
+          "met-23",
+          "wrong",
+          39,
+          0
+        ],
+        [
+          "met-24",
+          "correct",
+          53,
+          0
+        ],
+        [
+          "met-25",
+          "correct",
+          14,
+          0
+        ],
+        [
+          "met-26",
+          "wrong",
+          48,
+          0
+        ],
+        [
+          "met-27",
+          "correct",
+          19,
+          0
+        ],
+        [
+          "met-28",
+          "correct",
+          20,
+          1
+        ],
+        [
+          "met-29",
+          "wrong",
+          112,
+          1
+        ],
+        [
+          "met-30",
+          "correct",
+          51,
+          0
+        ]
+      ],
+      "replies": [
+        [
+          "met-00",
+          "SELECT COUNT(*) FROM objects;"
+        ],
+        [
+          "met-01",
+          "SELECT COUNT(*) FROM objects WHERE is_highlight = 1;"
+        ],
+        [
+          "met-02",
+          "SELECT COUNT(*) FROM departments;"
+        ],
+        [
+          "met-03",
+          "SELECT departments.name, COUNT(objects.object_id) AS num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-04",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art');"
+        ],
+        [
+          "met-05",
+          "SELECT name FROM departments WHERE (SELECT COUNT(*) FROM objects WHERE objects.department_id = departments.department_id) < 200;"
+        ],
+        [
+          "met-06",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Photographs') AND is_public_domain = 1;"
+        ],
+        [
+          "met-07",
+          "SELECT MIN(accession_year) FROM objects;"
+        ],
+        [
+          "met-08",
+          "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        ],
+        [
+          "met-09",
+          "```sql\nSELECT object_number\nFROM objects\nWHERE is_highlight = 1 AND department_id = (SELECT department_id FROM departments WHERE name = 'Arms and Armor');\n```"
+        ],
+        [
+          "met-10",
+          "```sql\nSELECT tag, COUNT(*) as count\nFROM object_tags\nGROUP BY tag\nORDER BY count DESC\nLIMIT 3;\n```"
+        ],
+        [
+          "met-11",
+          "```sql\nSELECT COUNT(*) FROM object_tags WHERE tag = 'Birds';\n```"
+        ],
+        [
+          "met-12",
+          "```sql\nSELECT DISTINCT a.display_name\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nJOIN object_tags ot ON o.object_id = ot.object_id\nWHERE a.nationality = 'Japanese' AND ot.tag = 'Flowers';\n```"
+        ],
+        [
+          "met-13",
+          "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-14",
+          "```sql\nSELECT departments.name, COUNT(objects.object_id) AS num_highlights\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.department_id\nHAVING COUNT(objects.object_id) > 0;\n```"
+        ],
+        [
+          "met-15",
+          "```sql\nSELECT AVG(accession_year) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Costume Institute');\n```"
+        ],
+        [
+          "met-16",
+          "SELECT COUNT(*) FROM objects WHERE begin_year < 1000;"
+        ],
+        [
+          "met-17",
+          "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        ],
+        [
+          "met-18",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE classification_id = (SELECT classification_id FROM classifications WHERE name = 'Vases');\n```"
+        ],
+        [
+          "met-19",
+          "SELECT classifications.name\nFROM classifications\nJOIN objects ON classifications.classification_id = objects.classification_id\nGROUP BY classifications.classification_id\nHAVING COUNT(objects.object_id) > 500;"
+        ],
+        [
+          "met-20",
+          "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        ],
+        [
+          "met-21",
+          "```sql\nSELECT COUNT(*) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art') \n  AND country = 'Egypt';\n```"
+        ],
+        [
+          "met-22",
+          "SELECT medium, COUNT(*) as count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-23",
+          "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) as count\n  FROM object_artists\n  GROUP BY object_id\n) AS sub\nWHERE count > 10;"
+        ],
+        [
+          "met-24",
+          "SELECT DISTINCT a.display_name\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nWHERE oa.role = 'Publisher'\nGROUP BY a.artist_id\nHAVING COUNT(DISTINCT oa.object_id) >= 20;"
+        ],
+        [
+          "met-25",
+          "SELECT COUNT(*) FROM objects WHERE is_public_domain = 0;"
+        ],
+        [
+          "met-26",
+          "SELECT departments.name, COUNT(*) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.name\nORDER BY highlight_count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-27",
+          "SELECT COUNT(*) FROM objects WHERE object_id NOT IN (SELECT object_id FROM object_tags);"
+        ],
+        [
+          "met-28",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE accession_year > 2000;\n```"
+        ],
+        [
+          "met-29",
+          "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Swords'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Prints'\n);\n```"
+        ],
+        [
+          "met-30",
+          "SELECT COUNT(DISTINCT object_artists.artist_id)\nFROM object_artists\nJOIN objects ON object_artists.object_id = objects.object_id\nJOIN departments ON objects.department_id = departments.department_id\nWHERE departments.name = 'Modern and Contemporary Art';"
+        ]
+      ],
+      "accuracy": 0.6774193548387096,
+      "avg_tokens": 34.83870967741935,
+      "labels": {
+        "correct": 21,
+        "wrong": 10
+      },
+      "failures": [
+        {
+          "id": "met-03",
+          "question": "Which department holds the most objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(objects.object_id) AS num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-08",
+          "question": "How many artists are recorded as female?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        },
+        {
+          "id": "met-09",
+          "question": "List the titles of the highlight objects in the Arms and Armor department.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT object_number\nFROM objects\nWHERE is_highlight = 1 AND department_id = (SELECT department_id FROM departments WHERE name = 'Arms and Armor');\n```"
+        },
+        {
+          "id": "met-13",
+          "question": "Which artist is credited on the most objects?",
+          "label": "wrong",
+          "reply": "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-17",
+          "question": "What is the title of the object with the earliest recorded begin year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        },
+        {
+          "id": "met-20",
+          "question": "How many objects are tagged with both 'Men' and 'Women'?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        },
+        {
+          "id": "met-22",
+          "question": "Which medium is the most common among the highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT medium, COUNT(*) as count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-23",
+          "question": "How many artists are credited on more than 10 objects?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) as count\n  FROM object_artists\n  GROUP BY object_id\n) AS sub\nWHERE count > 10;"
+        },
+        {
+          "id": "met-26",
+          "question": "Which department has the most highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(*) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.name\nORDER BY highlight_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-29",
+          "question": "List the departments that have objects classified as Swords but none classified as Prints.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Swords'\n)\nAND NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n      AND c.name = 'Prints'\n);\n```"
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "per_item": [
+        [
+          "met-00",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-01",
+          "correct",
+          13,
+          0
+        ],
+        [
+          "met-02",
+          "correct",
+          7,
+          0
+        ],
+        [
+          "met-03",
+          "wrong",
+          44,
+          0
+        ],
+        [
+          "met-04",
+          "correct",
+          24,
+          0
+        ],
+        [
+          "met-05",
+          "correct",
+          27,
+          0
+        ],
+        [
+          "met-06",
+          "correct",
+          31,
+          0
+        ],
+        [
+          "met-07",
+          "correct",
+          10,
+          0
+        ],
+        [
+          "met-08",
+          "wrong",
+          12,
+          0
+        ],
+        [
+          "met-09",
+          "correct",
+          41,
+          1
+        ],
+        [
+          "met-10",
+          "correct",
+          30,
+          1
+        ],
+        [
+          "met-11",
+          "correct",
+          18,
+          1
+        ],
+        [
+          "met-12",
+          "correct",
+          74,
+          1
+        ],
+        [
+          "met-13",
+          "wrong",
+          69,
+          0
+        ],
+        [
+          "met-14",
+          "correct",
+          54,
+          0
+        ],
+        [
+          "met-15",
+          "correct",
+          33,
+          1
+        ],
+        [
+          "met-16",
+          "correct",
+          16,
+          0
+        ],
+        [
+          "met-17",
+          "wrong",
+          21,
+          1
+        ],
+        [
+          "met-18",
+          "correct",
+          27,
+          1
+        ],
+        [
+          "met-19",
+          "correct",
+          41,
+          0
+        ],
+        [
+          "met-20",
+          "wrong",
+          58,
+          1
+        ],
+        [
+          "met-21",
+          "correct",
+          38,
+          1
+        ],
+        [
+          "met-22",
+          "wrong",
+          32,
+          0
+        ],
+        [
+          "met-23",
+          "wrong",
+          40,
+          0
+        ],
+        [
+          "met-24",
+          "wrong",
+          54,
+          0
+        ],
+        [
+          "met-25",
+          "correct",
+          14,
+          0
+        ],
+        [
+          "met-26",
+          "wrong",
+          52,
+          0
+        ],
+        [
+          "met-27",
+          "correct",
+          19,
+          0
+        ],
+        [
+          "met-28",
+          "correct",
+          20,
+          1
+        ],
+        [
+          "met-29",
+          "wrong",
+          112,
+          1
+        ],
+        [
+          "met-30",
+          "correct",
+          51,
+          0
+        ]
+      ],
+      "replies": [
+        [
+          "met-00",
+          "SELECT COUNT(*) FROM objects;"
+        ],
+        [
+          "met-01",
+          "SELECT COUNT(*) FROM objects WHERE is_highlight = 1;"
+        ],
+        [
+          "met-02",
+          "SELECT COUNT(*) FROM departments;"
+        ],
+        [
+          "met-03",
+          "SELECT departments.name, COUNT(objects.object_id) as num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-04",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art');"
+        ],
+        [
+          "met-05",
+          "SELECT name FROM departments WHERE (SELECT COUNT(*) FROM objects WHERE objects.department_id = departments.department_id) < 200;"
+        ],
+        [
+          "met-06",
+          "SELECT COUNT(*) FROM objects WHERE department_id = (SELECT department_id FROM departments WHERE name = 'Photographs') AND is_public_domain = 1;"
+        ],
+        [
+          "met-07",
+          "SELECT MIN(accession_year) FROM objects;"
+        ],
+        [
+          "met-08",
+          "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        ],
+        [
+          "met-09",
+          "```sql\nSELECT objects.title\nFROM objects\nJOIN departments ON objects.department_id = departments.department_id\nWHERE departments.name = 'Arms and Armor' AND objects.is_highlight = 1;\n```"
+        ],
+        [
+          "met-10",
+          "```sql\nSELECT tag, COUNT(*) as count\nFROM object_tags\nGROUP BY tag\nORDER BY count DESC\nLIMIT 3;\n```"
+        ],
+        [
+          "met-11",
+          "```sql\nSELECT COUNT(*) FROM object_tags WHERE tag = 'Birds';\n```"
+        ],
+        [
+          "met-12",
+          "```sql\nSELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nJOIN objects ON object_artists.object_id = objects.object_id\nJOIN object_tags ON objects.object_id = object_tags.object_id\nWHERE artists.nationality = 'Japanese'\n  AND object_tags.tag = 'Flowers';\n```"
+        ],
+        [
+          "met-13",
+          "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        ],
+        [
+          "met-14",
+          "SELECT departments.name, COUNT(objects.object_id) AS num_highlights\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.department_id\nHAVING COUNT(objects.object_id) > 0;"
+        ],
+        [
+          "met-15",
+          "```sql\nSELECT AVG(accession_year) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Costume Institute');\n```"
+        ],
+        [
+          "met-16",
+          "SELECT COUNT(*) FROM objects WHERE begin_year < 1000;"
+        ],
+        [
+          "met-17",
+          "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        ],
+        [
+          "met-18",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE classification_id = (SELECT classification_id FROM classifications WHERE name = 'Vases');\n```"
+        ],
+        [
+          "met-19",
+          "SELECT classifications.name\nFROM classifications\nJOIN objects ON classifications.classification_id = objects.classification_id\nGROUP BY classifications.classification_id\nHAVING COUNT(objects.object_id) > 500;"
+        ],
+        [
+          "met-20",
+          "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        ],
+        [
+          "met-21",
+          "```sql\nSELECT COUNT(*) \nFROM objects \nWHERE department_id = (SELECT department_id FROM departments WHERE name = 'Egyptian Art') \n  AND country = 'Egypt';\n```"
+        ],
+        [
+          "met-22",
+          "SELECT medium, COUNT(*) as count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-23",
+          "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) as count\n  FROM object_artists\n  GROUP BY object_id\n) AS subquery\nWHERE count > 10;"
+        ],
+        [
+          "met-24",
+          "SELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nGROUP BY artists.artist_id\nHAVING COUNT(object_artists.object_id) >= 20\nAND object_artists.role = 'Publisher';"
+        ],
+        [
+          "met-25",
+          "SELECT COUNT(*) FROM objects WHERE is_public_domain = 0;"
+        ],
+        [
+          "met-26",
+          "SELECT departments.name, COUNT(objects.object_id) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.department_id\nORDER BY highlight_count DESC\nLIMIT 1;"
+        ],
+        [
+          "met-27",
+          "SELECT COUNT(*) FROM objects WHERE object_id NOT IN (SELECT object_id FROM object_tags);"
+        ],
+        [
+          "met-28",
+          "```sql\nSELECT COUNT(*) FROM objects WHERE accession_year > 2000;\n```"
+        ],
+        [
+          "met-29",
+          "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n    AND c.name = 'Swords'\n)\nAND EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n    AND c.name = 'Prints'\n);\n```"
+        ],
+        [
+          "met-30",
+          "SELECT COUNT(DISTINCT object_artists.artist_id)\nFROM object_artists\nJOIN objects ON object_artists.object_id = objects.object_id\nJOIN departments ON objects.department_id = departments.department_id\nWHERE departments.name = 'Modern and Contemporary Art';"
+        ]
+      ],
+      "accuracy": 0.6774193548387096,
+      "avg_tokens": 35.12903225806452,
+      "labels": {
+        "correct": 21,
+        "wrong": 10
+      },
+      "failures": [
+        {
+          "id": "met-03",
+          "question": "Which department holds the most objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(objects.object_id) as num_objects\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nGROUP BY departments.department_id\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-08",
+          "question": "How many artists are recorded as female?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM artists WHERE gender = 'female';"
+        },
+        {
+          "id": "met-13",
+          "question": "Which artist is credited on the most objects?",
+          "label": "wrong",
+          "reply": "SELECT a.artist_id, a.display_name, COUNT(o.object_id) as num_objects\nFROM artists a\nJOIN object_artists oa ON a.artist_id = oa.artist_id\nJOIN objects o ON oa.object_id = o.object_id\nGROUP BY a.artist_id, a.display_name\nORDER BY num_objects DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-17",
+          "question": "What is the title of the object with the earliest recorded begin year?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT title\nFROM objects\nORDER BY begin_year ASC\nLIMIT 1;\n```"
+        },
+        {
+          "id": "met-20",
+          "question": "How many objects are tagged with both 'Men' and 'Women'?",
+          "label": "wrong",
+          "reply": "```sql\nSELECT COUNT(*) \nFROM object_tags \nWHERE object_id IN (\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Men'\n    INTERSECT\n    SELECT object_id \n    FROM object_tags \n    WHERE tag = 'Women'\n);\n```"
+        },
+        {
+          "id": "met-22",
+          "question": "Which medium is the most common among the highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT medium, COUNT(*) as count\nFROM objects\nWHERE is_highlight = 1\nGROUP BY medium\nORDER BY count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-23",
+          "question": "How many artists are credited on more than 10 objects?",
+          "label": "wrong",
+          "reply": "SELECT COUNT(*) FROM (\n  SELECT object_id, COUNT(*) as count\n  FROM object_artists\n  GROUP BY object_id\n) AS subquery\nWHERE count > 10;"
+        },
+        {
+          "id": "met-24",
+          "question": "List the names of artists who are credited as Publisher on at least 20 objects.",
+          "label": "wrong",
+          "reply": "SELECT DISTINCT artists.display_name\nFROM artists\nJOIN object_artists ON artists.artist_id = object_artists.artist_id\nGROUP BY artists.artist_id\nHAVING COUNT(object_artists.object_id) >= 20\nAND object_artists.role = 'Publisher';"
+        },
+        {
+          "id": "met-26",
+          "question": "Which department has the most highlight objects?",
+          "label": "wrong",
+          "reply": "SELECT departments.name, COUNT(objects.object_id) as highlight_count\nFROM departments\nJOIN objects ON departments.department_id = objects.department_id\nWHERE objects.is_highlight = 1\nGROUP BY departments.department_id\nORDER BY highlight_count DESC\nLIMIT 1;"
+        },
+        {
+          "id": "met-29",
+          "question": "List the departments that have objects classified as Swords but none classified as Prints.",
+          "label": "wrong",
+          "reply": "```sql\nSELECT DISTINCT d.department_id\nFROM departments d\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n    AND c.name = 'Swords'\n)\nAND EXISTS (\n    SELECT 1\n    FROM objects o\n    JOIN classifications c ON o.classification_id = c.classification_id\n    WHERE o.department_id = d.department_id\n    AND c.name = 'Prints'\n);\n```"
+        }
+      ]
+    }
+  ]
+}
