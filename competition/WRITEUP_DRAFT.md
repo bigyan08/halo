@@ -43,7 +43,7 @@ The GRPO reward is 1.0 if the query runs read-only and returns the same rows as 
 
 The old reward paid full credit for these, so training would have taught the model that skipping a join is fine. The fix: an answer gets 1.0 only if it also matches on both copies, otherwise 0.1. Tests for the fix are in `sqlrl/test_reward.py`.
 
-Across models, the share of correct answers that were lucky fell from 4.6% (base) to 3.3% (SFT) to 1.4% (after GRPO) and 1.8% (final). Caveat: the copies we use to measure this are the same kind that set the reward, so the final number is partly in-sample. We tried to get the independent test-suite databases of Zhong et al. (2020) but their only download, a Google Drive file, was over its quota on Dec 5. [update if it worked]
+Across models, the share of correct answers that were lucky fell from 4.6% (base) to 3.3% (SFT) to 1.4% (after GRPO) and 1.8% (final). Caveat: the copies we use to measure this are the same kind that set the reward, so the final number is partly in-sample. As an independent check we scored the same saved answers with the official test-suite scorer of Zhong et al. (2020), which runs each query on many generated copies of each database and accepts any column order: base 0.615, SFT 0.677, GRPO 0.710, final 0.725 (3 seeds, our 961 questions). That is +11.0 points from base to final, so the gain does not depend on our own grader. The scorer's numbers are lower than our strict ones because its test databases catch more lucky answers; they are not comparable to numbers published on all 1,034 questions.
 
 ## Training
 

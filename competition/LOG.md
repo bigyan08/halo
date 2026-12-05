@@ -279,3 +279,6 @@ What ran, command, seed, result, next step.
   Base: 0.651 / 0.938 / 0.793 / 0.625 / 0.916 / 0.900 / 0.880.
   Pre-registered rule applied: candidates with Spider >= 0.742 and fresh >= 0.98 are a=0.9 and a=0.8; a=0.8 has the highest IFEval (0.769, +2.6 over a=1.0, rule needs +2.0), so the rule picks a=0.8.
   Caveats: IFEval has 541 prompts (standard error about 1.8 points), so +2.6 is a small difference; Spider dev -0.5 vs final is inside the noise. Not yet adopted: it changes the submitted model, the reproduce script and every number in the writeup.
+- Official test-suite scorer (Zhong et al. 2020; databases from the Drive file, which downloaded on the Dec 5 retry; scorer taoyds/test-suite-sql-eval, --etype exec, accepts any column order) on the saved replies, our 961 questions, 3 seeds. Command: `python sqlrl/test_suite_eval.py RESULT.json --repo data/ts_eval/repo --db data/ts_db/database`
+  base 0.615 (0.614/0.617/0.614), SFT 0.677, GRPO r1 0.710, final 0.725 (0.730/0.728/0.717). Base to final +11.0 points. Our own strict grader: 0.651 / 0.687 / 0.740 / 0.752. The scorer was sanity-checked first (gold as prediction 1.000, "SELECT 1" 0.000).
+  Note: my first run read the "easy" column (0.894) instead of "all"; caught by the sanity check before any number was recorded elsewhere.
