@@ -52,7 +52,7 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
 def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False) -> dict:
+             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6) -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
     general = sets == "general"
@@ -87,7 +87,7 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
             for name in sets.split(","):
                 res = f"/tmp/{alias}_{name}.json"
                 cmd = ["python3", "/sqlrl/run_eval.py", "--items", SETS[name], "--model", model_name, "--base-url",
-                       "http://localhost:8000/v1", "--workers", "64", "--out", res]
+                       "http://localhost:8000/v1", "--workers", "64", "--out", res, "--temperature", str(temperature)]
                 if no_think:
                     cmd.append("--no-think")
                 if save_replies:
@@ -112,8 +112,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
 
 @app.local_entrypoint()
 def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False) -> None:
-    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies)
+         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6) -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies, temperature)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():
