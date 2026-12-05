@@ -292,3 +292,9 @@ What ran, command, seed, result, next step.
   What was scored (partial, not a result): clean 0 of 7 flagged, lucky 2 of 8 flagged. Far too few rows to say anything. Credits used: not known (the failed requests may not be billed; check the dashboard).
   Next: ask #support-whitecircle what the project's event limit is and whether it can be raised, then rerun the 40 rows; only then scale to a few hundred.
 - White Circle dropped (Dec 5, user decision): the project's event rate limit rejected most scoring requests, other participants report the same, and the organizers had not answered. The pilot tooling (policies file, audit rows, launcher) is removed from the working tree; it is in git history at commit df5cf8b3. White Circle is NOT claimed in submission.yaml `partner_tracks` or in the writeup's Platforms used, because nothing from it is part of the result.
+
+## Full reproduction finished (2026-12-05)
+- Command: `modal run --detach competition/modal_reproduce.py` (runs `bash competition/reproduce.sh` on one H100, public Halo image, released-format data).
+- Result: exit code 0, 6,159 s (102.7 min). Stage ends: SFT+merge 989 s, GRPO+merge 5,843 s, RFT SFT+merge 6,159 s.
+- Output: /mnt/halo/models/repro-final-merged. Eval: `modal run competition/modal_eval.py --model /mnt/halo/models/repro-final-merged --label repro_final` (running; compare with 0.752).
+- Matched-steps Spider-only ablation started in parallel: `modal run --detach competition/modal_train_sft.py --config sft_qwen3_4b_sql_spider_only.yaml --overrides "--num_train_epochs=3.8 --output_dir=/mnt/halo/checkpoints/sft-spider-only-matched"` (same recipe and seed, about 200 steps like the full SFT).

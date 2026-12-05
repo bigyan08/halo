@@ -43,3 +43,6 @@ Nebius total so far: about 9.3 of the 25 cap.
 - Blend sweep (Dec 5): one CPU job (4 cores, 48 GB, a few minutes) to write 4 blended models, then 8 H100 eval jobs (4 x Spider dev + fresh with replies, 4 x general check). Estimate about $4 to $5; check the Modal dashboard.
 - Full reproduction run (started Dec 5): one H100, hard cap 10,800 s (about $11.9), expected about 2 h (about $8). Actual: to be filled in.
 - White Circle pilot (Dec 5): about 5 short CPU jobs on Modal (cents). White Circle credits used: unknown, to be read from the dashboard (user).
+
+## Reproduction, actual (2026-12-05)
+6,159 s on one H100 at $3.95/h = about $6.76 (estimate was $8). Reproduction eval about $0.5 and matched ablation (train about 17 min plus eval) about $1.5 are estimates until the dashboard is checked.
