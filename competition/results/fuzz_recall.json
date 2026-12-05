@@ -1,0 +1,96 @@
+{
+ "mutants_generated": 2115,
+ "by_mutation": {
+  "ALL": {
+   "mutants_matching_real_db": 1252,
+   "truly_wrong": 432,
+   "recall": 0.06018518518518518,
+   "equivalent": 820,
+   "false_reject": 0.05853658536585366
+  },
+  "add_distinct": {
+   "mutants_matching_real_db": 825,
+   "truly_wrong": 271,
+   "recall": 0.02952029520295203,
+   "equivalent": 554,
+   "false_reject": 0.0
+  },
+  "and_to_or": {
+   "mutants_matching_real_db": 5,
+   "truly_wrong": 5,
+   "recall": 0.0,
+   "equivalent": 0,
+   "false_reject": null
+  },
+  "count_distinct": {
+   "mutants_matching_real_db": 4,
+   "truly_wrong": 4,
+   "recall": 0.0,
+   "equivalent": 0,
+   "false_reject": null
+  },
+  "drop_distinct": {
+   "mutants_matching_real_db": 12,
+   "truly_wrong": 8,
+   "recall": 0.0,
+   "equivalent": 4,
+   "false_reject": 0.0
+  },
+  "drop_last_condition": {
+   "mutants_matching_real_db": 6,
+   "truly_wrong": 4,
+   "recall": 0.0,
+   "equivalent": 2,
+   "false_reject": 0.0
+  },
+  "join_to_left": {
+   "mutants_matching_real_db": 304,
+   "truly_wrong": 62,
+   "recall": 0.1774193548387097,
+   "equivalent": 242,
+   "false_reject": 0.19008264462809918
+  },
+  "limit_plus": {
+   "mutants_matching_real_db": 4,
+   "truly_wrong": 0,
+   "recall": null,
+   "equivalent": 4,
+   "false_reject": 0.0
+  },
+  "loose_to_strict": {
+   "mutants_matching_real_db": 3,
+   "truly_wrong": 3,
+   "recall": 0.0,
+   "equivalent": 0,
+   "false_reject": null
+  },
+  "max_to_min": {
+   "mutants_matching_real_db": 5,
+   "truly_wrong": 1,
+   "recall": 0.0,
+   "equivalent": 4,
+   "false_reject": 0.0
+  },
+  "order_flip": {
+   "mutants_matching_real_db": 4,
+   "truly_wrong": 4,
+   "recall": 0.5,
+   "equivalent": 0,
+   "false_reject": null
+  },
+  "strict_to_loose": {
+   "mutants_matching_real_db": 71,
+   "truly_wrong": 63,
+   "recall": 0.047619047619047616,
+   "equivalent": 8,
+   "false_reject": 0.25
+  },
+  "sum_to_avg": {
+   "mutants_matching_real_db": 9,
+   "truly_wrong": 7,
+   "recall": 0.2857142857142857,
+   "equivalent": 2,
+   "false_reject": 0.0
+  }
+ }
+}
