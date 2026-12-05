@@ -244,3 +244,8 @@ What ran, command, seed, result, next step.
   needs a visible "Built with MiniMax M3" and a one-time notice to MiniMax under $20M revenue, nothing about outputs or datasets (we used it only as a verifier;
   no rows came from it). Nebius Token Factory terms (current) could not be read; the archived Aug 2025 terms allow Nebius to use inputs and outputs to train
   speculative-decoding models unless zero data retention is on. We do not know if ZDR was on. Still open: origin and license of ice_hockey_draft (not found by name).
+- Reproduce path written, NOT yet tested: competition/reproduce.sh (public Halo image, one H100): SFT -> merge -> offline GRPO -> merge -> rejection-sampling SFT -> merge,
+  reading the released data (sft/train.jsonl, grpo/r1_fuzzed/groups.jsonl, rft/train.jsonl) from DATA_REPO (Hugging Face) or DATA_DIR; configs keep our /mnt/halo paths and the
+  script rewrites them to $WORK. Faithful run: GRPO 941-step schedule with checkpoint-640 kept (--save_total_limit=40), about 85 min; whole chain about 2 h (retraining is exempt from the 30-min limit).
+  Smoke test (2 steps per stage): `modal run competition/modal_reproduce_test.py` (about 12 min, about $0.8; asks first).
+  Note: GRPO groups and rejection-sampling rows were sampled from OUR models, so a retrain sees slightly different models than the data was made with (offline data, accepted).
