@@ -3,17 +3,19 @@
   python analyze_results.py bootstrap A.json B.json   # paired bootstrap over items, seeds averaged per item
   python analyze_results.py ramble RESULT.json        # taxonomy of the stored failures that ramble, and first-block check
   python analyze_results.py robust RESULT.json FUZZ_DIR  # accuracy that must also hold on row-deleted copies; needs saved replies
+  python analyze_results.py colorder RESULT.json       # accuracy when a different column order also counts (as the official test-suite scorer does)
 Needs per_item in the result files (runs made after run_eval.py stored it) for bootstrap; ramble reads the stored failures.
 """
 import json
 import random
+from itertools import permutations
 from multiprocessing import Pool
 import re
 import sys
 from collections import Counter, defaultdict
 
 from fuzz import make_fuzzed_copies
-from reward import CORRECT, RAMBLE_CHARS, grade
+from reward import CORRECT, RAMBLE_CHARS, WRONG, _norm_rows, extract_sql, grade, run_sql
 from run_eval import load_items
 
 SPIDER_DEV = "../../data/sqlrl/spider_dev/items.jsonl"
@@ -62,6 +64,30 @@ def ramble(path):
     print(f"stored failures {len(failures)}, rambling {rambling}, {dict(kinds)}, first block alone correct: {first_block_right}")
 
 
+def same_up_to_column_order(db_path, reply, gold_sql, max_cols=5):
+    """True if the answer equals the gold result after permuting its columns (same row-order rule as grade)."""
+    pred_rows, gold_rows = run_sql(db_path, extract_sql(reply)), run_sql(db_path, gold_sql)
+    if not pred_rows or not gold_rows or len(pred_rows[0]) != len(gold_rows[0]) or len(pred_rows[0]) > max_cols:
+        return False
+    ordered = "order by" in gold_sql.lower()
+    gold = _norm_rows(gold_rows, ordered)
+    return any(_norm_rows([tuple(row[i] for i in perm) for row in pred_rows], ordered) == gold
+               for perm in permutations(range(len(pred_rows[0]))))
+
+
+def colorder(path):
+    items = {it["id"]: it for it in load_items(SPIDER_DEV)}
+    plain, loose = [], []
+    for run in json.load(open(path))["runs"]:
+        labels = [(items[i], reply, grade(items[i]["db_path"], reply, items[i]["gold_sql"])) for i, reply in run["replies"]]
+        correct = sum(label == CORRECT for _, _, label in labels)
+        rescued = sum(label == WRONG and same_up_to_column_order(it["db_path"], reply, it["gold_sql"]) for it, reply, label in labels)
+        plain.append(correct / len(labels))
+        loose.append((correct + rescued) / len(labels))
+    print(f"strict {sum(plain) / len(plain):.3f}  column order ignored {sum(loose) / len(loose):.3f}  "
+          f"(per seed strict {[round(x, 3) for x in plain]}, loose {[round(x, 3) for x in loose]})")
+
+
 _fuzz = {}
 
 
@@ -92,4 +118,4 @@ def robust(path, fuzz_dir):
 
 
 if __name__ == "__main__":
-    {"bootstrap": bootstrap, "ramble": ramble, "robust": robust}[sys.argv[1]](*sys.argv[2:])
+    {"bootstrap": bootstrap, "ramble": ramble, "robust": robust, "colorder": colorder}[sys.argv[1]](*sys.argv[2:])

@@ -63,6 +63,10 @@ Step 3 (what worked): rejection-sampling SFT on 3,441 rows, which are the GRPO m
 - On our generated databases the weak kinds for the base model were INTERSECT, EXCEPT and group-by-having-sum questions.
 - On a real database (below), the typical error is an id column: `height` and `weight` hold ids into `height_info` and `weight_info`, and the model compares the id or treats `weight` as kilograms.
 
+Error audit of the final model (2,883 answers): 117 are execution errors (66 missing column or table, 31 syntax or incomplete, 14 ambiguous column) and 594 run but are wrong. We read a random 45 of the 594 (one reader, one pass, so treat the shares as rough): 6 differ only in column order, 8 use a wrong value literal (`'Cat'` for `'cat'`, `'Left'` for `'L'`), 10 are quirks or ambiguity in Spider's gold query ("greater than any country" with `min`, a case-sensitive `!=` on a lower-cased literal), 3 lack a DISTINCT, 2 are LIMIT-with-ties, and 16 (36%) are real model mistakes such as the wrong table, column or join.
+
+Column order matters for the score. Our grader requires the columns in the gold order; the official test-suite scorer accepts any column order. Ignoring order, accuracy is 0.696 for base, 0.725 for SFT, 0.770 after GRPO and 0.786 for the final model, against 0.651, 0.687, 0.740 and 0.752 under our strict grader. We kept the strict one as the headline because it was fixed before we saw results. Base to final is +10.1 points strict and +9.0 with column order ignored, so a small part of the gain is learning Spider's column-order habit.
+
 ## Did it break anything else?
 
 General check, greedy decoding, no SQL prompt (samples: IFEval 541 prompts, MMLU 400, GSM8K 250, BFCL simple 100):

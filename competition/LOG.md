@@ -259,3 +259,14 @@ What ran, command, seed, result, next step.
   Official test-suite databases: Drive still says "Quota exceeded" on Dec 5, second try.
 - Writeup draft: competition/WRITEUP_DRAFT.md (placeholders in [brackets] for links, the hockey database license, the official test-suite check). General check vs BASE (not just SFT):
   IFEval 0.793 -> 0.743 (-5.0), MMLU 0.625 -> 0.613, GSM8K off 0.916 -> 0.908, on 0.900 -> 0.872, BFCL 0.880 -> 0.900; manifest notes and the draft now say instruction following dropped five points.
+- Error audit of the final model (free, offline; `python sqlrl/analyze_results.py colorder FILE`; sample read by the assistant, not a human, 45 of 594 wrong answers, seed 1, so wide uncertainty):
+  Execution errors (117 of 2,883): no such column/table 66, syntax/incomplete 31, ambiguous column 14, other 6.
+  Wrong-but-runs, sample of 45: only the column order differs 6 (13%), value literal wrong (case 'Cat' vs 'cat', 'Left' vs 'L', 'Masters' vs 'Master', 'United States' vs a join) 8 (18%),
+  gold quirk or ambiguous wording ("greater than any country": gold uses min, case-sensitive != on a lower-cased literal, count(*) vs count(distinct)) 10 (22%),
+  missing DISTINCT 3 (7%), LIMIT 1 vs ties 2 (4%), genuine model errors (wrong table/column/join, invented value) 16 (36%).
+  COLUMN ORDER: the official test-suite scorer (taoyds exec_eval.py) searches column permutations; our grade() does not. Accuracy with column order ignored (3 seeds):
+  base 0.651 -> 0.696, SFT 0.687 -> 0.725, GRPO r1 0.740 -> 0.770, final 0.752 -> 0.786. Base to final: +10.1 strict, +9.0 with order ignored, so a small part of our gain is learning Spider's column-order habit.
+  Decision: keep the strict grader as the headline (conservative, fixed before results), report the order-insensitive number next to it, and say why.
+- PRE-REGISTERED RULE for the weight-interpolation sweep (written before any result): blend W(a) = base + a * (final - base) for a in {0.9, 0.8, 0.7, 0.5}; per model run Spider dev (3 seeds, strict),
+  fresh_s1000 and the general check. Candidates = a with Spider dev >= 0.742 (within 1.0 point of a=1.0 at 0.752) and fresh >= 0.98. Among candidates take the highest IFEval; if none beats a=1.0's IFEval (0.743)
+  by at least 2.0 points, keep a=1.0 and report the sweep as a negative result. Whatever is chosen is the submitted model.
