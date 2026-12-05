@@ -77,6 +77,7 @@ def run_seed(args, client, items, seed):
     return {
         "seed": seed,
         "per_item": per_item,  # [id, label, completion tokens, number of fenced blocks]
+        **({"replies": [[it["id"], rep] for it, (_, _, rep) in zip(items, results)]} if args.save_replies else {}),
         "accuracy": labels.count(CORRECT) / len(items),
         "avg_tokens": statistics.mean(r[1] for r in results),
         "labels": dict(Counter(labels)),
@@ -95,6 +96,7 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="only the first N items (0 = all)")
+    ap.add_argument("--save-replies", action="store_true", help="keep every reply in the result file (large)")
     ap.add_argument("--no-think", action="store_true")
     ap.add_argument("--out", default="eval_result.json")
     args = ap.parse_args()

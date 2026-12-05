@@ -2,14 +2,17 @@
 
   python analyze_results.py bootstrap A.json B.json   # paired bootstrap over items, seeds averaged per item
   python analyze_results.py ramble RESULT.json        # taxonomy of the stored failures that ramble, and first-block check
+  python analyze_results.py robust RESULT.json FUZZ_DIR  # accuracy that must also hold on row-deleted copies; needs saved replies
 Needs per_item in the result files (runs made after run_eval.py stored it) for bootstrap; ramble reads the stored failures.
 """
 import json
 import random
+from multiprocessing import Pool
 import re
 import sys
 from collections import Counter, defaultdict
 
+from fuzz import make_fuzzed_copies
 from reward import CORRECT, RAMBLE_CHARS, grade
 from run_eval import load_items
 
@@ -59,5 +62,34 @@ def ramble(path):
     print(f"stored failures {len(failures)}, rambling {rambling}, {dict(kinds)}, first block alone correct: {first_block_right}")
 
 
+_fuzz = {}
+
+
+def init_fuzz(fuzz_by_db):
+    _fuzz.update(fuzz_by_db)
+
+
+def is_robust(job):
+    db_path, reply, gold_sql = job
+    return all(grade(f, reply, gold_sql) == CORRECT for f in _fuzz[db_path])
+
+
+def robust(path, fuzz_dir):
+    """Per seed: plain accuracy, accuracy that must also match on every row-deleted copy, and the share of correct answers lost."""
+    items = {it["id"]: it for it in load_items(SPIDER_DEV)}
+    fuzz_by_db = {db: make_fuzzed_copies(db, fuzz_dir) for db in sorted({it["db_path"] for it in items.values()})}
+    plain, strict = [], []
+    with Pool(8, initializer=init_fuzz, initargs=(fuzz_by_db,)) as pool:
+        for run in json.load(open(path))["runs"]:
+            rows = [(items[i], reply) for i, reply in run["replies"]]
+            correct = [(it, reply) for it, reply in rows if grade(it["db_path"], reply, it["gold_sql"]) == CORRECT]
+            kept = pool.map(is_robust, [(it["db_path"], reply, it["gold_sql"]) for it, reply in correct], chunksize=32)
+            plain.append(len(correct) / len(rows))
+            strict.append(sum(kept) / len(rows))
+    mean = lambda v: sum(v) / len(v)
+    print(f"plain {mean(plain):.3f}  robust {mean(strict):.3f}  lucky share of correct answers {1 - mean(strict) / mean(plain):.1%}  "
+          f"(per seed plain {[round(x, 3) for x in plain]}, robust {[round(x, 3) for x in strict]})")
+
+
 if __name__ == "__main__":
-    {"bootstrap": bootstrap, "ramble": ramble}[sys.argv[1]](*sys.argv[2:])
+    {"bootstrap": bootstrap, "ramble": ramble, "robust": robust}[sys.argv[1]](*sys.argv[2:])

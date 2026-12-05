@@ -214,3 +214,11 @@ What ran, command, seed, result, next step.
   Official test-suite eval: repo cloned (data/ts_eval/repo) but the distilled test-suite databases are only on Google Drive and Drive says "Quota exceeded"
   (gdown and direct download both failed on Dec 5). Retry later. Also needs all 961 replies per model, and results files keep replies only for failures:
   a rerun with replies saved is needed (about $0.4 per server, GPU).
+- Replies-saved rerun (`--save-replies`; Spider dev only; files in data/sqlrl/results/rep_a_*.json (Qwen3-4B + SFT v1 adapter) and rep_b_spider_dev.json
+  (merged final), too large for the repo): `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label rep_a --lora /mnt/halo/checkpoints/sft-v1/checkpoint-200 --lora-rank 32 --sets spider_dev --save-replies`
+  and `... --model /mnt/halo/models/grpo-r1-merged --label rep_b --sets spider_dev --save-replies`.
+  Plain accuracy again: base 0.651, SFT v1 0.687, final 0.740 (earlier runs 0.649 / 0.688 / 0.738: reproduces).
+  Robust accuracy = correct on the real database AND on both row-deleted copies (`python sqlrl/analyze_results.py robust FILE FUZZ_DIR`, 3 seeds):
+  base 0.621, SFT v1 0.665, final 0.729. Share of correct answers that are only lucky: base 4.6%, SFT 3.3%, final 1.4%.
+  Final minus base: +8.9 points plain, +10.8 robust. CAVEAT: these copies are our own check and the same kind of copies set the GRPO reward, so the final
+  model was optimised against it (partly in-sample). The official test-suite databases (independent) are still to retry (Drive quota).

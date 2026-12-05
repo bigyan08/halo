@@ -48,7 +48,7 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
 def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-             lora_rank: int = 32, think_limit: int = 0) -> dict:
+             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False) -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
     general = sets == "general"
@@ -86,6 +86,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
                        "http://localhost:8000/v1", "--workers", "64", "--out", res]
                 if no_think:
                     cmd.append("--no-think")
+                if save_replies:
+                    cmd.append("--save-replies")
                 print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
                 out[f"{alias}_{name}" if lora else name] = json.loads(Path(res).read_text())
             if think_limit:  # efficiency: thinking ON, first N Spider dev items, one seed, room to think
@@ -102,8 +104,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
 
 @app.local_entrypoint()
 def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-         lora_rank: int = 32, think_limit: int = 0) -> None:
-    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit)
+         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False) -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():
