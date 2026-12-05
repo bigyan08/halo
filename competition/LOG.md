@@ -270,3 +270,12 @@ What ran, command, seed, result, next step.
 - PRE-REGISTERED RULE for the weight-interpolation sweep (written before any result): blend W(a) = base + a * (final - base) for a in {0.9, 0.8, 0.7, 0.5}; per model run Spider dev (3 seeds, strict),
   fresh_s1000 and the general check. Candidates = a with Spider dev >= 0.742 (within 1.0 point of a=1.0 at 0.752) and fresh >= 0.98. Among candidates take the highest IFEval; if none beats a=1.0's IFEval (0.743)
   by at least 2.0 points, keep a=1.0 and report the sweep as a negative result. Whatever is chosen is the submitted model.
+- Weight-interpolation sweep, W(a) = base + a*(final - base), command `modal run competition/modal_blend.py` then `modal run competition/modal_eval.py --model /mnt/halo/models/blend-a<a> --label blend<a> [--save-replies | --sets general]`. Spider dev (3 seeds) / fresh / IFEval / MMLU / GSM8K off / GSM8K on / BFCL:
+  a=1.0 (final) 0.752 / 0.992 / 0.743 / 0.613 / 0.908 / 0.872 / 0.900
+  a=0.9 0.747 / 0.987 / 0.754 / 0.615 / 0.904 / 0.868 / 0.900
+  a=0.8 0.747 / 0.988 / 0.769 / 0.615 / 0.916 / 0.896 / 0.900
+  a=0.7 0.738 / 0.977 / 0.784 / 0.632 / 0.908 / 0.892 / 0.890
+  a=0.5 0.704 / 0.982 / 0.795 / 0.632 / 0.908 / 0.928 / 0.860
+  Base: 0.651 / 0.938 / 0.793 / 0.625 / 0.916 / 0.900 / 0.880.
+  Pre-registered rule applied: candidates with Spider >= 0.742 and fresh >= 0.98 are a=0.9 and a=0.8; a=0.8 has the highest IFEval (0.769, +2.6 over a=1.0, rule needs +2.0), so the rule picks a=0.8.
+  Caveats: IFEval has 541 prompts (standard error about 1.8 points), so +2.6 is a small difference; Spider dev -0.5 vs final is inside the noise. Not yet adopted: it changes the submitted model, the reproduce script and every number in the writeup.
