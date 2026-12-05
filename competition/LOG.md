@@ -198,3 +198,4 @@ What ran, command, seed, result, next step.
   Qwen3-4B 0.610 at 954 tokens per answer; SFT v1 0.610 at 42 tokens (it skips the thinking block); SFT+GRPO r1 0.665 at 327 tokens.
   n=200, one seed: differences under about 3.5 points are noise, so the claim is "same accuracy at about 23x fewer tokens", not "better".
   Latency was not timed; tokens are the measure.
+- GitHub App halo-competition checked by the user on Dec 5: installed with read/write on both bigyan08/halo and bigyan08/halo-private.
