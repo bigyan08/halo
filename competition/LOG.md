@@ -203,3 +203,14 @@ What ran, command, seed, result, next step.
   `modal run competition/modal_eval.py --model /mnt/halo/models/grpo-r1-merged --label final_merged`
   Spider dev 0.738 +/- 0.006 (avg 111.3 tokens), fresh_s1000 0.990 +/- 0.008 (37.6 tokens). Runtime base+adapter gave 0.745 / 0.990:
   the merge costs 0.7 points, about one seed std. Manifest, SUBMISSION.md and model card now use the merged numbers (0.649 -> 0.738).
+- Steps 1 and 2 of the literature-review plan (no GPU; notes in /home/bigyan/Desktop/halo-comp/research/, outside the repo). Script: sqlrl/analyze_results.py.
+  Paired bootstrap over Spider dev items (seeds averaged per item, 10,000 resamples), `python sqlrl/analyze_results.py bootstrap A.json B.json`:
+  SFT v1 -> GRPO r1 adapter +5.2 points, 95% CI [+3.7, +6.7]; SFT v1 -> final merged checkpoint +4.5 [+3.1, +6.0];
+  r1 adapter -> merged -0.7 [-1.4, +0.1] (noise); GRPO r1 -> r2 -1.6 [-2.8, -0.3] (small but real: r2 is worse); fresh items SFT v1 -> GRPO r1 +5.2 [+2.8, +7.8].
+  Ramble taxonomy (only stored failures, 150 per run; correct answers' replies were not saved): of 150 stored r1 failures, 66 ramble (all with
+  wait/but/let-me text), 29 have 2+ blocks, 11 are cut off; the FIRST code block would be correct in only 1 of the 29 multi-block cases (r2: 2 of 46).
+  So "grade the first block" is not a fix: the first attempt is mostly wrong too. (Does not cover correct rambling answers that it might break.)
+  1,034 -> 961: sqlrl/prep_spider.py drops 73 dev questions whose gold answer is empty, 0 or NULL (usable_gold). State this in the writeup.
+  Official test-suite eval: repo cloned (data/ts_eval/repo) but the distilled test-suite databases are only on Google Drive and Drive says "Quota exceeded"
+  (gdown and direct download both failed on Dec 5). Retry later. Also needs all 961 replies per model, and results files keep replies only for failures:
+  a rerun with replies saved is needed (about $0.4 per server, GPU).
