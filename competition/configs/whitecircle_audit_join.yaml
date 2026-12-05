@@ -1,0 +1,10 @@
+# Reward term for auditing saved answers with White Circle's "Skipped join or condition" policy
+# (competition/whitecircle_policies.json). Used only by `score_offline_grpo.py`; no training runs from it.
+rewards:
+  - source: whitecircle
+    name: join
+    environment_id: 8ff5c5a1-4511-453e-9a4f-16d06cc946fa
+    policies: [b99ef636-ac25-464c-8bbf-5e33da947707]
+    region: us
+    max_concurrency: 1   # the project's event rate limit rejected 38 of 40 requests at the default of 8
+    max_retries: 20      # lets the pacer wait out the per-second event limit
