@@ -33,7 +33,7 @@ Cleaning removed 6 exact and 80 near-duplicate questions against Spider dev and 
 
 The whole set is released under CC-BY-SA-4.0, because Spider is share-alike. [dataset link]
 
-Does the synthetic data matter? A Spider-only SFT with the same recipe scored 0.654 on Spider dev (base 0.649, SFT with synthetic rows 0.688) and 0.890 on fresh items (0.933). The Spider-only run had 106 steps against 200 for the full run, so the comparison is confounded by compute; we did not run a matched-steps control.
+Does the synthetic data matter? Two Spider-only SFT runs with the same recipe and seed. With 2 epochs (106 steps, half the compute of the full run) it scored 0.654 on Spider dev and 0.890 on fresh items. With 3.8 epochs (202 steps, the same steps as the full run) it scored 0.705 on Spider dev and 0.855 on fresh items. The full SFT (Spider plus synthetic rows, 200 steps) scored 0.688 and 0.933; base is 0.652 and 0.940. So at equal steps the synthetic rows do not help on Spider dev: Spider-only is 1.7 points better there, which is what training on Spider's own style would give. They help on the fresh items (0.933 against 0.855), where Spider-only SFT is worse than the base model. Our first reading, that the synthetic rows carry the Spider gain, came from the compute-confounded run and was wrong. We did not run the GRPO and rejection-sampling steps on the Spider-only model, so we do not know whether the final +10 points needs the synthetic rows.
 
 ## The reward and the loophole
 
@@ -98,7 +98,7 @@ We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 player
 
 ## Reproduce
 
-`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the final model from the released data (SFT, merge, GRPO, merge, rejection-sampling SFT, merge). A two-step-per-stage version of it ran end to end; the full run has not been timed. The eval command is `python sqlrl/run_eval.py ... --no-think` against any OpenAI-compatible server. Code: `sqlrl/` and `competition/`. [repo link]
+`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the final model from the released data (SFT, merge, GRPO, merge, rejection-sampling SFT, merge). We ran it end to end on one H100 on Modal: 6,159 s (103 min), and the rebuilt model scored 0.751 on Spider dev (3 seeds) against 0.752 for the original, and 0.992 on fresh items. The eval command is `python sqlrl/run_eval.py ... --no-think` against any OpenAI-compatible server. Code: `sqlrl/` and `competition/`. [repo link]
 
 ## Platforms used
 
