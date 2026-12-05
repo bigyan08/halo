@@ -257,3 +257,5 @@ What ran, command, seed, result, next step.
   0.550 (11 of 20, avg 66.7 tokens). Same 20 questions, thinking off, 3 seeds: base 0.433, SFT v1 0.500, GRPO r1 0.617, final 0.550. With 20 questions one question is 5 points:
   the final model is above base and SFT but below r1 by 1.3 questions, which is noise. Say that in the writeup, not "final is best here".
   Official test-suite databases: Drive still says "Quota exceeded" on Dec 5, second try.
+- Writeup draft: competition/WRITEUP_DRAFT.md (placeholders in [brackets] for links, the hockey database license, the official test-suite check). General check vs BASE (not just SFT):
+  IFEval 0.793 -> 0.743 (-5.0), MMLU 0.625 -> 0.613, GSM8K off 0.916 -> 0.908, on 0.900 -> 0.872, BFCL 0.880 -> 0.900; manifest notes and the draft now say instruction following dropped five points.

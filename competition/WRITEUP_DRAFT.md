@@ -1,0 +1,111 @@
+# Qwen3-4B for text-to-SQL: SFT, offline GRPO and the reward loophole we found
+
+Team lead: @bigyan08 (solo). Track: ft-hf (Qwen/Qwen3-4B). Best-use tracks entered: Modal, Nebius. Trained with Halo 1.3.0 for the WhiteCircle Halo Competition.
+
+DRAFT. Placeholders in [brackets] are filled when the model, datasets and post are public. Every number below is in `competition/results/` or `competition/LOG.md`.
+
+## What we did
+
+We trained Qwen3-4B (thinking off) to answer a question about a SQLite database with one SQL query. Three steps, all LoRA (rank 32):
+
+1. SFT on 13,434 rows: 6,576 from Spider train and 6,858 synthetic rows.
+2. Offline GRPO with a reward that runs the query and compares results.
+3. A short rejection-sampling SFT on the GRPO model's own correct answers, to remove a side effect of step 2.
+
+Result on Spider dev (961 questions, 3 sampling seeds, temperature 0.6, one H100, same vLLM image and settings for every model):
+
+| Model | Spider dev | Fresh items (200) | Avg tokens | Robust accuracy |
+|---|---|---|---|---|
+| Qwen3-4B | 0.651 | 0.938 | 31.8 | 0.621 |
+| + SFT | 0.687 | 0.933 | 34.5 | 0.665 |
+| + SFT + GRPO | 0.740 | 0.990 | 108 | 0.729 |
+| + rejection-sampling SFT (final) | **0.752** | **0.992** | 53.4 | **0.739** |
+
+Base to final: +10.1 points on Spider dev, 95% interval +7.6 to +12.6 (paired bootstrap over questions). Earlier runs of the same models gave 0.649, 0.688 and 0.738; the three-seed spread is about 0.01.
+
+"Fresh items" are 200 questions on new small databases made by our own generator from a seed that was never used for training. "Robust accuracy" counts an answer only if it is also right on two copies of each database with 50% and 25% of the rows deleted (explained below).
+
+## Data
+
+Spider train (6,576 rows after cleaning) plus 6,858 synthetic rows. For the synthetic rows, DeepSeek-V4.1-Flash-1017 or gpt-oss-120b read a Spider train database with sample rows and wrote new questions with SQL. A row was kept only if the SQL ran, returned rows that were not a constant, and both other models (including MiniMax-M3 as a pure verifier) reached the same result when given only the question. 8,882 candidates, 8,566 valid, 7,611 kept, 6,858 after cleaning. Every row records its generator and verifiers. Cost: $8.42 on Nebius Token Factory.
+
+Cleaning removed 6 exact and 80 near-duplicate questions against Spider dev and the fresh sets (word-set Jaccard 0.7 or more) and 759 repeats. About 1,300 rows still share 0.5 to 0.7 word overlap with some eval question. Spider dev databases and the fresh seeds are never in the training data.
+
+The whole set is released under CC-BY-SA-4.0, because Spider is share-alike. [dataset link]
+
+Does the synthetic data matter? A Spider-only SFT with the same recipe scored 0.654 on Spider dev (base 0.649, SFT with synthetic rows 0.688) and 0.890 on fresh items (0.933). The Spider-only run had 106 steps against 200 for the full run, so the comparison is confounded by compute; we did not run a matched-steps control.
+
+## The reward and the loophole
+
+The GRPO reward is 1.0 if the query runs read-only and returns the same rows as the gold query, 0.1 if it runs but returns something else, 0 otherwise. We sampled 8 answers for each of 4,000 prompts from the SFT model and audited the "correct" ones by re-running them on copies of each database with rows deleted.
+
+545 of 24,618 correct answers (2.2%, in 243 of the 4,000 groups) stopped matching on a copy. They were right by luck. The clearest case drops a join the gold query needs (`SELECT Hometown FROM people ...` without joining `gymnast`), which works only because every person in that database is a gymnast. Others swap UNION for OR. Some are `LIMIT 1` queries that depend on tie order, which may be harmless; we did not separate those.
+
+The old reward paid full credit for these, so training would have taught the model that skipping a join is fine. The fix: an answer gets 1.0 only if it also matches on both copies, otherwise 0.1. Tests for the fix are in `sqlrl/test_reward.py`.
+
+Across models, the share of correct answers that were lucky fell from 4.6% (base) to 3.3% (SFT) to 1.4% (after GRPO) and 1.8% (final). Caveat: the copies we use to measure this are the same kind that set the reward, so the final number is partly in-sample. We tried to get the independent test-suite databases of Zhong et al. (2020) but their only download, a Google Drive file, was over its quota on Dec 5. [update if it worked]
+
+## Training
+
+SFT: lr 5e-5 cosine, 2 epochs, packing at 4096, seed 42, 200 steps, 901 s on one H100.
+
+GRPO (Halo `grpo/offline`, so no rollout server): 1,882 groups with mixed rewards, LoRA rank 32, lr 2e-5, KL 0.05, token-level `dapo` loss, z-normalised advantages. The schedule was 941 steps; the run hit our one-hour limit at step 666 and we used the step-640 adapter. That limit was our own mistake: we estimated about 117 steps because we counted groups, but the trainer makes one row per answer. It cost $3.95 instead of the $0.8 we expected.
+
+GRPO side effect: about 10 to 12% of the model's answers started to ramble. They write a query, then "Wait, ...", and write another. The grader reads the last code block. These answers are right 27% of the time against 81% for short ones, and they cost tokens (108 per answer against 32 for base). The gain came from the clean answers: on the 750 Spider dev questions where the GRPO model never rambled, accuracy rose from 0.794 (SFT) to 0.847.
+
+Round 2 (a failed fix): we sampled again from the GRPO model and gave rambling answers a zero reward. Rambling fell only from 10.5% to 7.4% and accuracy fell from 0.740 to 0.724 (paired difference -1.6 points, 95% interval -2.8 to -0.3). Grading the first code block instead of the last would not have helped either: in the stored failures the first block was correct in 1 of 29 two-block cases.
+
+Step 3 (what worked): rejection-sampling SFT on 3,441 rows, which are the GRPO model's own answers that were correct (also on the copies), had exactly one code block and were short, with up to two rows for each prompt where it had rambled. LoRA, lr 2e-5, 54 steps, 254 s. Rambling answers fell from 10.4% to 2.7% of answers and tokens per answer from 108 to 49. Accuracy rose by +1.2 points over the GRPO model (95% interval +0.2 to +2.2), a small gain. Errors fell (72 to 37) but wrong answers rose (182 to 214): many rambling errors became short wrong answers.
+
+## Failure analysis
+
+- Spider uses T1/T2 aliases in its gold SQL. The SFT model copies that style and sometimes puts a column on the wrong alias or invents a column. We think this limits SFT; that is a hypothesis, not tested.
+- On our generated databases the weak kinds for the base model were INTERSECT, EXCEPT and group-by-having-sum questions.
+- On a real database (below), the typical error is an id column: `height` and `weight` hold ids into `height_info` and `weight_info`, and the model compares the id or treats `weight` as kilograms.
+
+## Did it break anything else?
+
+General check, greedy decoding, no SQL prompt (samples: IFEval 541 prompts, MMLU 400, GSM8K 250, BFCL simple 100):
+
+| | Qwen3-4B | Final |
+|---|---|---|
+| IFEval (strict) | 0.793 | 0.743 |
+| MMLU sample | 0.625 | 0.613 |
+| GSM8K, thinking off | 0.916 | 0.908 |
+| GSM8K, thinking on | 0.900 | 0.872 |
+| Tool use (BFCL simple, simplified checker) | 0.880 | 0.900 |
+
+Instruction following dropped five points; the other changes are small and within the noise of these sample sizes. No SQL appeared in other tasks.
+
+With thinking on, SFT teaches the model to skip the thinking block: on the first 200 Spider dev questions (one seed) base used 954 tokens per answer at 0.610 accuracy and the SFT model 42 tokens at 0.610. We measured this on the SFT model only, not on the final model.
+
+## A real database
+
+We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 players, 5,485 season rows; [source and license to confirm]) and checked each gold query against the data. Accuracy over 3 seeds: base 0.433, SFT 0.500, GRPO 0.617, final 0.550. Twenty questions is too few to rank models: one question is 5 points, and the final model is below the GRPO model by about one question. All models get the simple counts right and fail on the id-table joins above.
+
+## Limitations
+
+- 3.4% of the final model's answers still ramble, and they are mostly wrong.
+- SFT alone gave no gain on the fresh items; GRPO did. The fresh generator has 22 templates and its wording was fixed after we saw the base model's results.
+- GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
+- 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
+- Instruction following dropped five points.
+- One GRPO run, no repeat with another seed.
+
+## Reproduce
+
+`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the final model from the released data (SFT, merge, GRPO, merge, rejection-sampling SFT, merge). A two-step-per-stage version of it ran end to end; the full run has not been timed. The eval command is `python sqlrl/run_eval.py ... --no-think` against any OpenAI-compatible server. Code: `sqlrl/` and `competition/`. [repo link]
+
+## Platforms used
+
+- Modal: all training and evaluation, on H100 (roughly $19 by our estimate; run-by-run costs in `competition/COSTS.md`).
+- Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
+- Hugging Face: base model, Spider databases mirror, hosting of the model, datasets and this writeup. [links]
+
+## Third-party materials
+
+Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; MiniMax-M3 under the MiniMax Community License, used only as a verifier (no row text came from it); `ice_hockey_draft` [license to confirm]. We read the generator models' license files and found no restriction on using outputs as training data; we could not read Nebius's current terms.
+
+## How we worked
+
+The code, experiments and this draft were made with Claude Code (claude-sonnet-5-5), with the team lead choosing the track, the budget and every spend. Session logs: [trajectories link].
