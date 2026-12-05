@@ -249,3 +249,7 @@ What ran, command, seed, result, next step.
   script rewrites them to $WORK. Faithful run: GRPO 941-step schedule with checkpoint-640 kept (--save_total_limit=40), about 85 min; whole chain about 2 h (retraining is exempt from the 30-min limit).
   Smoke test (2 steps per stage): `modal run competition/modal_reproduce_test.py` (about 12 min, about $0.8; asks first).
   Note: GRPO groups and rejection-sampling rows were sampled from OUR models, so a retrain sees slightly different models than the data was made with (offline data, accepted).
+- Reproduce smoke test PASSED (`modal run competition/modal_reproduce_test.py`, public Halo hopper-1.3.0 image, 1x H100, MAX_STEPS=2, data from a local folder):
+  all three stages trained, the three merges ran, the script printed "final model: /tmp/sqlrl_run/models/final-v2-merged". It checks the wiring only: the numbers are not
+  reproduced, the full faithful run (941-step GRPO schedule) has not been run and its length (about 2 h) is an estimate. The Hugging Face download branch (DATA_REPO)
+  is untested until the dataset repo exists. run.command in the manifest stays empty until then.
