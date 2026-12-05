@@ -31,7 +31,7 @@ for name in sft_qwen3_4b_sql grpo_qwen3_4b_sql sft_qwen3_4b_sql_rft; do
   sed "s#/mnt/halo#$WORK#g" "$CFG_DIR/$name.yaml" > "$WORK/cfg/$name.yaml"
 done
 
-# the original runs ended at step 200 (SFT), 640 (GRPO, a 941-step schedule that hit a time cap) and 54 (rejection-sampling SFT)
+# the original runs ended at step 200 (SFT), 640 (GRPO: a 941-step schedule stopped by a time cap, so this run trains all 941 and keeps checkpoint 640) and 54 (rejection-sampling SFT)
 if [ -n "${MAX_STEPS:-}" ]; then
   FLAGS="--max_steps=$MAX_STEPS --save_steps=$MAX_STEPS --eval_steps=$MAX_STEPS"
   SFT_STEP=$MAX_STEPS; GRPO_STEP=$MAX_STEPS; RFT_STEP=$MAX_STEPS
@@ -45,13 +45,16 @@ merge() {  # adapter folder, output folder
 # 3. stage 1: SFT on Spider train + verified synthetic rows (seed 42)
 halo launch sft "$WORK/cfg/sft_qwen3_4b_sql.yaml" -n 1 $FLAGS
 merge "$WORK/checkpoints/sft-v1/checkpoint-$SFT_STEP" "$WORK/models/sft-v1-merged"
+echo "stage 1 done at ${SECONDS}s"
 
 # 4. stage 2: offline GRPO on the released groups (keep every checkpoint so step 640 survives)
 halo launch grpo/offline "$WORK/cfg/grpo_qwen3_4b_sql.yaml" -n 1 --save_total_limit=40 $FLAGS
 merge "$WORK/checkpoints/grpo-r1/checkpoint-$GRPO_STEP" "$WORK/models/grpo-r1-merged"
+echo "stage 2 done at ${SECONDS}s"
 
 # 5. stage 3: rejection-sampling SFT on the GRPO model's own clean, correct answers
 halo launch sft "$WORK/cfg/sft_qwen3_4b_sql_rft.yaml" -n 1 $FLAGS
 merge "$WORK/checkpoints/rft-r1/checkpoint-$RFT_STEP" "$WORK/models/final-v2-merged"
 
+echo "stage 3 done at ${SECONDS}s"
 echo "final model: $WORK/models/final-v2-merged"
