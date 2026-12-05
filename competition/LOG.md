@@ -232,3 +232,10 @@ What ran, command, seed, result, next step.
   fresh 0.985 -> 0.988; avg tokens 108 -> 49; answers over 150 tokens 10.4% -> 2.7% (79 of 2,883); errors 72 -> 37, wrong 182 -> 214 (the ramble
   errors became short wrong answers). Robust accuracy (row-deleted copies) 0.729 -> 0.736, lucky share 1.4% -> 1.9%.
   Not yet: merged-checkpoint eval, general check, official test-suite check.
+- FINAL MODEL (v2): /mnt/halo/models/final-v2-merged = Qwen3-4B + SFT + GRPO r1 (checkpoint-640) + rejection-sampling SFT (checkpoint-54), merged in turn.
+  `modal run "competition/modal_grpo_data.py::merge" --adapter /mnt/halo/checkpoints/rft-r1/checkpoint-54 --out /mnt/halo/models/final-v2-merged`
+  then `modal run competition/modal_eval.py --model /mnt/halo/models/final-v2-merged --label final_v2 --save-replies` and `... --label final_v2 --sets general`.
+  Spider dev 0.752 +/- 0.008 (seeds 0.757, 0.759, 0.741; 53.4 tokens), fresh 0.992 +/- 0.008 (29.8 tokens). Paired bootstrap: base 0.651 -> 0.752 +10.1 [7.6, 12.6];
+  SFT v1 -> final +6.5 [5.1, 7.9]; r1 merged -> final +1.2 [0.2, 2.2]. Robust accuracy 0.739 (base 0.621), lucky share 1.8%. Answers over 150 tokens 3.4% (99 of 2,883), right 27%.
+  General check vs SFT v1: IFEval 0.743 vs 0.758, MMLU 0.613 vs 0.615, GSM8K off 0.908 vs 0.900, on 0.872 vs 0.872, BFCL 0.900 vs 0.900; IFEval cut-offs 57 (r1: 78, SFT: 45).
+  Manifest, SUBMISSION.md and model card now describe the three-step recipe and these numbers. Efficiency with thinking ON was measured only on SFT v1 and GRPO r1, not on v2.

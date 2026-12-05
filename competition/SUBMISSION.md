@@ -18,7 +18,7 @@ update this file in the same commit as the manifest, and state no number here th
 We post-trained Qwen3-4B (thinking off) to write SQLite queries from a schema and a question. Step 1 is LoRA SFT with Halo
 on 13,434 rows: 6,576 Spider train rows and 6,858 synthetic rows written by DeepSeek-V4.1-Flash and gpt-oss-120b on Nebius, each kept only if
 other models reached the same answer by execution. Step 2 is offline GRPO (`grpo/offline`) on 8 sampled answers per prompt with an execution
-reward. The reward had a loophole, answers that match by luck, found by re-running answers on copies of each database with rows deleted
+reward. Step 3 is a short rejection-sampling SFT on the model's own correct, single-block answers, which removes most of the rambling GRPO introduced. The reward had a loophole, answers that match by luck, found by re-running answers on copies of each database with rows deleted
 (2.2% of correct answers); the reward now needs a match on the copies as well. Code is in `sqlrl/`, recipes in `competition/configs/`.
 
 ## Result
@@ -27,11 +27,12 @@ Execution accuracy on Spider dev (961 questions), Qwen3-4B thinking off, 1x H100
 
 | Model | Spider dev | Fresh items (200) | Avg tokens (Spider dev) |
 |---|---|---|---|
-| Qwen3-4B | 0.649 | 0.938 | 31.7 |
+| Qwen3-4B | 0.651 | 0.938 | 31.8 |
 | + SFT | 0.688 | 0.933 (no gain) | 34.6 |
-| + SFT + GRPO round 1 (final, merged checkpoint) | 0.738 | 0.990 | 111.3 |
+| + SFT + GRPO round 1 | 0.738 | 0.990 | 111.3 |
+| + rejection-sampling SFT (final, one merged checkpoint) | 0.752 | 0.992 | 53.4 |
 
-Served as the SFT-merged model plus the GRPO adapter at runtime, the same model scored 0.745 on Spider dev.
+Accuracy that must also hold on two copies of each database with rows deleted (our own check, partly used in the GRPO reward): base 0.621, final 0.739.
 
 ## How to reproduce
 
@@ -48,9 +49,9 @@ Training and evaluation ran on Modal (1x H100). The exact commands, in order, ar
 
 ## Limits
 
-- About 12% of final answers ramble past the SQL (over 150 tokens) and are mostly wrong; average answer length went from 32 to 111 tokens.
+- 3.4% of final answers ramble past the SQL (over 150 tokens, 10.4% before step 3) and are mostly wrong; average answer length went from 32 to 53 tokens.
 - SFT alone gave no gain on fresh items; GRPO did. The fresh generator is small (22 templates).
-- GRPO prompts came from the SFT training set. A second GRPO round with a length rule was worse and is not used.
+- GRPO prompts came from the SFT training set. A second GRPO round with a zero reward for rambling was worse and is not used. The step-3 accuracy gain over GRPO alone is small (+1.2 points).
 - Not verified yet: source and license of the demo database, output terms of the generator models.
 
 ## Acknowledgment

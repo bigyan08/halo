@@ -31,10 +31,10 @@ track: "ft-hf"
 partner_tracks: ["modal", "nebius"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Qwen3-4B text-to-SQL: SFT on verified synthetic data, then offline GRPO with a fuzz-hardened execution reward"
+title: "Qwen3-4B text-to-SQL: SFT on verified synthetic data, offline GRPO with a fuzz-hardened execution reward, then rejection-sampling SFT"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Post-trained Qwen3-4B (thinking off) to write SQLite queries from a schema and a question. Step 1, LoRA SFT with Halo on 13,434 rows: 6,576 Spider train rows plus 6,858 synthetic rows that Nebius-hosted models wrote and cross-checked against each other by execution. Step 2, offline GRPO (Halo grpo/offline) on 8 sampled answers per prompt, rewarded by running the SQL and comparing results. The reward had a loophole: answers that match by luck on a small database. We found 2.2% of correct answers were lucky by re-running them on copies of each database with rows deleted, and the reward now needs a match on the copies too. Spider dev execution accuracy goes from 0.649 to 0.738 (3 seeds, merged checkpoint), and fresh generated items from 0.938 to 0.990. Known defect: about 12% of the final model's answers ramble past the SQL and are mostly wrong."
+description: "Post-trained Qwen3-4B (thinking off) to write SQLite queries from a schema and a question. Step 1, LoRA SFT with Halo on 13,434 rows: 6,576 Spider train rows plus 6,858 synthetic rows that Nebius-hosted models wrote and cross-checked against each other by execution. Step 2, offline GRPO (Halo grpo/offline) on 8 sampled answers per prompt, rewarded by running the SQL and comparing results. Step 3, a short rejection-sampling SFT on the model's own correct, single-block answers, to remove rambling that GRPO introduced. The reward had a loophole: answers that match by luck on a small database. We found 2.2% of correct answers were lucky by re-running them on copies of each database with rows deleted, and the reward now needs a match on the copies too. Spider dev execution accuracy goes from 0.651 to 0.752 (3 seeds, one merged checkpoint), and fresh generated items from 0.938 to 0.992. Known defect: 3.4% of answers ramble past the SQL (10.4% before step 3) and are mostly wrong."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -70,21 +70,23 @@ run:
 result:
   metric: "execution accuracy on Spider dev (961 questions): the query runs read-only and returns the same rows as the gold query"
   unit: "fraction of questions"
-  baseline: 0.649    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.738       # the same WITH it
+  baseline: 0.651    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.752       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 42
-  conditions: "Qwen3-4B with thinking off, 1x H100, vLLM 0.32.0 image, temperature 0.6, max_tokens 1024, eval seeds 0 1 2 (seed 42 is the training seed). The final model is one merged checkpoint (Qwen3-4B + SFT + GRPO adapters merged) served by vLLM. Served as base plus adapter at runtime it scored 0.745. The base number comes from an earlier job on the same image and flags."
+  conditions: "Qwen3-4B with thinking off, 1x H100, vLLM 0.32.0 image, temperature 0.6, max_tokens 1024, eval seeds 0 1 2 (seed 42 is the training seed). The final model is one merged checkpoint (Qwen3-4B + SFT + GRPO + rejection-sampling adapters, merged in turn) served by vLLM. The base was measured in a separate job on the same image and flags (0.649 in an earlier job, 0.651 in the rerun)."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
     - {label: "Spider dev, base Qwen3-4B vs SFT v1", baseline: 0.649, value: 0.688}
-    - {label: "Spider dev, base Qwen3-4B vs SFT v1 + GRPO round 1 (final)", baseline: 0.649, value: 0.738}
+    - {label: "Spider dev, base Qwen3-4B vs SFT + GRPO round 1 (before step 3)", baseline: 0.649, value: 0.738}
+    - {label: "Spider dev, base Qwen3-4B vs final (SFT + GRPO + rejection-sampling SFT)", baseline: 0.651, value: 0.752}
+    - {label: "Spider dev robust accuracy (also right on two row-deleted copies), base vs final", baseline: 0.621, value: 0.739}
     - {label: "fresh generated items (200), base vs SFT v1 (no gain)", baseline: 0.938, value: 0.933}
-    - {label: "fresh generated items (200), base vs final", baseline: 0.938, value: 0.990}
-    - {label: "Spider dev avg completion tokens, base vs final (slowdown)", baseline: 31.7, value: 111.3}
+    - {label: "fresh generated items (200), base vs final", baseline: 0.938, value: 0.992}
+    - {label: "Spider dev avg completion tokens, base vs final (slowdown)", baseline: 31.8, value: 53.4}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -110,7 +112,7 @@ finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
   recipe: "competition/configs/sft_qwen3_4b_sql.yaml"            # path of the Halo config you trained with
-  command: "modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql.yaml; modal run competition/modal_grpo_data.py::merge; modal run competition/modal_grpo_data.py::sample; modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql.yaml. Exact steps, paths and seeds are in competition/LOG.md."           # the training command you ran. Its seed goes in result.seed.
+  command: "modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql.yaml; modal run competition/modal_grpo_data.py::merge; modal run competition/modal_grpo_data.py::sample; modal run competition/modal_train_sft.py --method grpo/offline --config grpo_qwen3_4b_sql.yaml; merge; sample again; python sqlrl/build_rft_data.py; modal run competition/modal_train_sft.py --config sft_qwen3_4b_sql_rft.yaml; merge. Exact steps, paths and seeds are in competition/LOG.md."           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
   dataset_code: "sqlrl/gen_synthetic.py, sqlrl/build_sft_data.py"      # path of the code that generated it
   generated_with: ["Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017", "Nebius Token Factory: openai/gpt-oss-120b", "Nebius Token Factory: MiniMaxAI/MiniMax-M3 (verifier only, wrote no rows)"]    # models that generated the data, each as "<service>: <model>"
@@ -162,8 +164,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-sonnet-5-5"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Costs and every run are in competition/COSTS.md and competition/LOG.md. Spider-only SFT (same recipe, fewer steps) scored 0.654 on Spider dev, so the synthetic rows carried the SFT gain (compute differs: 106 vs 200 steps). With thinking on, the SFT model skips the thinking block: 42 tokens per answer against 954 for base on the first 200 Spider dev items, at the same accuracy (0.610), one seed. GRPO round 2 (length rule) was worse and is not used. General-capability check on the final model against SFT v1: IFEval 0.738 vs 0.758, MMLU 0.605 vs 0.615, GSM8K 0.904 vs 0.900, tool use 0.900 vs 0.900."           # free form: anything else the judges should know
-limitations: "About 12% of the final model's Spider dev answers (350 of 2,883 over three seeds) are over 150 tokens: the model starts a query, writes Wait and rewrites it, and 28% of those are right against 81% for the short ones. SFT alone gave no gain on the fresh items. The fresh-item generator has 22 templates and its wording was fixed after we saw base results. About 1,300 SFT rows share 0.5 to 0.7 word overlap with some eval question (rows at 0.7 or above were removed). GRPO prompts came from the SFT training set, so the model had seen their gold SQL. The 20-question demo on ice_hockey_draft is too small to rank models. Unverified: the source and license of that database, the output-use terms of the three generator models."           # free form: where it does not help, what it costs, what you did not test
+notes: "Costs and every run are in competition/COSTS.md and competition/LOG.md. Spider-only SFT (same recipe, fewer steps) scored 0.654 on Spider dev, so the synthetic rows carried the SFT gain (compute differs: 106 vs 200 steps). With thinking on, the SFT model skips the thinking block: 42 tokens per answer against 954 for base on the first 200 Spider dev items, at the same accuracy (0.610), one seed. GRPO round 2 (a zero reward for rambling) was worse (-1.6 points, paired 95% interval -2.8 to -0.3) and is not used. General-capability check on the final model against SFT v1: IFEval 0.743 vs 0.758, MMLU 0.613 vs 0.615, GSM8K 0.908 vs 0.900, tool use 0.900 vs 0.900. Robust accuracy needs a match on the real database and two copies with rows deleted: base 0.621, SFT 0.665, final 0.739; the share of correct answers that were lucky fell from 4.6% to 1.8%. These copies are our own check and the same kind of copies set the GRPO reward, so the final number is partly in-sample; the official test-suite databases could not be downloaded yet."           # free form: anything else the judges should know
+limitations: "3.4% of the final model's Spider dev answers (99 of 2,883 over three seeds) are over 150 tokens: the model starts a query, writes Wait and rewrites it, and 27% of those are right. Step 3 cut it from 10.4%, but wrong answers rose (182 to 214) as rambling errors became short wrong answers, and the step-3 accuracy gain over GRPO alone is small (+1.2 points, paired 95% interval +0.2 to +2.2). SFT alone gave no gain on the fresh items. The fresh-item generator has 22 templates and its wording was fixed after we saw base results. About 1,300 SFT rows share 0.5 to 0.7 word overlap with some eval question (rows at 0.7 or above were removed). GRPO prompts came from the SFT training set, so the model had seen their gold SQL. The 20-question demo on ice_hockey_draft is too small to rank models. Unverified: the source and license of that database, the output-use terms of the three generator models."           # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
