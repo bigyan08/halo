@@ -304,3 +304,9 @@ What ran, command, seed, result, next step.
 - Matched ablation: `modal run competition/modal_eval.py --model Qwen/Qwen3-4B --label sft_spider_only_matched --lora /mnt/halo/checkpoints/sft-spider-only-matched/checkpoint-202 --lora-rank 32` (202 steps, 911 s train):
   Spider dev 0.705 (base 0.652, full SFT 0.688); fresh 0.855 (base 0.940, full SFT 0.933).
   At equal steps Spider-only is better on Spider dev and much worse on fresh. The earlier "synthetic rows carry the gain" reading was a compute confound. Writeup corrected.
+
+## Judge-style eval path (2026-12-05)
+- Sweep table added to WRITEUP_DRAFT.md (rule picked a=0.8, not adopted; final model stays a=1.0).
+- New: `sqlrl/make_eval_bundle.py` (Spider dev items + only the 20 dev databases, 102 MB, for the HF eval dataset; `--model __gold__` on the bundle scores 1.000 on 961 items) and `competition/run_eval.sh` (serve with vLLM, wait, 3-seed eval, result outside the repo; syntax checked, NOT yet run on a GPU).
+- Measured eval durations on Modal (app start to stop, one model, Spider dev + fresh, 3 seeds each): about 3 to 4 min including model load. Well inside the 30-minute budget.
+- Next: run `bash competition/run_eval.sh` on Modal in the vLLM image from a clean checkout (about $0.5) before filling run.command.

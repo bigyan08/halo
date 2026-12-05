@@ -83,6 +83,19 @@ Instruction following dropped five points; the other changes are small and withi
 
 With thinking on, SFT teaches the model to skip the thinking block: on the first 200 Spider dev questions (one seed) base used 954 tokens per answer at 0.610 accuracy and the SFT model 42 tokens at 0.610. We measured this on the SFT model only, not on the final model.
 
+Can mixing the weights back toward the base model recover the instruction-following loss? We blended W(a) = base + a x (final - base) for four values of a and ran the same checks. The rule for picking one was written before any result: Spider dev within 1.0 point of the final model and fresh items at 0.98 or more, then the best IFEval, and only if it beat the final model's IFEval by 2.0 points.
+
+| a | Spider dev | Fresh | IFEval | MMLU | GSM8K (think off) | GSM8K (think on) | BFCL |
+|---|---|---|---|---|---|---|---|
+| 1.0 (final) | 0.752 | 0.992 | 0.743 | 0.613 | 0.908 | 0.872 | 0.900 |
+| 0.9 | 0.747 | 0.987 | 0.754 | 0.615 | 0.904 | 0.868 | 0.900 |
+| 0.8 | 0.747 | 0.988 | 0.769 | 0.615 | 0.916 | 0.896 | 0.900 |
+| 0.7 | 0.738 | 0.977 | 0.784 | 0.632 | 0.908 | 0.892 | 0.890 |
+| 0.5 | 0.704 | 0.982 | 0.795 | 0.632 | 0.908 | 0.928 | 0.860 |
+| Base | 0.651 | 0.938 | 0.793 | 0.625 | 0.916 | 0.900 | 0.880 |
+
+The rule picks a = 0.8 (IFEval +2.6 over the final model). We did not adopt it: IFEval has 541 prompts, so its standard error is about 1.8 points and +2.6 is a small difference, and the 0.5-point Spider drop is inside the noise as well. The table shows the trade: each step toward the base model gives back about 1.5 points of IFEval and costs about as much on Spider dev at a = 0.7 and below. The submitted model is the final model (a = 1.0).
+
 ## A real database
 
 We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 players, 5,485 season rows; [source and license to confirm]) and checked each gold query against the data. Accuracy over 3 seeds: base 0.433, SFT 0.500, GRPO 0.617, final 0.550. Twenty questions is too few to rank models: one question is 5 points, and the final model is below the GRPO model by about one question. All models get the simple counts right and fail on the id-table joins above.
@@ -93,7 +106,7 @@ We wrote 20 questions on an NHL draft database (`ice_hockey_draft`, 2,171 player
 - SFT alone gave no gain on the fresh items; GRPO did. The fresh generator has 22 templates and its wording was fixed after we saw the base model's results.
 - GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
 - 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
-- Instruction following dropped five points.
+- Instruction following dropped five points; blending toward the base model recovers part of it (table above) and we chose not to.
 - One GRPO run, no repeat with another seed.
 
 ## Reproduce
