@@ -1,0 +1,37 @@
+---
+license: apache-2.0
+base_model: Qwen/Qwen3-4B
+tags: [text-to-sql, sqlite, lora, grpo, halo]
+---
+
+# Qwen3-4B text-to-SQL (SFT + offline GRPO)
+
+Draft card for the Hugging Face model repo. Made for the WhiteCircle Halo competition (track ft-hf) and trained with Halo 1.3.0.
+Nothing is published yet.
+
+## What it does
+Given a SQLite schema and a question, it replies with one SQL query in a ```sql block. Use it with thinking off
+(`enable_thinking: false`) and this system prompt: "You are a SQLite expert. Reply with a single SQL query in a ```sql code block and nothing else."
+The user turn is `Database schema:\n<CREATE TABLE statements>\n\nQuestion: <question>`. The same prompt was used for training and evaluation (`sqlrl/prompts.py`).
+
+## How it was trained
+1. LoRA SFT (rank 32, alpha 64, all linear layers, lr 5e-5 cosine, 2 epochs, seed 42) on 13,434 rows, see the data card. 200 steps, 901 s on 1x H100.
+2. Offline GRPO round 1: 1,882 mixed groups of 8 answers sampled from the SFT model, LoRA rank 32, lr 2e-5, KL 0.05. It stopped at step 666 of 941
+   (time cap); the adapter from step 640 is the model.
+3. Reward: 1.0 if the query runs and returns the gold rows on the real database and on two copies with 25% and 50% of the rows deleted,
+   0.1 if it runs but is wrong, 0 otherwise.
+
+## Results (Spider dev, 961 questions, 3 seeds, temperature 0.6)
+| Model | Spider dev | Fresh items | Avg tokens |
+|---|---|---|---|
+| Qwen3-4B | 0.649 | 0.938 | 31.7 |
+| SFT | 0.688 | 0.933 | 34.6 |
+| SFT + GRPO (this model) | 0.745 | 0.990 | 120.9 |
+
+General check against the SFT model (greedy): IFEval 0.738 vs 0.758, MMLU sample 0.605 vs 0.615, GSM8K sample 0.904 vs 0.900, tool use 0.900 vs 0.900.
+
+## Known problems
+- About 12% of answers ramble after the query ("Wait, ...") and rewrite it; those are right 28% of the time. Cut the reply at the first closed code block to avoid the cost.
+- The grader reads the last code block; this is how the eval scores it.
+- Tested on Spider and generated databases, and 20 questions on one real database. No claims beyond that.
+- The model follows the Qwen3-4B license. Training data is CC-BY-SA-4.0 (Spider is share-alike).
