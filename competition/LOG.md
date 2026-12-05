@@ -176,3 +176,10 @@ What ran, command, seed, result, next step.
   wrong 2,174, error 2,921, no_sql 87; 3,153 (13%) are rambling; 237 lucky matches (1%); 1,303 mixed groups after rescoring, mean reward 0.762.
   `modal run "competition/modal_grpo_data.py::sample" --name r2 --model /mnt/halo/models/grpo-r1-merged --n 8`
   Training: competition/configs/grpo_qwen3_4b_sql_r2.yaml, 200 steps (about 18 min, about $1.2), timeout lowered to 2400 s.
+- GRPO round 2 RESULT: worse, not kept. Trained 200 steps (1,336 s), adapter /mnt/halo/checkpoints/grpo-r2/checkpoint-{100,150,200}.
+  `modal run competition/modal_eval.py --model /mnt/halo/models/grpo-r1-merged --label grpo_r2 --lora /mnt/halo/checkpoints/grpo-r2/checkpoint-200 --lora-rank 32`
+  Spider dev (3 seeds): r1 model 0.740 -> r2 0.724 (SFT v1 0.693; Qwen3-4B 0.651). Fresh s1000: 0.988 -> 0.975.
+  Rambling (answers over 150 tokens) 10.5% -> 7.4%, a small drop; accuracy of the clean answers also went down (0.796 -> 0.781).
+  The length rule alone did not remove the behavior in 200 steps and the extra step cost accuracy. Decision: the submission candidate stays
+  round 1 (checkpoint-640): 0.745 on Spider dev with 12% rambling answers, documented as a known limitation.
+  Idea not tried: stop rambling at the source (a stop sequence / max_tokens cut in sampling, or SFT on short answers only), or a lower LR.
