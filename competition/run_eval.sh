@@ -5,7 +5,8 @@
 #   EVAL_DIR   folder made by sqlrl/make_eval_bundle.py (items.jsonl + databases/)
 #   EVAL_REPO  or a Hugging Face dataset repo with that same layout (used when EVAL_DIR is not set)
 #   OUT        where the result json goes (default /tmp/sqlrl_eval, outside the repo)
-# Same sampling for every model: temperature 0.6, max 1024 tokens, thinking off, seeds 0 1 2.
+#   SEEDS      sampling seeds, space separated (default "0 1 2"; the judges can pass one, e.g. SEEDS=7)
+# Same sampling for every model: temperature 0.6, max 1024 tokens, thinking off.
 set -euo pipefail
 
 MODEL=${MODEL:-Qwen/Qwen3-4B}
@@ -30,4 +31,4 @@ done
 
 cd sqlrl
 python3 run_eval.py --items "$EVAL_DIR/items.jsonl" --model m --base-url http://localhost:8000/v1 \
-  --no-think --workers 64 --out "$OUT/spider_dev.json"
+  --no-think --workers 64 --seeds ${SEEDS:-0 1 2} --out "$OUT/spider_dev.json"
