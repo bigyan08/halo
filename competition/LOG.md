@@ -351,3 +351,6 @@ What ran, command, seed, result, next step.
 - Eval questions whose nearest training question has Jaccard >= 0.5 / 0.6 / 0.7: Spider dev 366 / 114 / 0 of 961; fresh 74 / 22 / 0 of 200; Met 7 / 1 / 1 of 31; BIRD no hint 58 / 10 / 2 of 1,531. Mean nearest Jaccard 0.45, 0.45, 0.44, 0.32.
 - Gain by closeness on Spider dev (sampled, 3 seeds, base vs submitted): nearest < 0.5 (n=595): 0.612 to 0.698, +8.6; 0.5-0.6 (n=252): +11.2; >= 0.6 (n=114): +11.4. So the gain does not come from the close neighbours: the 595 questions with no close training question gain as much as the whole set (+8.6).
 - Limits: word overlap only, no paraphrase detection; the SQL side is not compared.
+
+## reproduce.sh smoke test from the Hub (2026-12-05)
+- `modal run --detach competition/modal_reproduce.py --smoke --from-hub`: DATA_REPO=Bigyan08/sqlrl-sft-data downloaded in the container, all four stages ran at 2 steps each, including the new blend stage. Exit 0, 1,002 s, blended model written. Checks the chaining and the download, not the numbers (the full run was verified earlier: 0.751 final, blend 0.740).

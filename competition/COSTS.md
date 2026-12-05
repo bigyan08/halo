@@ -53,3 +53,4 @@ Running total by estimate: about $36 of the Modal credit since the start. Check 
 | 2026-12-05 | Modal | Met Museum real-application test: 3 evals on 31 questions with saved replies | ~1.0 (est.) |
 | 2026-12-05 | Modal | BIRD dev: two crashed attempts (gold timeout under load, ~1.0) plus two successful 2-set evals of base and blend with replies (~1.5), 1.4 GB of databases stored on the Volume | ~2.5 (est.) |
 | 2026-12-05 | Modal | Greedy run: base and blend, Spider dev + fresh, replies saved | ~0.8 (est.) |
+| 2026-12-05 | Modal | reproduce.sh smoke test, data from the Hub (1,002 s on H100) | ~1.1 (est.) |
