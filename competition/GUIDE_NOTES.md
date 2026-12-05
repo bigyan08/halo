@@ -2,6 +2,9 @@
 
 ## Decisions by the user (Dec 4)
 
+0. Dec 5: the user says the deadline is **Dec 10 for sure**. The HF token and X account are created later, near the deadline, when the user says so.
+   Do not publish, push to the public fork or post before then.
+
 1. Deadline: assume **Dec 10, 11:59 PM CET** (Dec 11, about 4:44 AM Nepal). Do not rely on the Dec 13 PT date.
 2. Best-use tracks: enter `modal` and `nebius` (set in submission.yaml). HuggingFace is not an allowed `partner_tracks` value and
    `ft-hf` is already its own track, so it is credited in the writeup's Platforms used section, `generated_with`, `builds_on`,
