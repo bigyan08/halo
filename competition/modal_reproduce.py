@@ -3,6 +3,7 @@ The rebuilt model is copied to the Volume as /mnt/halo/models/repro-final-merged
 
   modal run competition/modal_reproduce.py              # full run (about 2 hours on one H100)
   modal run competition/modal_reproduce.py --smoke      # 2 steps per stage: checks the chaining, not the numbers
+  modal run competition/modal_reproduce.py --smoke --from-hub   # same, but the data comes from the Hugging Face dataset repo (DATA_REPO), as a judge would run it
 """
 import os
 import shutil
@@ -33,23 +34,29 @@ if modal.is_local():
         (STAGING / dst).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(DATA / src, STAGING / dst)
     image = (image.add_local_dir(ROOT / "competition", "/workspace/competition", ignore=["__pycache__", "results"])
+             .add_local_dir(ROOT / "sqlrl", "/workspace/sqlrl", ignore=["__pycache__"])
              .add_local_dir(STAGING, "/data_in"))
 
 
-@app.function(image=image, gpu="H100", timeout=10800, volumes={"/mnt/halo": volume})  # hard cap about 12 USD
-def reproduce(smoke: bool) -> dict:
-    env = {"DATA_DIR": "/data_in", "WORK": "/tmp/sqlrl_run", **({"MAX_STEPS": "2"} if smoke else {})}
+# the token is only needed while the dataset repo is private
+@app.function(image=image, gpu="H100", timeout=10800, volumes={"/mnt/halo": volume},
+              secrets=[modal.Secret.from_name("hf-token")])  # hard cap about 12 USD
+def reproduce(smoke: bool, from_hub: bool) -> dict:
+    source = {"DATA_REPO": "Bigyan08/sqlrl-sft-data"} if from_hub else {"DATA_DIR": "/data_in"}
+    env = {**source, "WORK": "/tmp/sqlrl_run", **({"MAX_STEPS": "2"} if smoke else {})}
     start = time.time()
     code = subprocess.run(["bash", "competition/reproduce.sh"], cwd="/workspace", env={**os.environ, **env}).returncode
     seconds = round(time.time() - start)
+    blended = Path("/tmp/sqlrl_run/models/final-blend-0.8/model.safetensors").exists()
     if code == 0 and not smoke:
         shutil.copytree("/tmp/sqlrl_run/models/final-v2-merged", "/mnt/halo/models/repro-final-merged", dirs_exist_ok=True)
+        shutil.copytree("/tmp/sqlrl_run/models/final-blend-0.8", "/mnt/halo/models/repro-final-blend", dirs_exist_ok=True)
         volume.commit()
-    return {"exit_code": code, "seconds": seconds}
+    return {"exit_code": code, "seconds": seconds, "blended_model_written": blended}
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False) -> None:
-    result = reproduce.remote(smoke)
+def main(smoke: bool = False, from_hub: bool = False) -> None:
+    result = reproduce.remote(smoke, from_hub)
     print(result)
     raise SystemExit(result["exit_code"])
