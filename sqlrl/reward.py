@@ -1,4 +1,5 @@
 """Execution-based reward for text-to-SQL. Runs on CPU, no GPU needed."""
+import os
 import re
 import sqlite3
 import time
@@ -6,9 +7,10 @@ import time
 CORRECT, WRONG, ERROR, NO_SQL = "correct", "wrong", "error", "no_sql"
 PARTIAL_CREDIT = 0.1  # reward for a query that runs but gives the wrong answer
 RAMBLE_CHARS = 600  # clean SFT answers: 99% are under 310 characters
+SQL_TIMEOUT = float(os.environ.get("SQLRL_SQL_TIMEOUT", "5"))  # seconds per query; BIRD evals set a longer one
 
 
-def run_sql(db_path, query, timeout=5.0, max_rows=10000, tables_read=None):
+def run_sql(db_path, query, timeout=SQL_TIMEOUT, max_rows=10000, tables_read=None):
     """Run one query read-only. Returns a list of rows, or None if it fails or times out.
     If tables_read is a set, the names of the tables the query reads are added to it."""
     try:

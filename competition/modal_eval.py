@@ -8,6 +8,7 @@ With --lora the base and the adapter are served by one server and both are score
 Results are written to ../data/sqlrl/results/<label>_<set>.json (label_base_<set>.json and label_sft_<set>.json with --lora)
 """
 import json
+import os
 import subprocess
 import time
 import urllib.request
@@ -91,7 +92,11 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
                     cmd.append("--no-think")
                 if save_replies:
                     cmd.append("--save-replies")
-                print(subprocess.run(cmd, cwd="/sqlrl", check=True, capture_output=True, text=True).stdout)
+                # BIRD's databases are large: with 64 queries graded at once the 5 s limit would fail some gold queries
+                env = {**os.environ, "SQLRL_SQL_TIMEOUT": "30"} if name.startswith("bird") else None
+                done = subprocess.run(cmd, cwd="/sqlrl", capture_output=True, text=True, env=env)
+                print(done.stdout, done.stderr[-3000:] if done.returncode else "")
+                done.check_returncode()
                 out[f"{alias}_{name}" if lora else name] = json.loads(Path(res).read_text())
             if think_limit:  # efficiency: thinking ON, first N Spider dev items, one seed, room to think
                 res = f"/tmp/{alias}_think.json"

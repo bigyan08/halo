@@ -87,6 +87,8 @@ result:
     - {label: "Spider dev official test-suite scorer (any column order), base vs submitted", baseline: 0.615, value: 0.715}
     - {label: "Spider dev robust accuracy (also right on two row-deleted copies), base vs submitted", baseline: 0.621, value: 0.733}
     - {label: "IFEval strict, base vs submitted (regression)", baseline: 0.793, value: 0.769}
+    - {label: "BIRD dev, 1,531 questions, no hint, our grader, base vs submitted (second benchmark; 4.1 points with 95% interval 2.5 to 5.7)", baseline: 0.192, value: 0.233}
+    - {label: "BIRD dev with the evidence hint, base vs submitted (no detectable gain; interval -1.0 to +2.8)", baseline: 0.369, value: 0.378}
     - {label: "31 questions on a Met Museum (CC0) database, base vs submitted (31 questions: one question is 3.2 points)", baseline: 0.677, value: 0.817}
     - {label: "fresh generated items (200), base vs SFT v1 (no gain)", baseline: 0.938, value: 0.933}
     - {label: "fresh generated items (200), base vs submitted", baseline: 0.938, value: 0.988}

@@ -51,3 +51,4 @@ Nebius total so far: about 9.3 of the 25 cap.
 | 2026-12-05 | Modal | Blend adoption: equality check of the shared blend code (CPU), blend + eval of the rebuilt model (CPU + H100, 3 seeds), HF model re-upload (CPU), two judge-style evals from the Hub (about 3 min each) | ~0.1 + ~0.7 + ~0.05 + ~0.6 (est.) |
 Running total by estimate: about $36 of the Modal credit since the start. Check the dashboard; these are estimates.
 | 2026-12-05 | Modal | Met Museum real-application test: 3 evals on 31 questions with saved replies | ~1.0 (est.) |
+| 2026-12-05 | Modal | BIRD dev: two crashed attempts (gold timeout under load, ~1.0) plus two successful 2-set evals of base and blend with replies (~1.5), 1.4 GB of databases stored on the Volume | ~2.5 (est.) |

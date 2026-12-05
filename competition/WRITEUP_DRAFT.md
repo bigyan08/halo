@@ -97,6 +97,18 @@ Can mixing the weights back toward the base model recover the instruction-follow
 
 The rule picks a = 0.8 (IFEval +2.6 over the final model), and that is the model we submit. What it costs: 0.5 points on Spider dev (not distinguishable from zero) and 1.0 point on the official test-suite scorer (0.725 to 0.715). What it buys is small too: IFEval has 541 prompts, so +2.6 is about 1.4 standard errors, and GSM8K with thinking on recovers from 0.872 to 0.896. Each step toward the base model gives back about 1.5 points of IFEval, and at a = 0.7 and below the Spider score falls faster. The blend is one extra step in `competition/reproduce.sh` (`sqlrl/blend_weights.py`), and rebuilding it from the released data gave 0.740 on Spider dev (below).
 
+## A second benchmark: BIRD dev
+
+Spider is where we trained and mostly tested, so we also ran BIRD dev (the official dev set, 1,531 of its 1,534 questions after dropping three whose gold query returns nothing; 11 larger and messier databases). We use it for evaluation only and do not redistribute any BIRD file: the BIRD site says CC BY-SA 4.0 but the paper's datasheet says CC BY-NC 4.0, so we link to the official download. The protocol was written before the runs. The headline is the no-hint version, because our model was trained without hints; the version with BIRD's evidence hint is a second, labelled row. Same prompt as everywhere, temperature 0.6, 3 seeds, thinking off, up to 1,024 new tokens.
+
+| | No hint (headline) | With hint |
+|---|---|---|
+| Qwen3-4B | 0.192 | 0.369 |
+| Submitted model | 0.233 | 0.378 |
+| Difference (paired, 95% interval) | +4.1 points (+2.5 to +5.7) | +0.9 points (-1.0 to +2.8) |
+
+So the gain carries over to a second benchmark with no hints, but it is about half the gain on Spider, and with the hint we cannot tell the models apart. The absolute numbers are low and must not be set beside published BIRD results: our grader needs the gold column order, queries are limited to 30 seconds, the prompt carries no sample values, and published numbers use hints, greedy decoding and BIRD's own scorer. About 18 to 20% of answers from both models fail to run on these databases, against 4% on Spider dev, so much of the low score is execution errors on large schemas with quoted column names. We did not look into them further, and we trained on none of BIRD's data.
+
 ## A real database
 
 To see the model on data it was never built around, we used the Metropolitan Museum of Art's Open Access collection metadata (CC0). We turned the one wide file into six tables (departments, classifications, artists, objects, object_artists, object_tags; a fixed-seed sample of 30,000 objects, 9 MB) and wrote 31 questions with gold SQL as a curator or visitor might ask them. The questions were committed before any model ran on them. The database, questions and licence text are in a separate dataset repo (Bigyan08/met-open-access-sql-test). We first tried to use a hockey draft database, dropped it because we could not find its source or licence, and checked KaggleDBQA, which did not clear (one of its eight source databases had a clear compatible licence, and it has one table).
@@ -114,6 +126,7 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 - SFT alone gave no gain on the fresh items; GRPO did. The fresh generator has 22 templates and its wording was fixed after we saw the base model's results.
 - GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
 - 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
+- On BIRD dev without hints the gain is +4.1 points from a low base (0.192 to 0.233), and zero within noise with hints.
 - Instruction following still drops 2.4 points against base (0.793 to 0.769) in the submitted model.
 - One GRPO run, no repeat with another seed.
 
