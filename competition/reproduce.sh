@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild the final model from the released data, on one H100 in the public Halo image (hopper-1.3.0), from the repo root:
 #   bash competition/reproduce.sh
-# Stages: SFT -> merge -> offline GRPO -> merge -> rejection-sampling SFT -> merge. The final model lands in $WORK/models/final-v2-merged.
+# Stages: SFT -> merge -> offline GRPO -> merge -> rejection-sampling SFT -> merge -> weight blend (a = 0.8). The submitted model lands in $WORK/models/final-blend-0.8.
 # The sampled data of stages 2 and 3 (GRPO groups, rejection-sampling rows) is released, so no vLLM server is needed here.
 #   WORK       scratch folder for data, checkpoints and merged models (default /tmp/sqlrl_run)
 #   DATA_REPO  Hugging Face dataset repo holding sft/train.jsonl, grpo/r1_fuzzed/groups.jsonl and rft/train.jsonl
@@ -57,4 +57,9 @@ halo launch sft "$WORK/cfg/sft_qwen3_4b_sql_rft.yaml" -n 1 $FLAGS
 merge "$WORK/checkpoints/rft-r1/checkpoint-$RFT_STEP" "$WORK/models/final-v2-merged"
 
 echo "stage 3 done at ${SECONDS}s"
-echo "final model: $WORK/models/final-v2-merged"
+
+# 6. stage 4: mix the weights 80% tuned + 20% base (recovers instruction following at about -0.5 points on Spider dev)
+BASE_DIR=$(python -c "from huggingface_hub import snapshot_download as s; print(s('Qwen/Qwen3-4B', allow_patterns=['*.safetensors', '*.json']))")
+python sqlrl/blend_weights.py --base "$BASE_DIR" --tuned "$WORK/models/final-v2-merged" --alpha 0.8 --out "$WORK/models/final-blend-0.8"
+echo "stage 4 done at ${SECONDS}s"
+echo "submitted model: $WORK/models/final-blend-0.8 (unblended: $WORK/models/final-v2-merged)"

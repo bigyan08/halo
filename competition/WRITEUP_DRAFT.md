@@ -6,11 +6,12 @@ DRAFT. Placeholders in [brackets] are filled when the model, datasets and post a
 
 ## What we did
 
-We trained Qwen3-4B (thinking off) to answer a question about a SQLite database with one SQL query. Three steps, all LoRA (rank 32):
+We trained Qwen3-4B (thinking off) to answer a question about a SQLite database with one SQL query. Three LoRA steps (rank 32) and a weight blend:
 
 1. SFT on 13,434 rows: 6,576 from Spider train and 6,858 synthetic rows.
 2. Offline GRPO with a reward that runs the query and compares results.
 3. A short rejection-sampling SFT on the GRPO model's own correct answers, to remove a side effect of step 2.
+4. A weight blend: the submitted model is 80% of the step-3 weights and 20% of the base model's, which gives back some instruction following (see "Did it break anything else?"). We call the step-3 model without the blend "final".
 
 Result on Spider dev (961 questions, 3 sampling seeds, temperature 0.6, one H100, same vLLM image and settings for every model):
 
@@ -19,9 +20,10 @@ Result on Spider dev (961 questions, 3 sampling seeds, temperature 0.6, one H100
 | Qwen3-4B | 0.651 | 0.938 | 31.8 | 0.621 |
 | + SFT | 0.687 | 0.933 | 34.5 | 0.665 |
 | + SFT + GRPO | 0.740 | 0.990 | 108 | 0.729 |
-| + rejection-sampling SFT (final) | **0.752** | **0.992** | 53.4 | **0.739** |
+| + rejection-sampling SFT (final, not blended) | 0.752 | 0.992 | 53.4 | 0.739 |
+| + blend, a = 0.8 (**submitted**) | **0.747** | **0.988** | 40.7 | **0.733** |
 
-Base to final: +10.1 points on Spider dev, 95% interval +7.6 to +12.6 (paired bootstrap over questions). Earlier runs of the same models gave 0.649, 0.688 and 0.738; the three-seed spread is about 0.01.
+Base to submitted model: +9.6 points on Spider dev, 95% interval +7.3 to +12.0 (paired bootstrap over questions). Base to final (not blended): +10.1, interval +7.6 to +12.6. The blend against final is -0.5, interval -1.4 to +0.4, so we cannot tell it from no change. Earlier runs of the same models gave 0.649, 0.688 and 0.738; the three-seed spread is about 0.01.
 
 "Fresh items" are 200 questions on new small databases made by our own generator from a seed that was never used for training. "Robust accuracy" counts an answer only if it is also right on two copies of each database with 50% and 25% of the rows deleted (explained below).
 
@@ -33,7 +35,7 @@ Cleaning removed 6 exact and 80 near-duplicate questions against Spider dev and 
 
 The whole set is released under CC-BY-SA-4.0, because Spider is share-alike. https://huggingface.co/datasets/Bigyan08/sqlrl-sft-data
 
-Does the synthetic data matter? Two Spider-only SFT runs with the same recipe and seed. With 2 epochs (106 steps, half the compute of the full run) it scored 0.654 on Spider dev and 0.890 on fresh items. With 3.8 epochs (202 steps, the same steps as the full run) it scored 0.705 on Spider dev and 0.855 on fresh items. The full SFT (Spider plus synthetic rows, 200 steps) scored 0.688 and 0.933; base is 0.652 and 0.940. So at equal steps the synthetic rows do not help on Spider dev: Spider-only is 1.7 points better there, which is what training on Spider's own style would give. They help on the fresh items (0.933 against 0.855), where Spider-only SFT is worse than the base model. Our first reading, that the synthetic rows carry the Spider gain, came from the compute-confounded run and was wrong. We did not run the GRPO and rejection-sampling steps on the Spider-only model, so we do not know whether the final +10 points needs the synthetic rows.
+Does the synthetic data matter? Two Spider-only SFT runs with the same recipe and seed. With 2 epochs (106 steps, half the compute of the full run) it scored 0.654 on Spider dev and 0.890 on fresh items. With 3.8 epochs (202 steps, the same steps as the full run) it scored 0.705 on Spider dev and 0.855 on fresh items. The full SFT (Spider plus synthetic rows, 200 steps) scored 0.687 and 0.933; base is 0.652 and 0.940. So at equal steps the synthetic rows do not help on Spider dev: Spider-only is 1.8 points better there, which is what training on Spider's own style would give. They help on the fresh items (0.933 against 0.855), where Spider-only SFT is worse than the base model. Our first reading, that the synthetic rows carry the Spider gain, came from the compute-confounded run and was wrong. We did not run the GRPO and rejection-sampling steps on the Spider-only model, so we do not know whether the final +10 points needs the synthetic rows.
 
 ## The reward and the loophole
 
@@ -43,7 +45,7 @@ The GRPO reward is 1.0 if the query runs read-only and returns the same rows as 
 
 The old reward paid full credit for these, so training would have taught the model that skipping a join is fine. The fix: an answer gets 1.0 only if it also matches on both copies, otherwise 0.1. Tests for the fix are in `sqlrl/test_reward.py`.
 
-Across models, the share of correct answers that were lucky fell from 4.6% (base) to 3.3% (SFT) to 1.4% (after GRPO) and 1.8% (final). Caveat: the copies we use to measure this are the same kind that set the reward, so the final number is partly in-sample. As an independent check we scored the same saved answers with the official test-suite scorer of Zhong et al. (2020), which runs each query on many generated copies of each database and accepts any column order: base 0.615, SFT 0.677, GRPO 0.710, final 0.725 (3 seeds, our 961 questions). That is +11.0 points from base to final, so the gain does not depend on our own grader. The scorer's numbers are lower than our strict ones because its test databases catch more lucky answers; they are not comparable to numbers published on all 1,034 questions.
+Across models, the share of correct answers that were lucky fell from 4.6% (base) to 3.3% (SFT) to 1.4% (after GRPO) and 1.8% (final). Caveat: the copies we use to measure this are the same kind that set the reward, so the final number is partly in-sample. As an independent check we scored the same saved answers with the official test-suite scorer of Zhong et al. (2020), which runs each query on many generated copies of each database and accepts any column order: base 0.615, SFT 0.677, GRPO 0.710, final 0.725, submitted blend 0.715 (3 seeds, our 961 questions). That is +11.0 points from base to final and +10.0 to the submitted blend, so the gain does not depend on our own grader. The scorer's numbers are lower than our strict ones because its test databases catch more lucky answers; they are not comparable to numbers published on all 1,034 questions.
 
 ## Training
 
@@ -70,15 +72,15 @@ Column order matters for the score. Our grader requires the columns in the gold 
 
 General check, greedy decoding, no SQL prompt (samples: IFEval 541 prompts, MMLU 400, GSM8K 250, BFCL simple 100):
 
-| | Qwen3-4B | Final |
-|---|---|---|
-| IFEval (strict) | 0.793 | 0.743 |
-| MMLU sample | 0.625 | 0.613 |
-| GSM8K, thinking off | 0.916 | 0.908 |
-| GSM8K, thinking on | 0.900 | 0.872 |
-| Tool use (BFCL simple, simplified checker) | 0.880 | 0.900 |
+| | Qwen3-4B | Final (not blended) | Submitted (a = 0.8) |
+|---|---|---|---|
+| IFEval (strict) | 0.793 | 0.743 | 0.769 |
+| MMLU sample | 0.625 | 0.613 | 0.615 |
+| GSM8K, thinking off | 0.916 | 0.908 | 0.916 |
+| GSM8K, thinking on | 0.900 | 0.872 | 0.896 |
+| Tool use (BFCL simple, simplified checker) | 0.880 | 0.900 | 0.900 |
 
-Instruction following dropped five points; the other changes are small and within the noise of these sample sizes. No SQL appeared in other tasks.
+Instruction following dropped five points for the unblended final model and drops 2.4 points for the submitted blend (0.793 to 0.769; IFEval has 541 prompts, standard error about 1.8 points). The other changes are small and within the noise of these sample sizes. No SQL appeared in other tasks.
 
 With thinking on, SFT teaches the model to skip the thinking block: on the first 200 Spider dev questions (one seed) base used 954 tokens per answer at 0.610 accuracy and the SFT model 42 tokens at 0.610. We measured this on the SFT model only, not on the final model.
 
@@ -93,24 +95,24 @@ Can mixing the weights back toward the base model recover the instruction-follow
 | 0.5 | 0.704 | 0.982 | 0.795 | 0.632 | 0.908 | 0.928 | 0.860 |
 | Base | 0.651 | 0.938 | 0.793 | 0.625 | 0.916 | 0.900 | 0.880 |
 
-The rule picks a = 0.8 (IFEval +2.6 over the final model). We did not adopt it: IFEval has 541 prompts, so its standard error is about 1.8 points and +2.6 is a small difference, and the 0.5-point Spider drop is inside the noise as well. The table shows the trade: each step toward the base model gives back about 1.5 points of IFEval and costs about as much on Spider dev at a = 0.7 and below. The submitted model is the final model (a = 1.0).
+The rule picks a = 0.8 (IFEval +2.6 over the final model), and that is the model we submit. What it costs: 0.5 points on Spider dev (not distinguishable from zero) and 1.0 point on the official test-suite scorer (0.725 to 0.715). What it buys is small too: IFEval has 541 prompts, so +2.6 is about 1.4 standard errors, and GSM8K with thinking on recovers from 0.872 to 0.896. Each step toward the base model gives back about 1.5 points of IFEval, and at a = 0.7 and below the Spider score falls faster. The blend is one extra step in `competition/reproduce.sh` (`sqlrl/blend_weights.py`), and rebuilding it from the released data gave 0.740 on Spider dev (below).
 
 ## Limitations
 
-- 3.4% of the final model's answers still ramble, and they are mostly wrong.
+- 3.4% of the unblended final model's answers still ramble, and they are mostly wrong. We did not count it for the submitted blend, whose answers are shorter on average (41 tokens against 53).
 - SFT alone gave no gain on the fresh items; GRPO did. The fresh generator has 22 templates and its wording was fixed after we saw the base model's results.
 - GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
 - 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
-- Instruction following dropped five points; blending toward the base model recovers part of it (table above) and we chose not to.
+- Instruction following still drops 2.4 points against base (0.793 to 0.769) in the submitted model.
 - One GRPO run, no repeat with another seed.
 
 ## Reproduce
 
-`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the final model from the released data (SFT, merge, GRPO, merge, rejection-sampling SFT, merge). We ran it end to end on one H100 on Modal: 6,159 s (103 min), and the rebuilt model scored 0.751 on Spider dev (3 seeds) against 0.752 for the original, and 0.992 on fresh items. The eval command is `python sqlrl/run_eval.py ... --no-think` against any OpenAI-compatible server. Code: `sqlrl/` and `competition/`. [repo link]
+`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the model from the released data (SFT, merge, GRPO, merge, rejection-sampling SFT, merge, weight blend). We ran the first three stages end to end on Modal: 6,159 s (103 min). The rebuilt unblended model scored 0.751 on Spider dev (3 seeds) against 0.752 for the original, and 0.992 on fresh items. Blending it the same way (a = 0.8, a few minutes on CPU) gave 0.740 on Spider dev and 0.993 on fresh items, against 0.747 and 0.988 for the blend of the original: a 0.7-point difference, the size of the training run's own variation. The blend step itself reproduces the saved blend tensor for tensor. The score command is `MODEL=<model> EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval bash competition/run_eval.sh` in the vLLM image; it took 185 s from the Hub, and scored the submitted model at 0.749 on Spider dev (3 seeds). Code: `sqlrl/` and `competition/`. [repo link]
 
 ## Platforms used
 
-- Modal: all training and evaluation, on H100 (roughly $19 by our estimate; run-by-run costs in `competition/COSTS.md`).
+- Modal: all training and evaluation, on H100 (roughly $36 by our estimate; run-by-run costs in `competition/COSTS.md`).
 - Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
 - Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval) and this writeup.
 

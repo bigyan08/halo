@@ -48,3 +48,5 @@ Nebius total so far: about 9.3 of the 25 cap.
 6,159 s on one H100 at $3.95/h = about $6.76 (estimate was $8). Reproduction eval about $0.5 and matched ablation (train about 17 min plus eval) about $1.5 are estimates until the dashboard is checked.
 | 2026-12-05 | Modal | Reproduction run (6,159 s), reproduction eval, matched Spider-only ablation (train 911 s + eval), judge-style eval check (148 s) | ~6.8 + ~0.5 + ~1.5 + ~0.2 (est.) |
 | 2026-12-05 | Modal | HF upload of the model (CPU, minutes) and the judge-style eval from the Hub (228 s on H100) | ~0.05 + ~0.3 (est.) |
+| 2026-12-05 | Modal | Blend adoption: equality check of the shared blend code (CPU), blend + eval of the rebuilt model (CPU + H100, 3 seeds), HF model re-upload (CPU), two judge-style evals from the Hub (about 3 min each) | ~0.1 + ~0.7 + ~0.05 + ~0.6 (est.) |
+Running total by estimate: about $36 of the Modal credit since the start. Check the dashboard; these are estimates.

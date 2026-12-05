@@ -1,54 +1,40 @@
-"""Weight interpolation between the base model and the final model: W(a) = base + a * (final - base).
+"""Weight interpolation between the base model and a tuned model on Modal (the maths is in sqlrl/blend_weights.py).
 
   modal run competition/modal_blend.py --final /mnt/halo/models/final-v2-merged --alphas 0.9,0.8,0.7,0.5
-Writes /mnt/halo/models/blend-a<alpha> on the Volume (full bf16 weights, tokenizer and config copied from the final model).
+Writes /mnt/halo/models/<prefix><alpha> on the Volume (default prefix blend-a).
+--same-as FOLDER checks the result is tensor-for-tensor equal to an earlier blend.
 """
-import shutil
 from pathlib import Path
 
 import modal
 
 app = modal.App("sqlrl-blend")
 image = modal.Image.from_registry("public.ecr.aws/whitecircle/halo:hopper-1.3.0").entrypoint([]).env(
-    {"HF_HOME": "/mnt/halo/hf", "TMPDIR": "/mnt/halo/tmp"})
+    {"HF_HOME": "/mnt/halo/hf", "TMPDIR": "/mnt/halo/tmp", "PYTHONPATH": "/sqlrl"})
+if modal.is_local():
+    image = image.add_local_dir(Path(__file__).resolve().parent.parent / "sqlrl", "/sqlrl", ignore=["__pycache__"])
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
-COPY = ("config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json", "chat_template.jinja",
-        "vocab.json", "merges.txt")
-
-
-def load_all(folder):
-    from safetensors.torch import load_file  # noqa: PLC0415 (only inside the container image)
-    tensors = {}
-    for shard in sorted(Path(folder).glob("*.safetensors")):
-        tensors.update(load_file(str(shard)))
-    return tensors
 
 
 @app.function(image=image, cpu=4, memory=49152, volumes={"/mnt/halo": volume}, timeout=1800)
-def blend(final: str, alphas: str) -> list[str]:
+def blend(final: str, alphas: str, prefix: str, same_as: str) -> list[str]:
     import torch  # noqa: PLC0415
+    from blend_weights import blend as blend_weights, load_all  # noqa: PLC0415 (only inside the container image)
     from huggingface_hub import snapshot_download  # noqa: PLC0415
-    from safetensors.torch import save_file  # noqa: PLC0415
     Path("/mnt/halo/tmp").mkdir(parents=True, exist_ok=True)
     base_dir = snapshot_download("Qwen/Qwen3-4B", allow_patterns=["*.safetensors", "*.json"])
-    base, tuned = load_all(base_dir), load_all(final)
-    assert base.keys() == tuned.keys(), (set(base) ^ set(tuned))
     outs = []
     for alpha in (float(a) for a in alphas.split(",")):
-        mixed = {k: (base[k].float() + alpha * (tuned[k].float() - base[k].float())).to(tuned[k].dtype).contiguous()
-                 for k in tuned}
-        out = Path(f"/mnt/halo/models/blend-a{alpha}")
-        out.mkdir(parents=True, exist_ok=True)
-        save_file(mixed, str(out / "model.safetensors"), metadata={"format": "pt"})
-        for name in COPY:
-            if (Path(final) / name).exists():
-                shutil.copy(Path(final) / name, out / name)
-        outs.append(str(out))
-        del mixed
+        out = f"/mnt/halo/models/{prefix}{alpha}"
+        blend_weights(base_dir, final, alpha, out)
+        outs.append(out)
+        if same_as:  # the saved blend must match an earlier one tensor for tensor
+            new, old = load_all(out), load_all(same_as)
+            assert new.keys() == old.keys() and all(torch.equal(new[k], old[k]) for k in new), "blend differs"
     volume.commit()
     return outs
 
 
 @app.local_entrypoint()
-def main(final: str = "/mnt/halo/models/final-v2-merged", alphas: str = "0.9,0.8,0.7,0.5") -> None:
-    print(blend.remote(final, alphas))
+def main(final: str = "/mnt/halo/models/final-v2-merged", alphas: str = "0.9,0.8,0.7,0.5", prefix: str = "blend-a", same_as: str = "") -> None:
+    print(blend.remote(final, alphas, prefix, same_as))
