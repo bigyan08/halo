@@ -25,3 +25,36 @@ def make_fuzzed_copies(db_path, out_dir):
             conn.close()
         paths.append(str(path))
     return paths
+
+
+DUPLICATE_EVERY = 4
+EDIT_COPIES = ("duplicate", "reverse")
+
+
+def _rewrite_tables(db_path, out_path, select_sql):
+    """Copy the database and replace each table by select_sql(table) (constraints and indexes are dropped)."""
+    shutil.copy(db_path, out_path)
+    conn = sqlite3.connect(out_path)
+    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+    for table in tables:
+        conn.execute(f'CREATE TABLE "{table}__new" AS {select_sql(table)}')
+        conn.execute(f'DROP TABLE "{table}"')
+        conn.execute(f'ALTER TABLE "{table}__new" RENAME TO "{table}"')
+    conn.commit()
+    conn.close()
+
+
+def make_edit_copy(db_path, out_dir, edit):
+    """One copy of the database under out_dir (kept if it exists): "duplicate" adds an exact second copy of every
+    fourth row of each table, "reverse" rewrites each table in reverse rowid order."""
+    assert edit in EDIT_COPIES, edit
+    db_path, out_dir = Path(db_path), Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{db_path.stem}_{edit}.sqlite"
+    if not path.exists():
+        if edit == "duplicate":
+            select = lambda t: f'SELECT * FROM "{t}" UNION ALL SELECT * FROM "{t}" WHERE rowid % {DUPLICATE_EVERY} = 0'  # noqa: E731
+        else:
+            select = lambda t: f'SELECT * FROM "{t}" ORDER BY rowid DESC'  # noqa: E731
+        _rewrite_tables(db_path, path, select)
+    return str(path)

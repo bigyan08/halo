@@ -11,7 +11,7 @@ from collections import Counter
 from multiprocessing import Pool
 from pathlib import Path
 
-from fuzz import make_fuzzed_copies
+from fuzz import EDIT_COPIES, make_edit_copy, make_fuzzed_copies
 from reward import CORRECT, WRONG, extract_sql, grade, is_rambling, reward_from_label
 from run_eval import load_items
 
@@ -37,11 +37,14 @@ def main():
     ap.add_argument("--fuzz-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--rescored-out")
+    ap.add_argument("--edits", nargs="*", default=[], choices=EDIT_COPIES,
+                    help="extra copy types besides the row-deleted ones; a match must hold on them too")
     args = ap.parse_args()
     items = load_items(args.items)
     groups = [json.loads(line) for line in Path(args.groups).read_text().splitlines()]
     assert len(items) == len(groups)
-    fuzz_by_db = {db: make_fuzzed_copies(db, args.fuzz_dir) for db in sorted({it["db_path"] for it in items})}
+    fuzz_by_db = {db: make_fuzzed_copies(db, args.fuzz_dir) + [make_edit_copy(db, args.fuzz_dir, e) for e in args.edits]
+                  for db in sorted({it["db_path"] for it in items})}
     unique = {}  # (db, reply, gold) -> verdict, since many samples repeat
     for it, g in zip(items, groups):
         for c in g["completions"]:

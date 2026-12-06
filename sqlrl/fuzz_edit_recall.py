@@ -6,45 +6,18 @@ wrongly rejects. Same mutants and truth as fuzz_recall.py; copies by delete (fuz
 import argparse
 import itertools
 import json
-import shutil
-import sqlite3
 from collections import Counter, defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
 from analyze_results import SPIDER_DEV
-from fuzz import make_fuzzed_copies
+from fuzz import make_edit_copy, make_fuzzed_copies
 from fuzz_recall import MUTATIONS, matches
 from run_eval import load_items
 
 EDITS = ("delete", "duplicate", "reverse")
-DUPLICATE_EVERY = 4
 
 _state = {}
-
-
-def rewrite_tables(db_path, out_path, select_sql):
-    """Copy the database and replace each table by select_sql(table) (constraints and indexes are dropped)."""
-    shutil.copy(db_path, out_path)
-    conn = sqlite3.connect(out_path)
-    tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
-    for table in tables:
-        conn.execute(f'CREATE TABLE "{table}__new" AS {select_sql(table)}')
-        conn.execute(f'DROP TABLE "{table}"')
-        conn.execute(f'ALTER TABLE "{table}__new" RENAME TO "{table}"')
-    conn.commit()
-    conn.close()
-
-
-def make_copy(db_path, out_dir, edit):
-    path = Path(out_dir) / f"{Path(db_path).stem}_{edit}.sqlite"
-    if path.exists():
-        return str(path)
-    if edit == "duplicate":
-        rewrite_tables(db_path, path, lambda t: f'SELECT * FROM "{t}" UNION ALL SELECT * FROM "{t}" WHERE rowid % {DUPLICATE_EVERY} = 0')
-    else:
-        rewrite_tables(db_path, path, lambda t: f'SELECT * FROM "{t}" ORDER BY rowid DESC')
-    return str(path)
 
 
 def init(copies_by_db, ts_by_db):
@@ -86,8 +59,8 @@ def main():
             out_dir = Path(args.fuzz_dir) / db_id
             out_dir.mkdir(parents=True, exist_ok=True)
             copies_by_db[db_path] = {"delete": make_fuzzed_copies(db_path, out_dir),
-                                     "duplicate": [make_copy(db_path, out_dir, "duplicate")],
-                                     "reverse": [make_copy(db_path, out_dir, "reverse")]}
+                                     "duplicate": [make_edit_copy(db_path, out_dir, "duplicate")],
+                                     "reverse": [make_edit_copy(db_path, out_dir, "reverse")]}
             ts_by_db[db_path] = sorted(str(p) for p in Path(args.ts_db, db_id).glob("*.sqlite"))
         for mutation in MUTATIONS:
             sql = mutation(it["gold_sql"])
