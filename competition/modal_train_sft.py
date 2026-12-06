@@ -32,7 +32,7 @@ if modal.is_local():  # this file is imported again in the container, where the 
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
-@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=2400)  # hard cap about 2.6 USD
+@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=7200)  # hard cap about 8 USD (the 941-step GRPO schedule takes about 98 min)
 def train(config: str, overrides: str = "", method: str = "sft") -> int:
     for sub in ("hf", "hf/datasets", "tmp", "checkpoints"):
         (Path("/mnt/halo") / sub).mkdir(parents=True, exist_ok=True)
