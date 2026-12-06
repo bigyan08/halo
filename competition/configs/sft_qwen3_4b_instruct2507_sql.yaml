@@ -1,0 +1,59 @@
+# SFT warm-up for text-to-SQL: Qwen3-4B-Instruct-2507 + LoRA on Spider train + verified synthetic rows (13,434 rows).
+# Run on Modal: modal run competition/modal_train_sft.py --config sft_qwen3_4b_instruct2507_sql.yaml
+# Side experiment: the same recipe on Qwen3-4B-Instruct-2507. Its tokenizer ships a template with no thinking
+# block, which is the template vLLM applies at eval, so no template is pinned here.
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+# --- Dataset ---
+dataset:
+- /mnt/halo/data/sft/train.jsonl
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"   # the role token; Halo unmasks the whole turn after it
+test_size: 0.01   # only to watch loss, not a result
+
+# --- LoRA ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+seed: 42
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+num_train_epochs: 2.0
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence length & packing (rows are 481 tokens on average, 2186 at most) ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/sft-inst2507
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 50
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+dataloader_num_workers: 4
