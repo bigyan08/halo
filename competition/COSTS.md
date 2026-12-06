@@ -55,3 +55,6 @@ Running total by estimate: about $36 of the Modal credit since the start. Check 
 | 2026-12-05 | Modal | Greedy run: base and blend, Spider dev + fresh, replies saved | ~0.8 (est.) |
 | 2026-12-05 | Modal | reproduce.sh smoke test, data from the Hub (1,002 s on H100) | ~1.1 (est.) |
 | 2026-12-06 | Modal | BIRD quoting test: base and blend, bird_nohint only, 3 seeds, replies saved, two parallel H100 jobs | ~1.0 (est.) |
+| 2026-12-06 | Nebius | Teacher gap pilot, DeepSeek-V4-Pro-0813 and GLM-5.2, 200 questions each (spent_usd 0.377 + 0.539) | 0.92 |
+
+Nebius total so far: about 10.2 of the 25 cap (9.3 + 0.92).
