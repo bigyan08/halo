@@ -38,6 +38,19 @@ INSTRUCTIONS = """Write {n} new text-to-SQL training examples for the SQLite dat
 Sample rows:
 {samples}"""
 
+JOIN_INSTRUCTIONS = """Write {n} new text-to-SQL training examples for the SQLite database below. Every example must need a JOIN of two or three tables.
+- The column a query filters, sums, averages or counts must live in a different table from the column it returns or groups by (for example: a value of a parent table whose related rows in a child table pass a condition, or a total taken over the rows of a related table).
+- Vary the shape: aggregates over a joined table, HAVING on a joined aggregate, a join through a link table, nested queries over a related table, EXCEPT or INTERSECT across related tables.
+- Use only tables and columns that exist, and join on the real key columns. Use values that really occur in the data (see the sample rows).
+- Make each question unambiguous: say exactly what to return ("List only the names ...") and avoid top-k questions that could tie.
+- Every query must return at least one row, and not just a constant.
+- Reply with a JSON list only: [{{"question": "...", "sql": "..."}}, ...]
+
+{schema}
+
+Sample rows:
+{samples}"""
+
 
 class Budget:
     """Dollars spent so far, and a count of calls that gave nothing usable, by model and reason."""
@@ -113,6 +126,7 @@ def main():
     ap.add_argument("--per-db", type=int, default=5)
     ap.add_argument("--min-agree", type=int, default=2, help="other models that must reach the same answer")
     ap.add_argument("--budget", type=float, default=1.5)
+    ap.add_argument("--focus", choices=["mixed", "join"], default="mixed", help="join: every row needs a join across tables")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--base-url", default="https://api.tokenfactory.nebius.com/v1/")
@@ -134,7 +148,7 @@ def main():
 
     def generate(job):
         generator, db_path = job
-        prompt = INSTRUCTIONS.format(n=args.per_db, schema=schema_text(db_path), samples=sample_rows(db_path))
+        prompt = (JOIN_INSTRUCTIONS if args.focus == "join" else INSTRUCTIONS).format(n=args.per_db, schema=schema_text(db_path), samples=sample_rows(db_path))
         text = ask(client, generator, [{"role": "user", "content": prompt}], prices[generator], budget, 0.8, 8000)
         pairs = parse_pairs(text)
         if text is not None and not pairs:
