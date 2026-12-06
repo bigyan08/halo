@@ -36,7 +36,7 @@ The GRPO reward: 1.0 if the query runs and returns the gold rows on the real dat
 
 Robust accuracy (also right on two copies of each database with 25% and 50% of rows deleted; our own check): base 0.621, this model 0.733. Official test-suite scorer (any column order): base 0.615, this model 0.715.
 
-General check against base Qwen3-4B (greedy, no SQL prompt): IFEval 0.769 vs 0.793 (a 2.4-point drop; 5.0 points before the blend), MMLU sample 0.615 vs 0.625, GSM8K 0.916 vs 0.916, tool use 0.900 vs 0.880. Only the IFEval drop is a candidate for more than sample noise.
+General check against base Qwen3-4B (greedy, no SQL prompt): first single runs: IFEval 0.769 vs 0.793, MMLU sample 0.615 vs 0.625, GSM8K 0.916 vs 0.916, tool use 0.900 vs 0.880. A paired rerun on more questions, submitted model vs base: IFEval 0.776 vs 0.782 (-0.6, 95% interval -3.9 to +2.8), MMLU 1,500 questions 0.629 vs 0.647 (-1.9, interval -3.1 to -0.6), GSM8K 0.914 vs 0.920 (thinking off) and 0.907 vs 0.914 (thinking on), tool use 0.900 vs 0.880. Only the MMLU drop is separated from zero by its interval.
 
 Rebuilding the model from the released data with `competition/reproduce.sh` (one H100, 103 minutes) gave 0.751 on Spider dev before the blend and 0.740 after it.
 

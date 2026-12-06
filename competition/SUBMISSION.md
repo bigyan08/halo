@@ -50,7 +50,7 @@ Training and evaluation ran on Modal (1x H100). The exact commands, in order, ar
 
 ## Limits
 
-- 3.4% of the unblended model's answers ramble past the SQL (over 150 tokens, 10.4% before step 3) and are mostly wrong; not counted for the blend, whose answers average 41 tokens (base 32). Instruction following (IFEval) still drops 2.4 points against base.
+- 3.4% of the unblended model's answers ramble past the SQL (over 150 tokens, 10.4% before step 3) and are mostly wrong; not counted for the blend, whose answers average 41 tokens (base 32). MMLU is about 2 points below base (0.629 vs 0.647 on 1,500 questions, paired 95% interval -3.1 to -0.6); IFEval, GSM8K and tool use show no drop the paired intervals separate from zero (IFEval -0.6, interval -3.9 to +2.8; an earlier single run read -2.4).
 - SFT alone gave no gain on fresh items; GRPO did. The fresh generator is small (22 templates).
 - GRPO prompts came from the SFT training set. A second GRPO round with a zero reward for rambling was worse and is not used. The step-3 accuracy gain over GRPO alone is small (+1.2 points).
 - Not verified: the current output terms of the Nebius-hosted generator models (the license files of the three models were read).
