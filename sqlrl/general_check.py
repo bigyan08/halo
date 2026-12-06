@@ -93,7 +93,7 @@ def mmlu(client, model):
     for it, r in zip(items, rows):
         m = re.search(r"\b([ABCD])\b", r[0])
         scores.append(bool(m) and "ABCD".index(m.group(1)) == it["answer"])
-    return summarize("mmlu_think_off", scores, rows)
+    return summarize("mmlu_think_off", scores, rows, {"replies": [r[0] for r in rows], "gold": [int(it["answer"]) for it in items]})
 
 
 def last_number(text):
