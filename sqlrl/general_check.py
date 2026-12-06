@@ -66,7 +66,8 @@ def run_all(fn, items, workers=64):
 def summarize(name, scores, rows, extra=None):
     return {"task": name, "n": len(scores), "score": sum(scores) / len(scores),
             "avg_tokens": sum(r[2] for r in rows) / len(rows), "cut_off": sum(r[3] for r in rows),
-            "sql_blocks": sum("```sql" in r[0].lower() for r in rows), **(extra or {})}
+            "sql_blocks": sum("```sql" in r[0].lower() for r in rows), "per_item": [int(bool(x)) for x in scores],
+            **(extra or {})}
 
 
 def ifeval(client, model, process_results):
@@ -166,7 +167,10 @@ if __name__ == "__main__":
     parser.add_argument("--model", required=True)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--mmlu-n", type=int, default=MMLU_N, help="MMLU questions sampled (default: the earlier checks' size)")
+    parser.add_argument("--gsm-n", type=int, default=GSM_N, help="GSM8K questions sampled (default: the earlier checks' size)")
     args = parser.parse_args()
+    MMLU_N, GSM_N = args.mmlu_n, args.gsm_n
     random.seed(0)
     client = OpenAI(base_url=args.base_url, api_key="none")
     results = [ifeval(client, args.model, load_ifeval_checker()), mmlu(client, args.model),

@@ -52,7 +52,7 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
 def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "") -> dict:
+             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "", general_n: str = "") -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
     general = sets == "general"
@@ -79,6 +79,9 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
                 res = f"/tmp/{alias}_general.json"
                 cmd = ["python3", "/sqlrl/general_check.py", "--model", model_name, "--base-url",
                        "http://localhost:8000/v1", "--out", res]
+                if general_n:  # "MMLU_N,GSM_N": a larger sample for a paired comparison
+                    mmlu_n, gsm_n = general_n.split(",")
+                    cmd += ["--mmlu-n", mmlu_n, "--gsm-n", gsm_n]
                 done = subprocess.run(cmd, cwd="/sqlrl", capture_output=True, text=True)
                 print(done.stdout, done.stderr[-3000:] if done.returncode else "")
                 done.check_returncode()
@@ -114,8 +117,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
 
 @app.local_entrypoint()
 def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "") -> None:
-    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies, temperature, note)
+         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "", general_n: str = "") -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies, temperature, note, general_n)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():
