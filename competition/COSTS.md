@@ -58,3 +58,4 @@ Running total by estimate: about $36 of the Modal credit since the start. Check 
 | 2026-12-06 | Nebius | Teacher gap pilot, DeepSeek-V4-Pro-0813 and GLM-5.2, 200 questions each (spent_usd 0.377 + 0.539) | 0.92 |
 
 Nebius total so far: about 10.2 of the 25 cap (9.3 + 0.92).
+| 2026-12-06 | Modal | Paired regression check: base and blend, IFEval, MMLU 1,500, GSM8K 1,000 x2, BFCL, per-prompt results (plus one failed launch that exited in seconds) | ~2.0 (est.) |
