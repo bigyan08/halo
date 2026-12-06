@@ -40,7 +40,7 @@ def get_reply(args, client, item, seed):
         return "SELECT 1", 0
     kwargs = dict(
         model=args.model,
-        messages=build_messages(item["db_path"], item["question"]),
+        messages=build_messages(item["db_path"], item["question"], args.note),
         temperature=args.temperature,
         max_tokens=args.max_tokens,
         seed=seed,
@@ -98,6 +98,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="only the first N items (0 = all)")
     ap.add_argument("--save-replies", action="store_true", help="keep every reply in the result file (large)")
     ap.add_argument("--no-think", action="store_true")
+    ap.add_argument("--note", default="", help="text appended to the user message (a prompt-change test; the submitted eval uses none)")
     ap.add_argument("--out", default="eval_result.json")
     args = ap.parse_args()
 

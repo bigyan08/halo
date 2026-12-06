@@ -12,6 +12,8 @@ def schema_text(db_path):
     return "\n".join(r[0] + ";" for r in rows)
 
 
-def build_messages(db_path, question):
+def build_messages(db_path, question, note=""):
     user = f"Database schema:\n{schema_text(db_path)}\n\nQuestion: {question}"
+    if note:
+        user += f"\n\n{note}"
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]

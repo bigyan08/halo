@@ -52,7 +52,7 @@ SETS = {"spider_dev": "/data/sqlrl/spider_dev/items.jsonl", "fresh_s1000": "/dat
 
 @app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)  # hard cap ~ $2
 def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6) -> dict:
+             lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "") -> dict:
     Path("/mnt/halo/hf").mkdir(parents=True, exist_ok=True)
     cmd = ["vllm", "serve", model, "--served-model-name", "m", "--max-model-len", "8192", "--seed", "0", "--port", "8000"]
     general = sets == "general"
@@ -92,6 +92,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
                     cmd.append("--no-think")
                 if save_replies:
                     cmd.append("--save-replies")
+                if note:
+                    cmd += ["--note", note]
                 # BIRD's databases are large: with 64 queries graded at once the 5 s limit would fail some gold queries
                 env = {**os.environ, "SQLRL_SQL_TIMEOUT": "30"} if name.startswith("bird") else None
                 done = subprocess.run(cmd, cwd="/sqlrl", capture_output=True, text=True, env=env)
@@ -112,8 +114,8 @@ def evaluate(model: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1
 
 @app.local_entrypoint()
 def main(model: str, label: str, no_think: bool = True, sets: str = "spider_dev,fresh_s1000", lora: str = "",
-         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6) -> None:
-    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies, temperature)
+         lora_rank: int = 32, think_limit: int = 0, save_replies: bool = False, temperature: float = 0.6, note: str = "") -> None:
+    out = evaluate.remote(model, no_think, sets, lora, lora_rank, think_limit, save_replies, temperature, note)
     res_dir = DATA / "sqlrl" / "results"
     res_dir.mkdir(parents=True, exist_ok=True)
     for name, result in out.items():
