@@ -1,0 +1,347 @@
+[
+ {
+  "name": "Ours: Qwen3-4B tuned (blend)",
+  "params_b": 4.0,
+  "test_suite": 0.715,
+  "spider_dev": 0.7471383975026015,
+  "spider_dev_tokens": 40.74748525841137,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9883333333333333,
+  "fresh_tokens": 28.57,
+  "fresh_no_sql": 0.0,
+  "bird": 0.23274548225560637,
+  "bird_tokens": 72.79795340735903,
+  "bird_no_sql": 0.0006531678641410843,
+  "spider_dev_diff": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "bird_diff": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "name": "Qwen3-4B (our base)",
+  "params_b": 4.0,
+  "test_suite": 0.615,
+  "spider_dev": 0.6507110648629899,
+  "spider_dev_tokens": 31.806798473812,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9383333333333334,
+  "fresh_tokens": 25.091666666666665,
+  "fresh_no_sql": 0.0,
+  "bird": 0.19203135205747876,
+  "bird_tokens": 49.206836490311346,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.09642733263961151,
+   -0.12001387443635102,
+   -0.07284079084287201
+  ],
+  "bird_diff": [
+   -0.040714130198127585,
+   -0.056390158937513604,
+   -0.02503810145874156
+  ]
+ },
+ {
+  "name": "Qwen3-1.7B",
+  "params_b": 1.7,
+  "test_suite": 0.514,
+  "spider_dev": 0.5386749913284773,
+  "spider_dev_tokens": 43.79882067291016,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9,
+  "fresh_tokens": 31.831666666666667,
+  "fresh_no_sql": 0.0,
+  "bird": 0.13716525146962769,
+  "bird_tokens": 66.42042238188547,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.20846340617412418,
+   -0.23655913978494625,
+   -0.18106139438085328
+  ],
+  "bird_diff": [
+   -0.09558023078597867,
+   -0.11321576311778794,
+   -0.07794469845416939
+  ]
+ },
+ {
+  "name": "Qwen3-4B-Instruct-2507",
+  "params_b": 4.0,
+  "test_suite": 0.675,
+  "spider_dev": 0.7075962539021852,
+  "spider_dev_tokens": 38.48733957682969,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9966666666666667,
+  "fresh_tokens": 30.768333333333334,
+  "fresh_no_sql": 0.0,
+  "bird": 0.25408229915088176,
+  "bird_tokens": 59.75353799259743,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.03954214360041623,
+   -0.06416926812348248,
+   -0.015261879986125559
+  ],
+  "bird_diff": [
+   0.02133681689527542,
+   0.004789897670367954,
+   0.03831918136294361
+  ]
+ },
+ {
+  "name": "Qwen3-8B",
+  "params_b": 8.2,
+  "test_suite": 0.627,
+  "spider_dev": 0.6430801248699272,
+  "spider_dev_tokens": 36.78425251474159,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.955,
+  "fresh_tokens": 30.643333333333334,
+  "fresh_no_sql": 0.0,
+  "bird": 0.21968212497278466,
+  "bird_tokens": 56.34879163945134,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.1040582726326743,
+   -0.13041970169961845,
+   -0.07804370447450572
+  ],
+  "bird_diff": [
+   -0.013063357282821682,
+   -0.03069888961463096,
+   0.0047898976703679525
+  ]
+ },
+ {
+  "name": "Qwen2.5-Coder-3B-Instruct",
+  "params_b": 3.1,
+  "test_suite": 0.624,
+  "spider_dev": 0.6427332639611516,
+  "spider_dev_tokens": 35.60319112036074,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.94,
+  "fresh_tokens": 31.31,
+  "fresh_no_sql": 0.0,
+  "bird": 0.21772262138036141,
+  "bird_tokens": 56.634879163945136,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.10440513354144988,
+   -0.12625737079431149,
+   -0.08220603537981269
+  ],
+  "bird_diff": [
+   -0.015022860875244938,
+   -0.030916612236011325,
+   0.0006531678641410832
+  ]
+ },
+ {
+  "name": "Qwen2.5-Coder-7B-Instruct",
+  "params_b": 7.6,
+  "test_suite": 0.726,
+  "spider_dev": 0.7398543184183143,
+  "spider_dev_tokens": 32.92403746097815,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.97,
+  "fresh_tokens": 29.671666666666667,
+  "fresh_no_sql": 0.0,
+  "bird": 0.2958850424559112,
+  "bird_tokens": 56.07250163291966,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.0072840790842872,
+   -0.02844259451959764,
+   0.013874436351023242
+  ],
+  "bird_diff": [
+   0.06313956020030481,
+   0.045286305247115174,
+   0.0807750925321141
+  ]
+ },
+ {
+  "name": "Phi-4-mini-instruct",
+  "params_b": 3.8,
+  "test_suite": 0.484,
+  "spider_dev": 0.4980922650017343,
+  "spider_dev_tokens": 43.903225806451616,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9166666666666666,
+  "fresh_tokens": 31.551666666666666,
+  "fresh_no_sql": 0.0,
+  "bird": 0.13324624428478118,
+  "bird_tokens": 68.97126061397779,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.24904613250086716,
+   -0.27644814429413805,
+   -0.22164412070759626
+  ],
+  "bird_diff": [
+   -0.09949923797082517,
+   -0.11648160243849337,
+   -0.0829523187459177
+  ]
+ },
+ {
+  "name": "SmolLM3-3B",
+  "params_b": 3.1,
+  "test_suite": 0.484,
+  "spider_dev": 0.5057232049947971,
+  "spider_dev_tokens": 42.293097467915366,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.765,
+  "fresh_tokens": 38.145,
+  "fresh_no_sql": 0.0,
+  "bird": 0.1095144785543218,
+  "bird_tokens": 65.84890050076203,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.24141519250780438,
+   -0.2667360388484218,
+   -0.2157474852584114
+  ],
+  "bird_diff": [
+   -0.12323100370128456,
+   -0.1399956455475724,
+   -0.1066840844763771
+  ]
+ },
+ {
+  "name": "OmniSQL-7B",
+  "params_b": 7.6,
+  "test_suite": 0.7,
+  "spider_dev": 0.7318765175164759,
+  "spider_dev_tokens": 414.7686437738467,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.9716666666666667,
+  "fresh_tokens": 322.1166666666667,
+  "fresh_no_sql": 0.0,
+  "bird": 0.2849989113868931,
+  "bird_tokens": 432.1807097757457,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.015261879986125566,
+   -0.03711411723898717,
+   0.006590357266736038
+  ],
+  "bird_diff": [
+   0.05225342913128674,
+   0.036141955149139995,
+   0.06858262573481384
+  ]
+ },
+ {
+  "name": "Arctic-Text2SQL-R1-7B",
+  "params_b": 7.6,
+  "test_suite": 0.762,
+  "spider_dev": 0.7603191120360736,
+  "spider_dev_tokens": 419.7669094693028,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.995,
+  "fresh_tokens": 295.99333333333334,
+  "fresh_no_sql": 0.0,
+  "bird": 0.3263662094491618,
+  "bird_tokens": 415.31678641410844,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   0.013180714533472079,
+   -0.009018383628165105,
+   0.0346860908775581
+  ],
+  "bird_diff": [
+   0.09362072719355542,
+   0.07642064010450686,
+   0.11103853690398433
+  ]
+ },
+ {
+  "name": "flash-sqlite (2B, our prompt)",
+  "params_b": 2.2,
+  "test_suite": 0.694,
+  "spider_dev": 0.7023933402705514,
+  "spider_dev_tokens": 423.01214013180714,
+  "spider_dev_no_sql": 0.0,
+  "fresh": 0.965,
+  "fresh_tokens": 324.49833333333333,
+  "fresh_no_sql": 0.0,
+  "bird": 0.24472022643152624,
+  "bird_tokens": 699.9984759416503,
+  "bird_no_sql": 0.0,
+  "spider_dev_diff": [
+   -0.044745057232049947,
+   -0.06729101630246272,
+   -0.022892819979188347
+  ],
+  "bird_diff": [
+   0.011974744175919875,
+   -0.005443065534509037,
+   0.02961027650772915
+  ]
+ },
+ {
+  "name": "gpt-oss-120b (Nebius, seed 0)",
+  "params_b": 117,
+  "test_suite": 0.638,
+  "spider_dev": 0.6992715920915713,
+  "spider_dev_tokens": 156.36004162330906,
+  "spider_dev_no_sql": 0.0,
+  "fresh": null,
+  "fresh_tokens": null,
+  "fresh_no_sql": null,
+  "bird": null,
+  "bird_tokens": null,
+  "bird_no_sql": null,
+  "spider_dev_diff": [
+   -0.04786680541103017,
+   -0.07561567811307665,
+   -0.020464793617759273
+  ]
+ },
+ {
+  "name": "DeepSeek-V4.1-Flash (Nebius, seed 0)",
+  "params_b": null,
+  "test_suite": 0.697,
+  "spider_dev": 0.7492195629552549,
+  "spider_dev_tokens": 225.02497398543184,
+  "spider_dev_no_sql": 0.003121748178980229,
+  "fresh": null,
+  "fresh_tokens": null,
+  "fresh_no_sql": null,
+  "bird": null,
+  "bird_tokens": null,
+  "bird_no_sql": null,
+  "spider_dev_diff": [
+   0.0020811654526534914,
+   -0.024627124523066243,
+   0.028442594519597648
+  ]
+ },
+ {
+  "name": "Qwen3.8-27B (Nebius, seed 0)",
+  "params_b": 27,
+  "test_suite": 0.707,
+  "spider_dev": 0.745057232049948,
+  "spider_dev_tokens": 589.7169614984391,
+  "spider_dev_no_sql": 0.029136316337148804,
+  "fresh": null,
+  "fresh_tokens": null,
+  "fresh_no_sql": null,
+  "bird": null,
+  "bird_tokens": null,
+  "bird_no_sql": null,
+  "spider_dev_diff": [
+   -0.0020811654526534805,
+   -0.027748872702046474,
+   0.02219909816163719
+  ]
+ }
+]

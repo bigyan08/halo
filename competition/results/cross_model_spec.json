@@ -1,0 +1,125 @@
+{
+ "reference": "Ours: Qwen3-4B tuned (blend)",
+ "models": [
+  {
+   "name": "Ours: Qwen3-4B tuned (blend)",
+   "params_b": 4.0,
+   "spider_dev": "blend0.8_spider_dev",
+   "fresh": "blend0.8_fresh_s1000",
+   "bird": "bird_blend_bird_nohint",
+   "test_suite": 0.715
+  },
+  {
+   "name": "Qwen3-4B (our base)",
+   "params_b": 4.0,
+   "spider_dev": "rep_a_base_spider_dev",
+   "fresh": "base_fresh_s1000",
+   "bird": "bird_base_bird_nohint",
+   "test_suite": 0.615
+  },
+  {
+   "name": "Qwen3-1.7B",
+   "params_b": 1.7,
+   "spider_dev": "cmp_Qwen_Qwen3-1_7B_spider_dev",
+   "fresh": "cmp_Qwen_Qwen3-1_7B_fresh_s1000",
+   "bird": "cmpb_Qwen_Qwen3-1_7B_bird_nohint",
+   "test_suite": 0.514
+  },
+  {
+   "name": "Qwen3-4B-Instruct-2507",
+   "params_b": 4.0,
+   "spider_dev": "cmp_Qwen_Qwen3-4B-Instruct-2507_spider_dev",
+   "fresh": "cmp_Qwen_Qwen3-4B-Instruct-2507_fresh_s1000",
+   "bird": "cmpb_Qwen_Qwen3-4B-Instruct-2507_bird_nohint",
+   "test_suite": 0.675
+  },
+  {
+   "name": "Qwen3-8B",
+   "params_b": 8.2,
+   "spider_dev": "cmp_Qwen_Qwen3-8B_spider_dev",
+   "fresh": "cmp_Qwen_Qwen3-8B_fresh_s1000",
+   "bird": "cmpb_Qwen_Qwen3-8B_bird_nohint",
+   "test_suite": 0.627
+  },
+  {
+   "name": "Qwen2.5-Coder-3B-Instruct",
+   "params_b": 3.1,
+   "spider_dev": "cmp_Qwen_Qwen2_5-Coder-3B-Instruct_spider_dev",
+   "fresh": "cmp_Qwen_Qwen2_5-Coder-3B-Instruct_fresh_s1000",
+   "bird": "cmpb_Qwen_Qwen2_5-Coder-3B-Instruct_bird_nohint",
+   "test_suite": 0.624
+  },
+  {
+   "name": "Qwen2.5-Coder-7B-Instruct",
+   "params_b": 7.6,
+   "spider_dev": "cmp_Qwen_Qwen2_5-Coder-7B-Instruct_spider_dev",
+   "fresh": "cmp_Qwen_Qwen2_5-Coder-7B-Instruct_fresh_s1000",
+   "bird": "cmpb_Qwen_Qwen2_5-Coder-7B-Instruct_bird_nohint",
+   "test_suite": 0.726
+  },
+  {
+   "name": "Phi-4-mini-instruct",
+   "params_b": 3.8,
+   "spider_dev": "cmp_microsoft_Phi-4-mini-instruct_spider_dev",
+   "fresh": "cmp_microsoft_Phi-4-mini-instruct_fresh_s1000",
+   "bird": "cmpb_microsoft_Phi-4-mini-instruct_bird_nohint",
+   "test_suite": 0.484
+  },
+  {
+   "name": "SmolLM3-3B",
+   "params_b": 3.1,
+   "spider_dev": "cmp_HuggingFaceTB_SmolLM3-3B_spider_dev",
+   "fresh": "cmp_HuggingFaceTB_SmolLM3-3B_fresh_s1000",
+   "bird": "cmpb_HuggingFaceTB_SmolLM3-3B_bird_nohint",
+   "test_suite": 0.484
+  },
+  {
+   "name": "OmniSQL-7B",
+   "params_b": 7.6,
+   "spider_dev": "cmp_seeklhy_OmniSQL-7B_spider_dev",
+   "fresh": "cmp_seeklhy_OmniSQL-7B_fresh_s1000",
+   "bird": "cmpb_seeklhy_OmniSQL-7B_bird_nohint",
+   "test_suite": 0.7
+  },
+  {
+   "name": "Arctic-Text2SQL-R1-7B",
+   "params_b": 7.6,
+   "spider_dev": "cmp_Snowflake_Arctic-Text2SQL-R1-7B_spider_dev",
+   "fresh": "cmp_Snowflake_Arctic-Text2SQL-R1-7B_fresh_s1000",
+   "bird": "cmpb_Snowflake_Arctic-Text2SQL-R1-7B_bird_nohint",
+   "test_suite": 0.762
+  },
+  {
+   "name": "flash-sqlite (2B, our prompt)",
+   "params_b": 2.2,
+   "spider_dev": "cmp_AlioLeuchtmann_flash-sqlite_spider_dev",
+   "fresh": "cmp_AlioLeuchtmann_flash-sqlite_fresh_s1000",
+   "bird": "cmpb_AlioLeuchtmann_flash-sqlite_bird_nohint",
+   "test_suite": 0.694
+  },
+  {
+   "name": "gpt-oss-120b (Nebius, seed 0)",
+   "params_b": 117,
+   "spider_dev": "nebius_openai_gpt-oss-120b_spider_dev",
+   "fresh": null,
+   "bird": null,
+   "test_suite": 0.638
+  },
+  {
+   "name": "DeepSeek-V4.1-Flash (Nebius, seed 0)",
+   "params_b": null,
+   "spider_dev": "nebius_deepseek-ai_DeepSeek-V4_1-Flash-1017_spider_dev",
+   "fresh": null,
+   "bird": null,
+   "test_suite": 0.697
+  },
+  {
+   "name": "Qwen3.8-27B (Nebius, seed 0)",
+   "params_b": 27,
+   "spider_dev": "nebius_Qwen_Qwen3_8-27B_spider_dev",
+   "fresh": null,
+   "bird": null,
+   "test_suite": 0.707
+  }
+ ]
+}
