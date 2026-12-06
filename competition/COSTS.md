@@ -59,3 +59,5 @@ Running total by estimate: about $36 of the Modal credit since the start. Check 
 
 Nebius total so far: about 10.2 of the 25 cap (9.3 + 0.92).
 | 2026-12-06 | Modal | Paired regression check: base and blend, IFEval, MMLU 1,500, GSM8K 1,000 x2, BFCL, per-prompt results (plus one failed launch that exited in seconds) | ~2.0 (est.) |
+| 2026-12-06 | Modal | Stronger-reward GRPO side experiment: 994-step offline GRPO (97 min, one H100) plus two evals of checkpoints 640 and 680 (Spider dev, fresh, replies saved) | ~6.4 + ~1.5 (est.) |
+Modal total so far by estimate: about 55 of the 230 credit (the BIRD note, regression check and this run are included). Check the dashboard.
