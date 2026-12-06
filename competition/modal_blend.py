@@ -1,7 +1,7 @@
 """Weight interpolation between the base model and a tuned model on Modal (the maths is in sqlrl/blend_weights.py).
 
   modal run competition/modal_blend.py --final /mnt/halo/models/final-v2-merged --alphas 0.9,0.8,0.7,0.5
-Writes /mnt/halo/models/<prefix><alpha> on the Volume (default prefix blend-a).
+Writes /mnt/halo/models/<prefix><alpha> on the Volume (default prefix blend-a). --base names the untuned model (default Qwen/Qwen3-4B).
 --same-as FOLDER checks the result is tensor-for-tensor equal to an earlier blend.
 """
 from pathlib import Path
@@ -17,12 +17,12 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 @app.function(image=image, cpu=4, memory=49152, volumes={"/mnt/halo": volume}, timeout=1800)
-def blend(final: str, alphas: str, prefix: str, same_as: str) -> list[str]:
+def blend(final: str, alphas: str, prefix: str, same_as: str, base: str) -> list[str]:
     import torch  # noqa: PLC0415
     from blend_weights import blend as blend_weights, load_all  # noqa: PLC0415 (only inside the container image)
     from huggingface_hub import snapshot_download  # noqa: PLC0415
     Path("/mnt/halo/tmp").mkdir(parents=True, exist_ok=True)
-    base_dir = snapshot_download("Qwen/Qwen3-4B", allow_patterns=["*.safetensors", "*.json"])
+    base_dir = snapshot_download(base, allow_patterns=["*.safetensors", "*.json"])
     outs = []
     for alpha in (float(a) for a in alphas.split(",")):
         out = f"/mnt/halo/models/{prefix}{alpha}"
@@ -36,5 +36,5 @@ def blend(final: str, alphas: str, prefix: str, same_as: str) -> list[str]:
 
 
 @app.local_entrypoint()
-def main(final: str = "/mnt/halo/models/final-v2-merged", alphas: str = "0.9,0.8,0.7,0.5", prefix: str = "blend-a", same_as: str = "") -> None:
-    print(blend.remote(final, alphas, prefix, same_as))
+def main(final: str = "/mnt/halo/models/final-v2-merged", alphas: str = "0.9,0.8,0.7,0.5", prefix: str = "blend-a", same_as: str = "", base: str = "Qwen/Qwen3-4B") -> None:
+    print(blend.remote(final, alphas, prefix, same_as, base))

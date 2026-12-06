@@ -64,3 +64,5 @@ Modal total so far by estimate: about 55 of the 230 credit (the BIRD note, regre
 | 2026-12-06 | Modal | Cross-model comparison: 10 models x (Spider dev + fresh) and BIRD no hint, 20 H100 jobs, replies saved | ~10 (est.) |
 | 2026-12-06 | Nebius | Cross-model references on Spider dev, seed 0: gpt-oss-120b, DeepSeek-V4.1-Flash, Qwen3.8-27B (estimated from token counts) | ~3 (est.) |
 Modal total by estimate: about 65 of 230; Nebius about 13 of the 25 cap. Check both dashboards.
+| 2026-12-06 | Modal | Stronger-base experiment (Qwen3-4B-Instruct-2507): SFT, offline GRPO (83 min), RFT, merges, blend, evals and general checks | ~12 (est.) |
+Modal total by estimate: about 77 of 230. Check the dashboard.
