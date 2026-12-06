@@ -128,6 +128,32 @@ Duplicating rows catches about six times as many near-misses as deleting them, a
 
 Does a stronger reward change the model? We rescored the same 4,000 groups of 8 sampled answers with the duplicate copy added: 1,081 answers (4.5% of those paid full credit before) lost it. We ran offline GRPO again with the same config and seed, changing only the rewards, and compared the step-640 checkpoint with the shipped round-1 model. Accuracy did not move beyond noise: Spider dev 0.733 against 0.740 (paired interval -1.9 to +0.5), official test-suite scorer 0.717 against 0.710 (per-seed means only, seed spread up to two points). The lucky share did move: among correct answers, 3.7% fail the duplicate copy against 5.3% for the shipped model (`sqlrl/lucky_share.py`; the three seeds share questions, so that interval is wider than the counts suggest). So at this scale the stronger reward cut the lucky answers by about a third and left accuracy where it was. It is one run with one seed, at round 1 only, and the submitted model is the original.
 
+## How it compares with other models
+
+We ran ten other open models and three hosted ones on the same prompt, the same graders and the same GPU as our own model. "Ours" below is the submitted, fine-tuned model; "Qwen3-4B (base)" is the same model before any training. Every difference is against the fine-tuned model (95% bootstrap interval over questions). Spider dev is the benchmark we trained for, and BIRD is not. Models answer with thinking off, at most 1,024 tokens, temperature 0.6 and three seeds, except the hosted ones (one seed, 4,096 tokens, as served).
+
+| Model | Params | Spider dev (strict) | Difference | Test-suite scorer | BIRD, no hint | Tokens per answer |
+|---|---|---|---|---|---|---|
+| Arctic-Text2SQL-R1-7B | 7.6B | 0.760 | +1.3 [-0.9, +3.5] | 0.762 | 0.326 | 420 |
+| **Ours (fine-tuned Qwen3-4B)** | 4.0B | **0.747** | | **0.715** | **0.233** | **41** |
+| Qwen2.5-Coder-7B-Instruct | 7.6B | 0.740 | -0.7 [-2.8, +1.4] | 0.726 | 0.296 | 33 |
+| OmniSQL-7B | 7.6B | 0.732 | -1.5 [-3.7, +0.7] | 0.700 | 0.285 | 415 |
+| Qwen3-4B-Instruct-2507 | 4.0B | 0.708 | -4.0 [-6.4, -1.5] | 0.675 | 0.254 | 38 |
+| flash-sqlite, run with our prompt | 2.2B | 0.702 | -4.5 [-6.7, -2.3] | 0.694 | 0.245 | 423 |
+| Qwen3-4B (base) | 4.0B | 0.651 | -9.6 [-12.0, -7.3] | 0.615 | 0.192 | 32 |
+| Qwen3-8B | 8.2B | 0.643 | -10.4 [-13.0, -7.8] | 0.627 | 0.220 | 37 |
+| Qwen2.5-Coder-3B-Instruct | 3.1B | 0.643 | -10.4 [-12.6, -8.2] | 0.624 | 0.218 | 36 |
+| Qwen3-1.7B | 1.7B | 0.539 | -20.8 | 0.514 | 0.137 | 44 |
+| SmolLM3-3B | 3.1B | 0.506 | -24.1 | 0.484 | 0.110 | 42 |
+| Phi-4-mini-instruct | 3.8B | 0.498 | -24.9 | 0.484 | 0.133 | 44 |
+| DeepSeek-V4.1-Flash (hosted, one seed) | | 0.749 | +0.2 [-2.5, +2.8] | 0.697 | not run | 225 |
+| Qwen3.8-27B (hosted, one seed) | 27B | 0.745 | -0.2 [-2.8, +2.2] | 0.707 | not run | 590 |
+| gpt-oss-120b (hosted, one seed) | 117B | 0.699 | -4.8 [-7.6, -2.0] | 0.638 | not run | 156 |
+
+On Spider dev the fine-tuned model is ahead of every general-purpose model of up to 8B parameters by 4 to 21 points. It is not separated from the three 7B SQL models or from the two hosted models that wrote part of its training data (all intervals include zero). It is behind in two places. On the official test-suite scorer, which accepts any column order and checks many generated databases, Arctic-R1-7B (0.762) and Qwen2.5-Coder-7B (0.726) are ahead of it. On BIRD with no hint four models beat it: Arctic by 9.4 points, Coder-7B by 6.3, OmniSQL by 5.2 and Qwen3-4B-Instruct-2507 by 2.1. That last one is a 4B model nobody trained for SQL, so a different starting point would have helped on BIRD. The fine-tuned model answers in about 41 tokens where Arctic, OmniSQL and flash-sqlite use 415 to 700, so it is about ten times cheaper to decode.
+
+What to keep in mind: our strict grader is a few points kinder to a model trained on Spider's style than the test-suite scorer is, so the test-suite column is the fairer one. The specialist models ran with our prompt and not their own (none failed to produce SQL, so we think the handicap is small, but we did not test it). The hosted models ran one seed with a larger token limit. The comparison covers the models we chose, and parameter counts come from the Hub. The numbers are in `competition/results/cross_model_comparison.json`, and the table is made by `sqlrl/compare_models.py`.
+
 ## A second benchmark: BIRD dev
 
 Spider is where we trained and mostly tested, so we also ran BIRD dev (the official dev set, 1,531 of its 1,534 questions after dropping three whose gold query returns nothing; 11 larger and messier databases). We use it for evaluation only and do not redistribute any BIRD file: the BIRD site says CC BY-SA 4.0 but the paper's datasheet says CC BY-NC 4.0, so we link to the official download. The protocol was written before the runs. The headline is the no-hint version, because our model was trained without hints; the version with BIRD's evidence hint is a second, labelled row. Same prompt as everywhere, temperature 0.6, 3 seeds, thinking off, up to 1,024 new tokens.
@@ -160,6 +186,7 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 - On BIRD dev without hints the gain is +4.1 points from a low base (0.192 to 0.233), and zero within noise with hints.
 - The submitted model is about two points below base on MMLU (paired interval -3.1 to -0.6). An IFEval drop of 2.4 points in the first run did not repeat (second run -0.6, interval -3.9 to +2.8).
 - One GRPO run, no repeat with another seed.
+- Against other open models we lead the general-purpose ones on Spider dev but trail Arctic-Text2SQL-R1-7B on the test-suite scorer and four models on BIRD (see the comparison table); we did not rerun the specialists with their own prompts.
 
 ## Reproduce
 
