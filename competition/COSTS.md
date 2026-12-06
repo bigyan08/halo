@@ -54,3 +54,4 @@ Running total by estimate: about $36 of the Modal credit since the start. Check 
 | 2026-12-05 | Modal | BIRD dev: two crashed attempts (gold timeout under load, ~1.0) plus two successful 2-set evals of base and blend with replies (~1.5), 1.4 GB of databases stored on the Volume | ~2.5 (est.) |
 | 2026-12-05 | Modal | Greedy run: base and blend, Spider dev + fresh, replies saved | ~0.8 (est.) |
 | 2026-12-05 | Modal | reproduce.sh smoke test, data from the Hub (1,002 s on H100) | ~1.1 (est.) |
+| 2026-12-06 | Modal | BIRD quoting test: base and blend, bird_nohint only, 3 seeds, replies saved, two parallel H100 jobs | ~1.0 (est.) |
