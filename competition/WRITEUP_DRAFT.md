@@ -82,11 +82,23 @@ General check, greedy decoding, no SQL prompt (samples: IFEval 541 prompts, MMLU
 | GSM8K, thinking on | 0.900 | 0.872 | 0.896 |
 | Tool use (BFCL simple, simplified checker) | 0.880 | 0.900 | 0.900 |
 
-Instruction following dropped five points for the unblended final model and drops 2.4 points for the submitted blend (0.793 to 0.769; IFEval has 541 prompts, standard error about 1.8 points). The other changes are small and within the noise of these sample sizes. No SQL appeared in other tasks.
+These were single runs. Instruction following looked five points lower for the unblended final model and 2.4 points lower for the submitted blend (0.793 to 0.769; IFEval has 541 prompts, standard error about 1.8 points). No SQL appeared in other tasks.
+
+We then ran base and the submitted blend again on the same prompts, with more MMLU (1,500) and GSM8K (1,000) questions, and compared them prompt by prompt (95% bootstrap intervals over prompts, blend minus base):
+
+| | Base | Submitted | Difference |
+|---|---|---|---|
+| IFEval (strict, 541) | 0.782 | 0.776 | -0.6 [-3.9, +2.8] |
+| MMLU (1,500) | 0.647 | 0.629 | -1.9 [-3.1, -0.6] |
+| GSM8K, thinking off (1,000) | 0.920 | 0.914 | -0.6 [-2.0, +0.8] |
+| GSM8K, thinking on (1,000) | 0.914 | 0.907 | -0.7 [-2.6, +1.1] |
+| Tool use (BFCL simple, 100) | 0.880 | 0.900 | +2.0 [-3.0, +7.0] |
+
+The IFEval drop did not repeat: base itself scored 0.793 in the first run and 0.782 in the second, so one run moves by about a point on its own. The one drop the interval separates from zero is MMLU, about two points. The blend's MMLU answers are also shorter (8 tokens against 14), so part of the gap may be answer format and not knowledge; we did not look into it.
 
 With thinking on, SFT teaches the model to skip the thinking block: on the first 200 Spider dev questions (one seed) base used 954 tokens per answer at 0.610 accuracy and the SFT model 42 tokens at 0.610. We measured this on the SFT model only, not on the final model.
 
-Can mixing the weights back toward the base model recover the instruction-following loss? We blended W(a) = base + a x (final - base) for four values of a and ran the same checks. The rule for picking one was written before any result: Spider dev within 1.0 point of the final model and fresh items at 0.98 or more, then the best IFEval, and only if it beat the final model's IFEval by 2.0 points.
+Can mixing the weights back toward the base model recover the instruction-following loss we saw in the first runs? We blended W(a) = base + a x (final - base) for four values of a and ran the same checks. The rule for picking one was written before any result: Spider dev within 1.0 point of the final model and fresh items at 0.98 or more, then the best IFEval, and only if it beat the final model's IFEval by 2.0 points.
 
 | a | Spider dev | Fresh | IFEval | MMLU | GSM8K (think off) | GSM8K (think on) | BFCL |
 |---|---|---|---|---|---|---|---|
@@ -99,9 +111,22 @@ Can mixing the weights back toward the base model recover the instruction-follow
 
 The rule picks a = 0.8 (IFEval +2.6 over the final model), and that is the model we submit. What it costs: 0.5 points on Spider dev (not distinguishable from zero) and 1.0 point on the official test-suite scorer (0.725 to 0.715). What it buys is small too: IFEval has 541 prompts, so +2.6 is about 1.4 standard errors, and GSM8K with thinking on recovers from 0.872 to 0.896. Each step toward the base model gives back about 1.5 points of IFEval, and at a = 0.7 and below the Spider score falls faster. The blend is one extra step in `competition/reproduce.sh` (`sqlrl/blend_weights.py`), and rebuilding it from the released data gave 0.740 on Spider dev (below).
 
-## How much the row-deleted copies catch
+## What the extra database copies catch
 
-We tested the copies directly. We changed each of the 961 Spider dev gold queries in small ways (a DISTINCT added, `>` turned into `>=`, a JOIN turned into a LEFT JOIN, and so on) and kept the 1,252 changed queries that still gave the gold answer on the real database. The official test-suite databases, which add rows, call 432 of those wrong. Our two copies caught 26 of them (6.0%), and wrongly rejected 5.9% of the 820 that the test suite calls equivalent. Deleting rows exposes luck that depends on the exact rows, such as a constant answer or a lucky LIMIT, but it hardly touches near-miss logic like a boundary or a DISTINCT, which needs extra rows to show up. So the reward is a partial guard and not an equivalence check, and the official test-suite scorer is the number to trust for correctness. The mutations are our own single edits, and the test suite is not perfect truth.
+Checking an answer on other copies of the database is not new. Zhong et al. (2020) built the Spider test suites that way for evaluation, and Rai et al. (arXiv 2611.34363) put such a check inside the RL reward of a small model, on synthetic retail databases. We did not find an audit of how many wrong answers a given copy edit catches on real Spider queries, so we measured that.
+
+We changed each of the 961 Spider dev gold queries in small ways (a DISTINCT added, `>` turned into `>=`, a JOIN turned into a LEFT JOIN, and so on) and kept the 1,252 changed queries that still gave the gold answer on the real database. The official test-suite databases, which add rows, call 432 of those wrong and 820 equivalent. For each kind of copy, we counted how many wrong ones it catches and how many equivalent ones it wrongly rejects (95% intervals from a bootstrap over questions):
+
+| Copy | Catches wrong queries | Wrongly rejects equivalent ones |
+|---|---|---|
+| Rows deleted (our GRPO reward) | 6.0% [3.9, 8.3] | 5.9% [4.3, 7.5] |
+| Rows duplicated (every fourth row twice) | 35.0% [30.4, 39.6] | 4.4% [3.0, 5.8] |
+| Table order reversed | 1.4% [0.4, 2.6] | 0.2% |
+| Deleted and duplicated together | 40.0% [35.5, 44.9] | 10.2% [8.2, 12.3] |
+
+Duplicating rows catches about six times as many near-misses as deleting them, at no higher rate of wrong rejections. Most of that is the DISTINCT change, which is 271 of the 432 wrong queries, so the overall number leans on one kind of mistake. A JOIN turned into a LEFT JOIN is the other way round: deletion catches 18% of those and duplication 3%. Boundary mistakes (`>` against `>=`) are caught by neither (3 to 5%), because they need a row at the boundary value, which only the test suite's generated databases have. The mutations are our own single edits and the test suite is not perfect truth. Deleting rows exposes luck that depends on the exact rows, such as a constant answer or a lucky LIMIT. It is a partial guard and not an equivalence check, and the official test-suite scorer is the number to trust for correctness. The code is `sqlrl/fuzz_recall.py` and `sqlrl/fuzz_edit_recall.py`.
+
+Does a stronger reward change the model? We rescored the same 4,000 groups of 8 sampled answers with the duplicate copy added: 1,081 answers (4.5% of those paid full credit before) lost it. We ran offline GRPO again with the same config and seed, changing only the rewards, and compared the step-640 checkpoint with the shipped round-1 model. Accuracy did not move beyond noise: Spider dev 0.733 against 0.740 (paired interval -1.9 to +0.5), official test-suite scorer 0.717 against 0.710 (per-seed means only, seed spread up to two points). The lucky share did move: among correct answers, 3.7% fail the duplicate copy against 5.3% for the shipped model (`sqlrl/lucky_share.py`; the three seeds share questions, so that interval is wider than the counts suggest). So at this scale the stronger reward cut the lucky answers by about a third and left accuracy where it was. It is one run with one seed, at round 1 only, and the submitted model is the original.
 
 ## A second benchmark: BIRD dev
 
@@ -133,7 +158,7 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 - GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
 - 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
 - On BIRD dev without hints the gain is +4.1 points from a low base (0.192 to 0.233), and zero within noise with hints.
-- Instruction following still drops 2.4 points against base (0.793 to 0.769) in the submitted model.
+- The submitted model is about two points below base on MMLU (paired interval -3.1 to -0.6). An IFEval drop of 2.4 points in the first run did not repeat (second run -0.6, interval -3.9 to +2.8).
 - One GRPO run, no repeat with another seed.
 
 ## Reproduce
@@ -142,7 +167,7 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 
 ## Platforms used
 
-- Modal: all training and evaluation, on H100 (roughly $36 by our estimate; run-by-run costs in `competition/COSTS.md`).
+- Modal: all training and evaluation, on H100 (about $55 by our run-by-run estimates, not read from the dashboard; costs in `competition/COSTS.md`).
 - Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
 - Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval, Bigyan08/met-open-access-sql-test) and this writeup.
 
