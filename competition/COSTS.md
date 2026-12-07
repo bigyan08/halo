@@ -66,3 +66,4 @@ Modal total so far by estimate: about 55 of the 230 credit (the BIRD note, regre
 Modal total by estimate: about 65 of 230; Nebius about 13 of the 25 cap. Check both dashboards.
 | 2026-12-06 | Modal | Stronger-base experiment (Qwen3-4B-Instruct-2507): SFT, offline GRPO (83 min), RFT, merges, blend, evals and general checks | ~12 (est.) |
 Modal total by estimate: about 77 of 230. Check the dashboard.
+- Final full reproduction from the Hub (started 2026-12-07): one H100, hard cap 10,800 s (about $12), expected about $8. Actual: to be filled in.
