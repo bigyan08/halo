@@ -164,7 +164,7 @@ Spider is where we trained and mostly tested, so we also ran BIRD dev (the offic
 | Submitted model | 0.233 | 0.378 |
 | Difference (paired, 95% interval) | +4.1 points (+2.5 to +5.7) | +0.9 points (-1.0 to +2.8) |
 
-So the gain carries over to a second benchmark with no hints, but it is about half the gain on Spider, and with the hint we cannot tell the models apart. The absolute numbers are low and must not be set beside published BIRD results: our grader needs the gold column order, queries are limited to 30 seconds, the prompt carries no sample values, and published numbers use hints, greedy decoding and BIRD's own scorer. About 18 to 20% of answers from both models fail to run on these databases, against 4% on Spider dev, so much of the low score is execution errors on large schemas with quoted column names. We did not look into them further, and we trained on none of BIRD's data.
+So the gain carries over to a second benchmark with no hints, but it is about half the gain on Spider, and with the hint we cannot tell the models apart. The absolute numbers are low and must not be set beside published BIRD results: our grader needs the gold column order, queries are limited to 30 seconds, the prompt carries no sample values, and published numbers use hints, greedy decoding and BIRD's own scorer. About 18 to 20% of answers from both models fail to run on these databases, against 4% on Spider dev, so much of the low score is execution errors on large schemas. We trained on none of BIRD's data. What those errors are is in the next section.
 
 ## A real database
 
@@ -177,6 +177,26 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 - All three models write `gender = 'female'` where the data holds `'Female'`, and all three sort missing years first in "earliest begin year". These are failures a tool that looks up a column's real values, or an execution-feedback loop, might fix; we did not test that.
 - The tuned models fail two questions on which the base model succeeds: per-department highlight counts (a count column written before the name) and, for the unblended model, the list of Japanese artists tagged "Flowers" in two of three seeds.
 
+## What did not work, and why
+
+We wrote down each test before running it. These are the ones that failed, with what we know about the cause and what we only suspect.
+
+**BIRD column errors.** On BIRD without hints, 13.3% of the submitted model's answers fail with "no such column". We first thought long names with spaces and brackets were the cause. Three tests say that is a small part. A prompt line telling the model to quote names moved errors into wrong answers and lowered accuracy by about a point. Repairing each unknown name to the closest real column fixed 12 of 520 replies. And only 29 of the 203 error replies in the first seed are on questions whose correct query uses such a name; 174 are on plain names. Reading a sample of 12 of those, the model gives a real column to the wrong table or alias (`T2.molecule_id` on a table that has no such column, `weight` from the wrong table), in the T1/T2 style it learned from Spider, on schemas with many tables. The same fault shows up in the one fresh-question kind that the Qwen3-4B-Instruct-2507 run below gets wrong (we read three of its six failures in one seed: two skip the join, one is malformed). Training on 1,075 more rows whose questions all need a join changed nothing: no-such-column errors went from 317 to 319 of 1,531, and BIRD accuracy from 0.187 to 0.184. The error share does fall in the stages trained with an execution reward (20.7% after SFT, 13.3% for the submitted model), which suggests the remedy is reward training on larger schemas. We did not test that.
+
+**Rambling after GRPO.** After GRPO, 12% of answers start a query and then ramble ("Wait, the user asked ..."). Our first guess was that the reward paid for it, or that answers cut at 512 tokens were scored as bad. Neither holds: the 32,000 sampled answers the training used contain five rambling ones, and those scored low. So the behaviour appeared during training. A lower learning rate did not prevent it (13.6% of answers over 150 tokens at step 640, against 10.4%), and a larger KL weight cut it to 6.8% for about a point of accuracy without removing it. A second GRPO round with a length rule was worse (0.724 against 0.740). What fixed it, partly, was the rejection-sampling stage, which trains on the model's own short correct answers (long answers 10.4% to 2.7%). Why it appears is still open; our suspect is that pushing down wrong answers moves probability onto text the data never showed.
+
+**A stronger reward.** Adding a duplicate-row database copy to the reward catches about six times as many near-miss answers in our recall test (35% against 6%). Training with it gave no gain: 0.733 on Spider dev against 0.740 (paired interval -1.9 to +0.5). The new reward changed the score of only 418 of 4,000 groups, so a small effect is the likely reason, but one run cannot tell that from no effect.
+
+**More teacher distillation.** Two stronger hosted models scored 0.755 and 0.795 on 200 Spider training questions, below the 0.85 bar we set, and level with the models that wrote our rows. We saw no headroom and did not run it.
+
+**Prompting tricks from a BIRD paper.** Repairing identifiers and a three-way execution vote on our saved replies moved BIRD by well under a point.
+
+**A drop on MMLU.** It is an output-length effect, not lost knowledge (see Limitations).
+
+## A stronger base, as a side experiment
+
+Qwen3-4B-Instruct-2507, untrained, beats our model on BIRD without hints (0.254 against 0.233), so we ran the same recipe on it: the same SFT rows, the same GRPO groups and rejection-sampling rows (sampled from the Qwen3-4B models, not resampled), the same settings, and the 0.8 blend with the untrained model. This is not the submitted model; it is one run of each stage with one seed. It scores 0.768 on Spider dev (+2.0 points, interval +0.3 to +3.7), 0.730 on the test-suite scorer (submitted 0.715) and 0.261 on BIRD without hints (+2.9, interval +1.5 to +4.3). It is lower on our fresh items (0.945 against 0.988), and the whole gap is one question kind of 22. IFEval, MMLU, GSM8K and BFCL show no drop against the untrained Instruct model. We kept Qwen3-4B as the submitted model: this result came after the submission was fixed, and switching would mean rebuilding and rechecking everything.
+
 ## Limitations
 
 - 3.4% of the unblended final model's answers still ramble, and they are mostly wrong. We did not count it for the submitted blend, whose answers are shorter on average (41 tokens against 53).
@@ -184,7 +204,7 @@ Thirty-one questions is too few to rank models: one question is 3.2 points, and 
 - GRPO prompts came from the SFT training set, so the model had seen their gold SQL.
 - 961 questions, not the standard 1,034: our grader drops dev questions whose gold answer is empty, 0 or NULL.
 - On BIRD dev without hints the gain is +4.1 points from a low base (0.192 to 0.233), and zero within noise with hints.
-- The submitted model is about two points below base on MMLU (paired interval -3.1 to -0.6). An IFEval drop of 2.4 points in the first run did not repeat (second run -0.6, interval -3.9 to +2.8).
+- The submitted model scores about two points below base on MMLU (paired interval -3.1 to -0.6). Where both models gave an answer letter, accuracy is the same (0.675 and 0.671): the blend more often starts an explanation and runs out of the 32-token limit before the letter, so it follows the "letter only" instruction a little less well. An IFEval drop of 2.4 points in the first run did not repeat (second run -0.6, interval -3.9 to +2.8).
 - One GRPO run, no repeat with another seed.
 - Against other open models we lead the general-purpose ones on Spider dev but trail Arctic-Text2SQL-R1-7B on the test-suite scorer and four models on BIRD (see the comparison table); we did not rerun the specialists with their own prompts.
 
