@@ -41,7 +41,7 @@ Accuracy that must also hold on two copies of each database with rows deleted (o
 MODEL=Bigyan08/qwen3-4b-sql-halo EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval bash competition/run_eval.sh   # 3 seeds on Spider dev, about 3 minutes on one H100
 ```
 
-Training and evaluation ran on Modal (1x H100). The exact commands, in order, are in `competition/LOG.md`. SFT took 901 s; rebuilding the unblended model end to end with `competition/reproduce.sh` took 6,159 s (103 min).
+Training and evaluation ran on Modal (1x H100). The exact commands, in order, are in `competition/LOG.md`. SFT took 901 s; rebuilding the unblended model end to end with `competition/reproduce.sh` took 6,159 s (103 min). A second full rebuild on Dec 7, with the data downloaded from the Hugging Face dataset repo and the blend stage included, took 6,158 s and scored 0.752 (unblended) and 0.743 (blend) on Spider dev, against 0.752 and 0.747 for the submitted models.
 
 ## What it builds on
 
