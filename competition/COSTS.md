@@ -66,4 +66,4 @@ Modal total so far by estimate: about 55 of the 230 credit (the BIRD note, regre
 Modal total by estimate: about 65 of 230; Nebius about 13 of the 25 cap. Check both dashboards.
 | 2026-12-06 | Modal | Stronger-base experiment (Qwen3-4B-Instruct-2507): SFT, offline GRPO (83 min), RFT, merges, blend, evals and general checks | ~12 (est.) |
 Modal total by estimate: about 77 of 230. Check the dashboard.
-- Final full reproduction from the Hub, first attempt (2026-12-07): stopped at GRPO step 512 after about 59 min, about $4 (est.) lost; relaunched, expected about $8, actual to be filled in.
+- Final full reproduction from the Hub (2026-12-07): first attempt lost at GRPO step 512 (about 59 min, about $4 est.); second attempt 6,158 s (about $6.8 est.) plus two evals (about $0.5 est.). Modal total by estimate: about 127 of 230. Check the dashboard.
