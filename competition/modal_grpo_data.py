@@ -5,6 +5,7 @@
 Prompts come from data/sqlrl/grpo/<name>/items.jsonl (sqlrl/build_grpo_prompts.py); groups land on the Volume at
 /mnt/halo/data/grpo/<name>/groups.jsonl (+ groups_meta.jsonl).
 """
+import os
 import subprocess
 import time
 import urllib.request
@@ -68,7 +69,7 @@ def sample(name: str, model: str, n: int = 8) -> str:
         done = subprocess.run(
             ["python3", "/sqlrl/sample_groups.py", "--items", f"/data/sqlrl/grpo/{name}/items.jsonl", "--model", "m",
              "--base-url", "http://localhost:8000/v1", "--n", str(n), "--out", str(out_dir / "groups.jsonl")],
-            cwd="/sqlrl", capture_output=True, text=True)
+            cwd="/sqlrl", capture_output=True, text=True, env={**os.environ, "SQLRL_SQL_TIMEOUT": "30"})
         print(done.stdout, done.stderr[-3000:] if done.returncode else "")
         done.check_returncode()
         volume.commit()
