@@ -36,12 +36,13 @@ The GRPO reward: 1.0 if the query runs and returns the gold rows on the real dat
 
 Robust accuracy (also right on two copies of each database with 25% and 50% of rows deleted; our own check): base 0.621, this model 0.733. Official test-suite scorer (any column order): base 0.615, this model 0.715.
 
-General check against base Qwen3-4B (greedy, no SQL prompt): first single runs: IFEval 0.769 vs 0.793, MMLU sample 0.615 vs 0.625, GSM8K 0.916 vs 0.916, tool use 0.900 vs 0.880. A paired rerun on more questions, submitted model vs base: IFEval 0.776 vs 0.782 (-0.6, 95% interval -3.9 to +2.8), MMLU 1,500 questions 0.629 vs 0.647 (-1.9, interval -3.1 to -0.6), GSM8K 0.914 vs 0.920 (thinking off) and 0.907 vs 0.914 (thinking on), tool use 0.900 vs 0.880. Only the MMLU drop is separated from zero by its interval.
+General check against base Qwen3-4B (greedy, no SQL prompt): first single runs: IFEval 0.769 vs 0.793, MMLU sample 0.615 vs 0.625, GSM8K 0.916 vs 0.916, tool use 0.900 vs 0.880. A paired rerun on more questions, submitted model vs base: IFEval 0.776 vs 0.782 (-0.6, 95% interval -3.9 to +2.8), MMLU 1,500 questions 0.629 vs 0.647 (-1.9, interval -3.1 to -0.6), GSM8K 0.914 vs 0.920 (thinking off) and 0.907 vs 0.914 (thinking on), tool use 0.900 vs 0.880. Only the MMLU drop is separated from zero by its interval. Where both models gave an answer letter, MMLU accuracy is the same (0.675 and 0.671): the blended model more often starts an explanation and runs out of the 32-token limit before the letter, so the drop is mostly answer format.
 
 Rebuilding the model from the released data with `competition/reproduce.sh` (one H100, 103 minutes) gave 0.751 on Spider dev before the blend and 0.740 after it.
 
 ## Known problems
 - Before the blend, 3.4% of answers (10.4% before step 3) rambled after the query ("Wait, ...") and rewrote it; those are right 27% of the time. We did not count it for the blended model, whose answers are shorter on average.
 - The grader reads the last code block; this is how the eval scores it.
-- Tested on Spider dev and on generated databases. No claims beyond that.
+- Also checked on BIRD dev without hints (our grader, not BIRD's own): 0.233 against 0.192 for Qwen3-4B. Other open models of 7B and below, such as Arctic-Text2SQL-R1-7B, Qwen2.5-Coder-7B, OmniSQL-7B and Qwen3-4B-Instruct-2507, score higher there. 13% of its BIRD answers fail with an unknown column. It picked up Spider's T1/T2 alias style in training, and answers that use an alias fail with that error about 19% of the time, the others about 11%.
+- No claims beyond Spider dev, BIRD dev and generated databases.
 - The model follows the Qwen3-4B license. Training data is CC-BY-SA-4.0 (Spider is share-alike).
