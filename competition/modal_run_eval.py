@@ -26,11 +26,11 @@ if modal.is_local():
 volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
-# the secret is only needed while the repos are private
-@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, secrets=[modal.Secret.from_name("hf-token")], timeout=1800)
+# no Hugging Face token: the repos are public, as for the judges
+@app.function(image=image, gpu="H100", volumes={"/mnt/halo": volume}, timeout=1800)
 def check(model: str, eval_repo: str) -> dict:
     start = time.time()
-    env = {"MODEL": model, **({"EVAL_REPO": eval_repo} if eval_repo else {"EVAL_DIR": "/eval_bundle"}), "HF_TOKEN": os.environ["HF_TOKEN"], "OUT": "/tmp/sqlrl_eval", "HF_HOME": "/mnt/halo/hf", "PATH": "/usr/local/bin:/usr/bin:/bin"}
+    env = {"MODEL": model, **({"EVAL_REPO": eval_repo} if eval_repo else {"EVAL_DIR": "/eval_bundle"}), "OUT": "/tmp/sqlrl_eval", "HF_HOME": "/mnt/halo/hf", "PATH": "/usr/local/bin:/usr/bin:/bin"}
     done = subprocess.run(["bash", "competition/run_eval.sh"], cwd="/repo", env=env, capture_output=True, text=True)
     print(done.stdout[-1500:], done.stderr[-1500:])
     return {"exit_code": done.returncode, "seconds": round(time.time() - start)}
