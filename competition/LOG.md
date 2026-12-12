@@ -554,3 +554,4 @@ What ran, command, seed, result, next step.
 - Cost statements in the manifest, the writeup and COSTS.md brought up to date: Modal about 119 of 230 and Nebius about 16.7 of 25 by run-by-run estimates (the earlier "about 127" was a rough sum; the itemized tally in COSTS.md gives 119). Still estimates; the dashboards were not read.
 - Hub repos (model, sft data, eval data, Met test) are still private (anonymous access returns 401); the public fork holds no work branch yet.
 - 2026-12-12: created a PRIVATE static Space `Bigyan08/qwen3-4b-sql-halo-writeup` from WRITEUP_DRAFT.md (markdown rendered to index.html) at the team lead's request. Placeholders `[repo link]` and `[trajectories link]` are still in it. Not public.
+- 2026-12-12: the team lead will write the writeup. `WRITEUP_DRAFT.md` is now a guide plus empty skeleton; the earlier Claude draft is kept as `WRITEUP_CLAUDE_DRAFT.md` (a fact sheet). The private Space still shows the earlier draft.
