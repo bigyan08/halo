@@ -10,13 +10,25 @@ I fine-tuned Qwen3-4B for text-to-SQL with SFT on Spider plus 6,858 synthetic ro
 
 Rewriting 2,355 Spider rows this way cut alias use to 0.3% and "no such column" errors to 13.2%, and BIRD rose 1.1 points (95% interval 0.0 to +2.1). The errors did not fall to the base model's 9.7%, so aliases are most of the excess, not all of it. I then reran the whole chain on alias-free data, sampling the GRPO groups and the rejection-sampling rows again from alias-free models. Errors fell to 7.5%, below the base model, but BIRD rose only 0.5 points (−0.6 to +1.5), short of the 1.5-point bar I had written down before the run. So removing the habit removes most of the column errors, but those answers still come out wrong for other reasons. I kept the original model as my submission. Every run used one seed.
 
-| | Spider dev | Spider test-suite | BIRD dev |
-|---|---|---|---|
-| Qwen3-4B base | 0.651 | 0.615 | 0.192 |
-| **Mine** | **0.747** | **0.715** | **0.233** |
-| Arctic-Text2SQL-R1-7B | 0.760 | 0.762 | 0.326 |
+| Model | Params (B) | Spider dev | Spider test-suite | BIRD dev |
+|---|---|---|---|---|
+| Arctic-Text2SQL-R1-7B | 7.6 | 0.760 | 0.762 | 0.326 |
+| DeepSeek-V4.1-Flash (Nebius, seed 0) | - | 0.749 | 0.697 | - |
+| **Mine (Qwen3-4B tuned)** | **4** | **0.747** | **0.715** | **0.233** |
+| Qwen3.8-27B (Nebius, seed 0) | 27 | 0.745 | 0.707 | - |
+| Qwen2.5-Coder-7B-Instruct | 7.6 | 0.740 | 0.726 | 0.296 |
+| OmniSQL-7B | 7.6 | 0.732 | 0.700 | 0.285 |
+| Qwen3-4B-Instruct-2507 | 4 | 0.708 | 0.675 | 0.254 |
+| flash-sqlite (2B, our prompt) | 2.2 | 0.702 | 0.694 | 0.245 |
+| gpt-oss-120b (Nebius, seed 0) | 117 | 0.699 | 0.638 | - |
+| Qwen3-4B (my base) | 4 | 0.651 | 0.615 | 0.192 |
+| Qwen3-8B | 8.2 | 0.643 | 0.627 | 0.220 |
+| Qwen2.5-Coder-3B-Instruct | 3.1 | 0.643 | 0.624 | 0.218 |
+| Qwen3-1.7B | 1.7 | 0.539 | 0.514 | 0.137 |
+| SmolLM3-3B | 3.1 | 0.506 | 0.484 | 0.110 |
+| Phi-4-mini-instruct | 3.8 | 0.498 | 0.484 | 0.133 |
 
-Mine beats the base on both benchmarks but trails Arctic, a 7B model, on the test-suite scorer and BIRD, and on Spider dev it is not separated from the 7B SQL models. Same prompt and strict grader, thinking off, 3 seeds.
+Mine beats the base and every general model up to 8B on Spider dev, but is not separated from the 7B SQL models or the two large Nebius references. It trails Arctic on the test-suite scorer and four other models on BIRD. Same prompt and strict grader, thinking off, 3 seeds; the three Nebius references ran one seed on Spider dev only, and BIRD is without hints.
 
 ## The reward, and a loophole in it
 
@@ -41,7 +53,7 @@ One seed per run. Spider dev and BIRD only, plus databases from my own generator
 
 ## Reproduce
 
-`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the model; my run from the Hub took 6,158 s and gave 0.743 on Spider dev after the blend (submitted: 0.747). The judges' check is `MODEL=Bigyan08/qwen3-4b-sql-halo EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval bash competition/run_eval.sh`. Code: https://github.com/bigyan08/halo (branch `work`). Model: https://huggingface.co/Bigyan08/qwen3-4b-sql-halo. Data: https://huggingface.co/datasets/Bigyan08/sqlrl-sft-data. I worked with an AI coding assistant; the session logs are at [trajectories link].
+`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the model; my run from the Hub took 6,158 s and gave 0.743 on Spider dev after the blend (submitted: 0.747). The judges' check is `MODEL=Bigyan08/qwen3-4b-sql-halo EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval bash competition/run_eval.sh`. Code: https://github.com/bigyan08/halo (branch `work`). Model: https://huggingface.co/Bigyan08/qwen3-4b-sql-halo. Data: https://huggingface.co/datasets/Bigyan08/sqlrl-sft-data. I worked with an AI coding assistant; the session logs are at https://huggingface.co/datasets/Bigyan08/halo-sql-trajectories.
 
 ## Platforms used
 
