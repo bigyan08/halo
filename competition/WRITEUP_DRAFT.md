@@ -8,7 +8,7 @@ I fine-tuned Qwen3-4B for text-to-SQL with SFT on Spider plus 6,858 synthetic ro
 > **Spider:** `SELECT avg(T2.Points) FROM club AS T1 JOIN player AS T2 ON T1.Club_ID = T2.Club_ID WHERE T1.name = "AIB"`
 > **Rewritten:** `SELECT avg(player.Points) FROM club JOIN player ON club.Club_ID = player.Club_ID WHERE club.name = "AIB"`
 
-Rewriting 2,355 Spider rows cut alias use to 0.3% and errors to 13.2%, and BIRD rose 1.1 points (95% interval 0.0 to +2.1). Rerunning the whole chain on alias-free data cut errors to 7.5%, but BIRD rose only 0.5 points (−0.6 to +1.5), short of the 1.5-point bar I set beforehand, so I kept the original model. So aliases explain most of the column errors, and fixing them does not make those answers right. Other attempts that did nothing: 1,075 extra join-heavy rows, and two GRPO changes meant to stop long answers. Every run used one seed.
+Rewriting 2,355 Spider rows this way cut alias use to 0.3% and "no such column" errors to 13.2%, and BIRD rose 1.1 points (95% interval 0.0 to +2.1). The errors did not fall to the base model's 9.7%, so aliases are most of the excess, not all of it. I then reran the whole chain on alias-free data, sampling the GRPO groups and the rejection-sampling rows again from alias-free models. Errors fell to 7.5%, below the base model, but BIRD rose only 0.5 points (−0.6 to +1.5), short of the 1.5-point bar I had written down before the run. So removing the habit removes most of the column errors, but those answers still come out wrong for other reasons. I kept the original model as my submission. Every run used one seed.
 
 | | Spider dev | Spider test-suite | BIRD dev |
 |---|---|---|---|
@@ -16,7 +16,28 @@ Rewriting 2,355 Spider rows cut alias use to 0.3% and errors to 13.2%, and BIRD 
 | **Mine** | **0.747** | **0.715** | **0.233** |
 | Arctic-Text2SQL-R1-7B | 0.760 | 0.762 | 0.326 |
 
-Mine beats the base on both benchmarks but trails Arctic, a 7B model, on the test-suite scorer and BIRD. Same prompt and strict grader, thinking off, 3 seeds.
+Mine beats the base on both benchmarks but trails Arctic, a 7B model, on the test-suite scorer and BIRD, and on Spider dev it is not separated from the 7B SQL models. Same prompt and strict grader, thinking off, 3 seeds.
+
+## The reward, and a loophole in it
+
+The GRPO reward is 1.0 if a read-only query returns the gold rows, 0.1 if it runs but returns something else, 0 otherwise. I sampled 8 answers for each of 4,000 prompts and re-ran the correct ones on copies of each database with rows deleted. 545 of 24,618 correct answers (2.2%) stopped matching on a copy: they were right by luck, for example a dropped join that works only because every person in that database is a gymnast. Under the old reward, training would have taught that skipping a join is fine. Now an answer gets 1.0 only if it also matches on both copies. The official Spider test-suite scorer (Zhong et al., 2020) gives the same picture without my grader: 0.615 for base, 0.677 after SFT, 0.725 after the full chain.
+
+## What did not work, and why
+
+I wrote each test and its pass bar down before running it.
+
+- **Extra join data.** If BIRD's column errors came from too few joins in training, 1,075 extra join-heavy rows should help. Errors went from 317 to 319 of 1,531 and BIRD from 0.187 to 0.184. The errors track alias use, not the number of joins seen.
+- **Quoting column names.** A prompt line telling the model to quote names moved errors into wrong answers and lowered accuracy by about a point. Repairing unknown names to the nearest real column fixed 12 of 520 replies.
+- **Rambling after GRPO.** About 12% of answers start a query and then ramble ("Wait, the user asked ..."). I guessed the reward favoured it, but the 32,000 training samples held five rambling answers, and they scored low. A lower learning rate did not help (13.6% of answers over 150 tokens, against 10.4%). A larger KL weight cut it to 6.8% for about a point of accuracy. Neither met my bar (at most 4% and at least 0.730 on Spider dev). Only the rejection-sampling stage, which trains on the model's own short correct answers, brought long answers from 10.4% to 2.7%. Why GRPO produces them is still open.
+- **A stronger reward.** Adding a duplicate-row database copy catches about six times more near-miss answers, but training with it gave 0.733 on Spider dev against 0.740 (interval −1.9 to +0.5). It changed the score of only 418 of 4,000 groups, so a small effect is likely, but one run cannot tell that from none.
+- **More teacher distillation.** Two stronger hosted models scored 0.755 and 0.795 on 200 Spider training questions, below my 0.85 bar and level with the models that wrote my rows, so I saw no headroom.
+- **A drop on MMLU.** It comes from a 32-token output cutoff, not lost knowledge: on the 1,404 items where both models gave a letter, accuracy is 0.675 against 0.671.
+
+A side experiment ran the same recipe on Qwen3-4B-Instruct-2507: 0.768 on Spider dev and 0.261 on BIRD, both above my model. I did not submit it because it finished after the submission was fixed.
+
+## Limits
+
+One seed per run. Spider dev and BIRD only, plus databases from my own generator. The comparison models were run with my prompt, not their own, and my BIRD numbers use my grader without hints, so they are not comparable to published BIRD results.
 
 ## Reproduce
 
