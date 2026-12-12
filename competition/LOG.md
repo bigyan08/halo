@@ -553,3 +553,4 @@ What ran, command, seed, result, next step.
 - Halo's `competition` tip moved again (f46dfdbb): Halo 1.3.1 merged; a base_commit from before that merge, as ours is, is rerun in the 1.3.0 image, which is the image used throughout. No merge needed.
 - Cost statements in the manifest, the writeup and COSTS.md brought up to date: Modal about 119 of 230 and Nebius about 16.7 of 25 by run-by-run estimates (the earlier "about 127" was a rough sum; the itemized tally in COSTS.md gives 119). Still estimates; the dashboards were not read.
 - Hub repos (model, sft data, eval data, Met test) are still private (anonymous access returns 401); the public fork holds no work branch yet.
+- 2026-12-12: created a PRIVATE static Space `Bigyan08/qwen3-4b-sql-halo-writeup` from WRITEUP_DRAFT.md (markdown rendered to index.html) at the team lead's request. Placeholders `[repo link]` and `[trajectories link]` are still in it. Not public.
