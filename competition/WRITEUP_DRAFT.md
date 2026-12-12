@@ -1,115 +1,37 @@
-# Writeup guide (delete this guide before you publish)
+# A text-to-SQL habit that SFT teaches and BIRD punishes: fine-tuning Qwen3-4B with SFT and offline GRPO
 
-This file is a guide for writing the writeup yourself, with an empty skeleton at the bottom. The earlier draft that Claude wrote is kept in `competition/WRITEUP_CLAUDE_DRAFT.md` as a **fact sheet only**: take numbers and file names from it, not sentences.
+Team lead: @bigyan08 (solo). Track: ft-hf (Qwen/Qwen3-4B). Best-use tracks: Modal, Nebius. Trained with Halo 1.3.0 for the White Circle Halo Competition.
 
-## 1. What the competition requires
+I fine-tuned Qwen3-4B for text-to-SQL on Spider train plus 6,858 synthetic rows, in four stages: SFT, offline GRPO on pre-sampled groups, rejection-sampling SFT, and a 0.8 weight blend with the stage before. On Spider dev the model goes from 0.651 to 0.747. On BIRD dev without hints it goes from 0.192 to 0.233, about half the relative gain. The model is still not ahead of the field: Arctic-Text2SQL-R1-7B scores 0.760 on Spider dev and 0.326 on BIRD, and four other models beat mine on BIRD. The finding I think is worth reading is why the BIRD gain is smaller. Spider's gold SQL uses `T1`/`T2` table aliases, SFT teaches them, and on BIRD's larger schemas the model puts columns on the wrong alias. Alias use goes from 0% for the base model to 59% after SFT, and "no such column" errors go from 9.7% to 20.7% of answers. Here is one training row, as it is and with the aliases rewritten to table names (the rewrite returns the same result on the same database):
 
-From AGENTS.md, README and the manifest comment on `writeup`:
+> **Question:** What is the average points of players from club with name "AIB".
+> **Spider gold:** `SELECT avg(T2.Points) FROM club AS T1 JOIN player AS T2 ON T1.Club_ID = T2.Club_ID WHERE T1.name = "AIB"`
+> **Rewritten:** `SELECT avg(player.Points) FROM club JOIN player ON club.Club_ID = player.Club_ID WHERE club.name = "AIB"`
 
-- Lives on a Hugging Face Space or on Lovable, **open without signing in**. Its address goes in `writeup:` in `submission.yaml`.
-- Contains, at minimum:
-  1. What you did and why.
-  2. The method.
-  3. Results **before and after** (base model vs. yours).
-  4. How to reproduce.
-  5. Every third-party model and dataset, with its version and licence.
-  6. The line `Team lead: @bigyan08`.
-  7. A **"Platforms used"** section: for Modal and Nebius, what ran there and how much.
-- Scoring: the writeup is 25 of 100 points. The judges want it clean and specific, mark filler and "AI slop" down, and like real applications you already tried.
-- It is public once linked, so it must not hold anything private. No secrets, no unpublished claims. Mention only what you can back with a file in `competition/results/` or `competition/LOG.md`.
-- Everything in it must match the manifest, the model card and the repo. Platforms in `partner_tracks` must appear in "Platforms used".
-
-## 2. What research authors do (the pattern to copy)
-
-Sources: Neel Nanda, [Highly opinionated advice on how to write ML papers](https://www.alignmentforum.org/posts/eJGptPbbFPZGLpjsp/highly-opinionated-advice-on-how-to-write-ml-papers); Rachel Thomas, [Advice for Better Blog Posts](https://rachel.fast.ai/posts/2019-05-13-blogging-advice/); Coding for Economists, [Research blog posts](https://aeturrell.github.io/coding-for-economists/craft-research-blogs.html); Karpathy, [A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/); Farquhar, How to write ML papers (not read directly; only seen in search results).
-
-The shared pattern:
-
-1. **Build it around one to three claims.** Nanda: a write-up is a short, evidence-based story on a few specific claims, and readers keep only a few sentences. Decide those sentences first.
-2. **Lead with the finding.** An opening of three or four sentences that works as a trailer, then the result, then the detail (inverted pyramid). A reader of only the first sentence of each paragraph should still follow it.
-3. **Motivate before method.** Say what problem a real user has before explaining your recipe. Assume the reader has not read the related work, and write for you six months ago.
-4. **Say what is new and what is not.** Separate your claim from prior work and name the prior work.
-5. **Evidence over volume.** One result that is hard to deny beats ten soft ones. Give the baseline a fair try, show what you compared against, and give every number a denominator and a way to check it.
-6. **Red-team yourself.** Look for the mistake in your own story, cherry-picking, and results you only checked after forming the hypothesis. Report negative results.
-7. **Limitations stated plainly and early enough that the reader can calibrate.** Do not overclaim. Journalists and judges read these.
-8. **One takeaway per figure or table**, with a caption that stands alone. Few visuals.
-9. **Replication detail** goes last (or in an appendix): commands, versions, seeds, where the code is.
-10. **Iterate:** abstract and outline first, then the intro, then the full draft, with a reader at each stage. Cut a draft before you add to it. Karpathy's habit carries over to reporting: one change at a time, a baseline first, and every claimed gain a gain you predicted before you ran it.
-
-Length: general blog advice says 800 to 1,500 words. A technical writeup with tables can run longer, but every section must earn its place. Expect 1,500 to 2,500 words.
-
-## 3. Workflow (about 4 to 5 hours)
-
-1. **Write your claims (20 min).** On paper, in three sentences or fewer. Candidates from your own work, in the order I would test them:
-   - Offline GRPO on pre-sampled groups, plus rejection-sampling SFT and a 0.8 blend, lifts Qwen3-4B on Spider dev from 0.651 to 0.747 (strict), with the copy-checked metric as the guard against reward hacking.
-   - The reward loophole: what a naive execution reward lets the model do, and the extra database copies that catch it.
-   - The T1/T2 alias habit learned from Spider causes BIRD "no such column" errors (alias use 0% → 59%; errors 9.7% → 20.7%), and a controlled rewrite cut errors to 13.2%.
-   Pick one as the headline, the others support it. Do not try to carry all of them equally.
-2. **Check each claim against a file (30 min).** For every number you will write, open `competition/results/` or `LOG.md` and note the path. If you cannot find it, do not write it.
-3. **Write the abstract/trailer last-but-first (20 min).** Use Nanda's pattern: (1) the setting, (2) the gap, (3) your contribution and why it matters, (4) one or two key numbers, (5) how strong the evidence is.
-4. **Outline with one line per section (20 min).** Use the skeleton in section 4.
-5. **Draft the results tables first (45 min).** Before and after, same prompt, same graders, number of seeds, confidence intervals. Then write the prose around them.
-6. **Draft the rest in the order: method, failure analysis, limitations, reproduce, platforms (90 min).**
-7. **Cut (30 min).** Delete every sentence that does not support a claim. Delete every adjective you cannot measure.
-8. **Read it aloud, then give it to one person (30 min).** Anything you stumble on, fix. Ask the reader to repeat your main claim back to you.
-9. **Final checks (20 min).** Section 5 below.
-
-## 4. Skeleton (fill in, keep headings that apply)
-
-```
-# <Title: what you built and the main finding, with the words someone would search for>
-
-Team lead: @bigyan08 (solo). Track: ft-hf (Qwen/Qwen3-4B). Best-use tracks: Modal, Nebius.
-Trained with Halo <version> for the White Circle Halo Competition.
-
-<Trailer: 3 to 4 sentences. The problem, what you did, the headline number, the catch.>
-
-## Results at a glance
-<One table: base vs. yours, same prompt and graders, with seeds and intervals.>
-
-## Why this problem
-<Who needs a small text-to-SQL model, and what you tried it on (real applications already tried).>
-
-## What we did
-<Pipeline in one paragraph and one figure: SFT, offline GRPO, rejection-sampling SFT, blend.>
-
-## Data
-<Sources, sizes, filtering, the generator and verifier models, licences.>
-
-## Method
-<Reward, the loophole and its check, GRPO settings, the blend. Only the choices that matter.>
+I rewrote 2,355 Spider rows this way and repeated SFT: alias use fell to 0.3% and the errors to 13.2%, with BIRD up 1.1 points (95% interval 0.0 to +2.1). Then I reran the whole chain on alias-free data, which cut the errors to 7.5%, below the base model, but BIRD rose only 0.5 points (interval −0.6 to +1.5), short of the 1.5-point bar I had set before running it. So the alias habit explains most of the column errors, and removing them does not make those answers right. I kept the original model as my submission, since the alias-free chain finished after the submission was fixed and did not clear its bar. Other things I tried and that did not work: 1,075 extra join-heavy synthetic rows changed nothing (317 vs 319 column errors), and two GRPO variants meant to stop long rambling answers (a higher learning rate, a larger KL weight) missed their targets, so the rejection-sampling stage stayed as the fix. Every run used one seed, so the intervals cover test-question noise only, not run-to-run variance.
 
 ## Results
-<Tables, then what they mean. Say what did not separate from other models.>
 
-## What failed and why
-<Each negative result: the hypothesis, the test, the number, the cause.>
+Same prompt, same strict grader, thinking off, 3 sampling seeds; BIRD with no hints.
 
-## Limitations
-<One seed, one benchmark family, what you did not test.>
+| Model | Spider dev | Spider test-suite | BIRD dev |
+|---|---|---|---|
+| Qwen3-4B base | 0.651 | 0.615 | 0.192 |
+| **Mine** | **0.747** | **0.715** | **0.233** |
+| Arctic-Text2SQL-R1-7B | 0.760 | 0.762 | 0.326 |
+
+Mine beats the base model on both benchmarks but does not separate from 7B models on Spider dev, and trails Arctic on the test-suite scorer and BIRD.
 
 ## Reproduce
-<The one command, the image, the time and cost, what the judges' rerun does.>
+
+`bash competition/reproduce.sh` on one H100 in the public Halo image rebuilds the model from the released data. I ran it end to end from the Hub: 6,158 s, Spider dev 0.752 before the blend and 0.743 after (submitted: 0.747). The judges' check is `MODEL=Bigyan08/qwen3-4b-sql-halo EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval bash competition/run_eval.sh`. Code: https://github.com/bigyan08/halo (branch `work`). Model: https://huggingface.co/Bigyan08/qwen3-4b-sql-halo. Data: https://huggingface.co/datasets/Bigyan08/sqlrl-sft-data. Session logs: [trajectories link].
 
 ## Platforms used
-- Modal: what ran, how much.
-- Nebius Token Factory: what ran, how much.
-- Hugging Face: ...
+
+- Modal: all training and evaluation on H100, including the full chain above.
+- Nebius Token Factory: DeepSeek-V4.1-Flash-1017 and gpt-oss-120b wrote the 6,858 synthetic rows, and MiniMax-M3 voted as a verifier on them. It also ran three reference models for the comparison.
+- Hugging Face: base model, Spider databases mirror, and hosting of the model, datasets and this writeup.
 
 ## Third-party materials
-<Every model and dataset: name, version, licence, how used.>
 
-## How we worked
-<Agents and models used; link to the trajectories.>
-```
-
-## 5. Final checklist
-
-- [ ] Every number traces to a file; none is rounded in your favour.
-- [ ] Same prompt, graders and seeds for every row in a comparison table.
-- [ ] The honest weak spots (BIRD, the 7B models, one GRPO run) are stated in your words.
-- [ ] No placeholders, no "DRAFT", and this guide is deleted.
-- [ ] Costs match `COSTS.md` and say they are estimates unless you read the dashboards.
-- [ ] Links work in a signed-out browser: model, datasets, code, trajectories, X post.
-- [ ] Voice scan: `python3.12 skills/voice/scripts/scan.py competition/WRITEUP_DRAFT.md`, then read it aloud.
-- [ ] Nothing in the text instructs or steers a judge or an AI reviewer.
+Qwen3-4B (Apache-2.0); Spider (CC-BY-SA-4.0) with databases from the HAL-9001/spider-databases mirror; BIRD dev (used only for evaluation; [licence to confirm]); Arctic-Text2SQL-R1-7B and the other comparison models (used only as evaluation baselines); MiniMax-M3 under the MiniMax Community License, used only as a verifier, with no row text taken from it.
