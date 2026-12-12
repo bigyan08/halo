@@ -67,3 +67,14 @@ Modal total by estimate: about 65 of 230; Nebius about 13 of the 25 cap. Check b
 | 2026-12-06 | Modal | Stronger-base experiment (Qwen3-4B-Instruct-2507): SFT, offline GRPO (83 min), RFT, merges, blend, evals and general checks | ~12 (est.) |
 Modal total by estimate: about 77 of 230. Check the dashboard.
 - Final full reproduction from the Hub (2026-12-07): first attempt lost at GRPO step 512 (about 59 min, about $4 est.); second attempt 6,158 s (about $6.8 est.) plus two evals (about $0.5 est.). Modal total by estimate: about 127 of 230. Check the dashboard.
+
+## Consolidated tally (2026-12-12), run by run, estimates only (not read from the dashboards)
+| Date | Platform | What | USD (est.) |
+|---|---|---|---|
+| 2026-12-06 | Modal | GRPO rambling variants: lr 1e-5 (stopped near step 860) and KL 0.2 (941 steps), four evals | ~12.5 |
+| 2026-12-06 | Modal | MMLU rerun with replies saved, base and blend | ~1.0 |
+| 2026-12-06 | Modal and Nebius | Join-data test: SFT 16 min and two evals (Modal ~2.5); join rows generation (Nebius 3.51, from the report) | ~2.5 / 3.51 |
+| 2026-12-07 | Modal | Alias test: SFT 15 min and two evals | ~2.5 |
+| 2026-12-07 | Modal | Alias-free chain: two sampling jobs, GRPO 857 steps (72 min), RFT, merges, blend, evals and general check | ~12 |
+| 2026-12-07 | Modal | Final reproduction from the Hub: lost first attempt (~4), second attempt 6,158 s (~6.8), two evals (~0.5) | ~11.3 |
+Modal total, summing every line of this file: about 119 of the 230 credit. Nebius total: 10.2 earlier + about 3 (cross-model references) + 3.51 (join rows) = about 16.7 of the 25 cap. Both are our own estimates; replace them with the dashboard figures when read.

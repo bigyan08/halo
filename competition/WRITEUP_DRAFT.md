@@ -226,8 +226,8 @@ It scores 0.768 on Spider dev, 2.0 points above the submitted model with an inte
 
 ## Platforms used
 
-- Modal: all training and evaluation, on H100 (about $55 by our run-by-run estimates, not read from the dashboard; costs in `competition/COSTS.md`).
-- Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42.
+- Modal: all training and evaluation, on H100. About $119 in all by our run-by-run estimates, not read from the dashboard, much of it side experiments and reruns. Every line is in `competition/COSTS.md`.
+- Nebius Token Factory: writing and cross-checking the synthetic rows (DeepSeek-V4.1-Flash-1017, gpt-oss-120b, MiniMax-M3 as verifier), $8.42 for the rows we trained on. About $16.7 in all, with the generator pilots, a teacher check, three reference models in the comparison and a side test.
 - Hugging Face: base model, Spider databases mirror, hosting of the model (huggingface.co/Bigyan08/qwen3-4b-sql-halo), the datasets (Bigyan08/sqlrl-sft-data, Bigyan08/sqlrl-spider-dev-eval, Bigyan08/met-open-access-sql-test) and this writeup.
 
 ## Third-party materials
