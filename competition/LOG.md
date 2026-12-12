@@ -562,3 +562,4 @@ What ran, command, seed, result, next step.
 - 2026-12-12: on the team lead's go, made PUBLIC: model, sqlrl-sft-data, sqlrl-spider-dev-eval, halo-sql-trajectories, writeup Space. met-open-access-sql-test stays private (not cited).
 - 2026-12-12: judge-style check from the PUBLIC Hub with no token (Modal H100, run_eval.sh, MODEL=Bigyan08/qwen3-4b-sql-halo, EVAL_REPO=Bigyan08/sqlrl-spider-dev-eval): exit 0, 154 s, Spider dev 0.749 +/- 0.007 over 3 seeds (submitted 0.747). Manifest writeup address filled. Note: HF_HOME on the Modal volume may hold files cached from earlier private runs.
 - 2026-12-12: on the team lead's go, pushed branch work to the public fork (bigyan08/halo, head 1f87b8d2). final_review still false; finetune.post empty.
+- 2026-12-12: final commit: finetune.post set to the X post, final_review: true, trajectories archive re-uploaded (final session logs). Pushed to origin and the public fork (branch work).
